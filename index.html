@@ -441,6 +441,7 @@
   </div>
 
   <script>
+    const STORAGE_KEY = "stroy_state_v1";
     const I18N = {
       ru: {
         speechLang: "ru-RU",
@@ -455,7 +456,7 @@
         sendApproval: "Отправить технадзору", signSheet: "Подписать лист", signed: "Подписан", unsigned: "Не подписан",
         createReq: "Сформировать заявку (неизменный бланк)", saveMto: "Зафиксировать приёмку / передачу",
         itrPh: "Сообщение...", itrSend: "Отправить",
-        voiceReady: "Готов к диктовке.", voiceListening: "Слушаю...", voiceAdded: "Текст добавлен.",
+        voiceReady: "Готов к диктовке.", voiceListening: "Слушаю...", voiceAdded: "Текст добавлен (режим диктовки/вставки).",
         gasnMissing: "Сначала укажите GASN URL в разделе «Подписка»."
       },
       uz: {
@@ -503,21 +504,7 @@
       { elevFrom: "-0.600", elevTo: "0.400", labels: { ru: "Благоустройство", uz: "Obodonlashtirish", en: "Site Works" }, contours: ["Покрытия", "Дренаж"] }
     ];
 
-    function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return parsed ?? fallback;
-      } catch {
-        return fallback;
-      }
-    }
-
-    const safeProfile = loadJson("stroy_profile", {});
-    const safeInvites = loadJson("stroy_invites", []);
-
-    const state = {
+    const defaultState = {
       lang: "ru",
       roleIdx: 2,
       view: "home",
@@ -527,21 +514,14 @@
       activeTab: "work",
       subPanel: "extend",
       conserved: false,
-      paidMonths: Number(localStorage.getItem("stroy_paid_months") || 3) || 3,
-      frozenMonths: Number(localStorage.getItem("stroy_frozen_months") || 0) || 0,
-      paidWorkSeats: Math.max(2, Number(localStorage.getItem("stroy_paid_seats") || 2) || 2),
+      paidMonths: 3,
+      frozenMonths: 0,
+      paidWorkSeats: 2,
       baseSeatPrice: 15,
-      gasnUrl: localStorage.getItem("stroy_gasn_url") || "",
-      masterToken: localStorage.getItem("stroy_master_token") || "",
-      profile: {
-        org: safeProfile.org || "",
-        inn: safeProfile.inn || "",
-        site: safeProfile.site || "",
-        addr: safeProfile.addr || "",
-        client: safeProfile.client || "",
-        actor: safeProfile.actor || ""
-      },
-      invites: Array.isArray(safeInvites) ? safeInvites : [],
+      gasnUrl: "",
+      masterToken: "",
+      profile: { org: "", inn: "", site: "", addr: "", client: "", actor: "" },
+      invites: [],
       journal: [{ stageIdx: 0, axes: "A1-A4", elev: "-3.200..0.000", text: "Проверка осей.", signed: false }],
       sheetIdx: 0,
       requests: [],
@@ -550,6 +530,35 @@
       itr: [{ roleIdx: 2, text: "Контур синхронизации готов." }],
       draftAct: null
     };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          profile: { ...defaultState.profile, ...(parsed.profile || {}) },
+          invites: Array.isArray(parsed.invites) ? parsed.invites : [],
+          journal: Array.isArray(parsed.journal) && parsed.journal.length ? parsed.journal : structuredClone(defaultState.journal),
+          requests: Array.isArray(parsed.requests) ? parsed.requests : [],
+          mtoRecords: Array.isArray(parsed.mtoRecords) ? parsed.mtoRecords : [],
+          approvals: Array.isArray(parsed.approvals) ? parsed.approvals : [],
+          itr: Array.isArray(parsed.itr) && parsed.itr.length ? parsed.itr : structuredClone(defaultState.itr)
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    const state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
 
     const $ = (id) => document.getElementById(id);
     const d = () => I18N[state.lang] || I18N.ru;
@@ -594,6 +603,7 @@
       if (v === "stage") renderStage();
       if (v === "chat") renderItr();
       if (v === "subscription") renderSub();
+      saveState();
     }
 
     function renderHome() {
@@ -646,7 +656,7 @@
         btn.type = "button";
         btn.className = "contour-btn" + (i === state.contourIdx ? " active" : "");
         btn.textContent = c;
-        btn.onclick = () => { state.contourIdx = i; renderStage(); };
+        btn.onclick = () => { state.contourIdx = i; renderStage(); saveState(); };
         cBox.appendChild(btn);
       });
 
@@ -659,7 +669,7 @@
         btn.type = "button";
         btn.className = "sub-tab" + (state.activeTab === k ? " active" : "");
         btn.textContent = TAB_LABELS[k];
-        btn.onclick = () => { state.activeTab = k; renderStage(); };
+        btn.onclick = () => { state.activeTab = k; renderStage(); saveState(); };
         tabsEl.appendChild(btn);
       });
 
@@ -708,7 +718,7 @@
             </div>`).join("")
         : `<p style="color:var(--muted);">—</p>`;
     }
-    window.setDoc = (i, s) => { state.approvals[i].status = s; renderApprovals(); };
+    window.setDoc = (i, s) => { state.approvals[i].status = s; renderApprovals(); saveState(); };
 
     function renderViewer() {
       $("viewerSummary").innerHTML = `
@@ -755,15 +765,15 @@
     window.buySeats = (add) => {
       if (state.roleIdx !== 2) return;
       state.paidWorkSeats += add;
-      localStorage.setItem("stroy_paid_seats", String(state.paidWorkSeats));
       renderSub();
+      saveState();
     };
 
     window.revokeInvite = (idx) => {
       if (state.roleIdx !== 2) return;
       state.invites[idx].active = false;
-      localStorage.setItem("stroy_invites", JSON.stringify(state.invites));
       renderSub();
+      saveState();
     };
 
     function syncLocks() {
@@ -776,15 +786,16 @@
       $("makeDoneActBtn").disabled = locked;
       $("createReqBtn").disabled = locked || state.roleIdx === 1 || state.roleIdx === 3;
       $("saveMtoBtn").disabled = locked || (state.roleIdx !== 2 && state.roleIdx !== 3);
-      $("dockVoiceBtn").disabled = locked;
+      $("dockVoiceBtn").disabled = isViewer;
+      $("dockEditorBtn").disabled = isViewer;
       $("itrSendBtn").disabled = locked;
     }
 
     function applyI18n() {
       try {
-        const curRole = state.roleIdx;
+        $("langSelect").value = state.lang;
         $("roleSelect").innerHTML = d().roles.map((r, i) => `<option value="${i}">${r}</option>`).join("");
-        $("roleSelect").value = String(curRole);
+        $("roleSelect").value = String(state.roleIdx);
         $("topSubBtn").textContent = state.conserved ? d().subFrozen : d().subActive;
         $("topSubBtn").classList.toggle("conserved", state.conserved);
         $("conservationBanner").textContent = d().banner;
@@ -806,11 +817,9 @@
         $("itrSendBtn").textContent = d().itrSend;
         if (!$("voiceStatus").textContent) $("voiceStatus").textContent = d().voiceReady;
         renderHome();
-        if (state.view === "stage") renderStage();
-        if (state.view === "chat") renderItr();
-        if (state.view === "subscription") renderSub();
+        showView(state.view);
         syncLocks();
-      } catch (err) {
+      } catch {
         renderHome();
       }
     }
@@ -830,9 +839,9 @@
       }
       const code = "STROY-" + Math.random().toString(36).slice(2, 7).toUpperCase();
       state.invites.unshift({ code, role, active: true });
-      localStorage.setItem("stroy_invites", JSON.stringify(state.invites));
       $("addMemberModal").classList.add("hidden");
       renderSub();
+      saveState();
     };
 
     $("orgNameInput").value = state.profile.org;
@@ -850,8 +859,8 @@
         client: $("clientNameInput").value.trim(),
         actor: $("actorFioInput").value.trim()
       };
-      localStorage.setItem("stroy_profile", JSON.stringify(state.profile));
       $("profileSavedNote").textContent = "Сохранено для объекта";
+      saveState();
     };
 
     $("dockChatBtn").onclick = () => showView(state.view === "chat" ? state.prevView : "chat");
@@ -859,35 +868,35 @@
     $("topSubBtn").onclick = () => showView("subscription");
     $("backHomeFromStage").onclick = () => showView("home");
     $("backHomeFromSub").onclick = () => showView("home");
-    $("langSelect").onchange = (e) => { state.lang = e.target.value; applyI18n(); };
-    $("roleSelect").onchange = (e) => { state.roleIdx = Number(e.target.value || 0); applyI18n(); };
+    $("langSelect").onchange = (e) => { state.lang = e.target.value; applyI18n(); saveState(); };
+    $("roleSelect").onchange = (e) => { state.roleIdx = Number(e.target.value || 0); applyI18n(); saveState(); };
 
     $("gasnBtn").onclick = () => {
       if (!state.gasnUrl) { showView("subscription"); return alert(d().gasnMissing); }
       window.open(state.gasnUrl, "_blank", "noopener,noreferrer");
     };
-    $("saveGasnUrlBtn").onclick = () => { state.gasnUrl = $("gasnUrlInput").value.trim(); localStorage.setItem("stroy_gasn_url", state.gasnUrl); };
-    $("saveTokenBtn").onclick = () => { state.masterToken = $("ownerTokenInput").value.trim(); localStorage.setItem("stroy_master_token", state.masterToken); };
+    $("saveGasnUrlBtn").onclick = () => { state.gasnUrl = $("gasnUrlInput").value.trim(); saveState(); };
+    $("saveTokenBtn").onclick = () => { state.masterToken = $("ownerTokenInput").value.trim(); saveState(); };
 
-    $("chooseExtendBtn").onclick = () => { state.subPanel = "extend"; renderSub(); };
-    $("chooseFreezeBtn").onclick = () => { state.subPanel = "freeze"; renderSub(); };
+    $("chooseExtendBtn").onclick = () => { state.subPanel = "extend"; renderSub(); saveState(); };
+    $("chooseFreezeBtn").onclick = () => { state.subPanel = "freeze"; renderSub(); saveState(); };
     $("confirmExtendBtn").onclick = () => {
       const add = Number($("extendMonthsSelect").value || 1);
       state.paidMonths += add;
       state.conserved = false;
-      localStorage.setItem("stroy_paid_months", String(state.paidMonths));
       $("extendSummary").textContent = `Итого оплачено: ${state.paidMonths} мес.`;
       applyI18n();
+      saveState();
     };
     $("confirmFreezeBtn").onclick = () => {
       const m = Number($("freezeMonthsSelect").value || 1);
       state.frozenMonths += m;
       state.conserved = true;
-      localStorage.setItem("stroy_frozen_months", String(state.frozenMonths));
       $("freezeSummary").textContent = `Консервация: ${state.frozenMonths} мес. (оплачено: ${state.paidMonths} мес.)`;
       applyI18n();
+      saveState();
     };
-    $("resumeFromFreezeBtn").onclick = () => { state.conserved = false; applyI18n(); };
+    $("resumeFromFreezeBtn").onclick = () => { state.conserved = false; applyI18n(); saveState(); };
 
     $("addJournalBtn").onclick = () => {
       const text = $("workDesc").value.trim();
@@ -896,6 +905,7 @@
       state.sheetIdx = state.journal.length - 1;
       $("workDesc").value = "";
       renderJournal();
+      saveState();
     };
 
     function openAct(type) {
@@ -913,6 +923,7 @@
         <table><tr><th>Этап</th><th>Оси</th><th>Отметки</th><th>Содержание</th></tr>
         <tr><td>0${state.stageIdx + 1}</td><td>${axes}</td><td>${elev}</td><td>${text}</td></tr></table>`;
       $("sendApprovalBtn").classList.remove("hidden");
+      saveState();
     }
     $("makeHiddenActBtn").onclick = () => openAct("hidden");
     $("makeDoneActBtn").onclick = () => openAct("done");
@@ -923,6 +934,7 @@
       $("actBox").classList.add("hidden");
       $("sendApprovalBtn").classList.add("hidden");
       renderApprovals();
+      saveState();
     };
 
     $("createReqBtn").onclick = () => {
@@ -945,6 +957,7 @@
       $("reqMatName").value = "";
       $("reqMatQty").value = "";
       renderRequests();
+      saveState();
     };
 
     $("saveMtoBtn").onclick = () => {
@@ -960,47 +973,60 @@
       });
       $("mtoDocNo").value = "";
       renderMto();
+      saveState();
     };
 
-    $("prevSheetBtn").onclick = () => { state.sheetIdx = Math.max(0, state.sheetIdx - 1); renderJournal(); };
-    $("nextSheetBtn").onclick = () => { state.sheetIdx = Math.min(state.journal.length - 1, state.sheetIdx + 1); renderJournal(); };
-    $("signSheetBtn").onclick = () => { state.journal[state.sheetIdx].signed = true; renderJournal(); };
+    $("prevSheetBtn").onclick = () => { state.sheetIdx = Math.max(0, state.sheetIdx - 1); renderJournal(); saveState(); };
+    $("nextSheetBtn").onclick = () => { state.sheetIdx = Math.min(state.journal.length - 1, state.sheetIdx + 1); renderJournal(); saveState(); };
+    $("signSheetBtn").onclick = () => { state.journal[state.sheetIdx].signed = true; renderJournal(); saveState(); };
     $("itrSendBtn").onclick = () => {
       const val = $("itrInput").value.trim();
       if (!val) return;
       state.itr.push({ roleIdx: state.roleIdx, text: val });
       $("itrInput").value = "";
       renderItr();
+      saveState();
     };
 
-    $("dockEditorBtn").onclick = () => {
-      if (state.view !== "stage") showView("stage");
+    function openEditorOnStage() {
+      if (state.roleIdx === 4) return;
       state.activeTab = "work";
-      renderStage();
-      $("workDesc").focus();
-    };
+      showView("stage");
+      const area = $("workDesc");
+      if (area) area.focus();
+    }
+
+    $("dockEditorBtn").onclick = () => openEditorOnStage();
 
     $("dockVoiceBtn").onclick = () => {
-      if (state.conserved || state.roleIdx === 4) return;
+      if (state.roleIdx === 4) return;
+      openEditorOnStage();
+      if (state.conserved) {
+        $("voiceStatus").textContent = d().banner;
+        return;
+      }
       if (rec) { rec.stop(); return; }
-      if (state.view !== "stage") showView("stage");
-      state.activeTab = "work";
-      renderStage();
       if (!SR) {
         $("workDesc").value += ($("workDesc").value ? " " : "") + "Оси A1-A2, отметки 0.000..+3.800.";
         $("voiceStatus").textContent = d().voiceAdded;
         return;
       }
-      rec = new SR();
-      rec.lang = d().speechLang;
-      rec.onstart = () => { $("dockVoiceBtn").classList.add("listening"); $("dockVoiceBtn").textContent = d().dockStop; $("voiceStatus").textContent = d().voiceListening; };
-      rec.onresult = (ev) => {
-        const txt = ev.results[ev.results.length - 1][0].transcript.trim();
-        $("workDesc").value += ($("workDesc").value ? " " : "") + txt;
+      try {
+        rec = new SR();
+        rec.lang = d().speechLang;
+        rec.onstart = () => { $("dockVoiceBtn").classList.add("listening"); $("dockVoiceBtn").textContent = d().dockStop; $("voiceStatus").textContent = d().voiceListening; };
+        rec.onresult = (ev) => {
+          const txt = ev.results[ev.results.length - 1][0].transcript.trim();
+          $("workDesc").value += ($("workDesc").value ? " " : "") + txt;
+          $("voiceStatus").textContent = d().voiceAdded;
+        };
+        rec.onerror = () => { rec = null; $("dockVoiceBtn").classList.remove("listening"); $("dockVoiceBtn").textContent = d().dockVoice; };
+        rec.onend = () => { rec = null; $("dockVoiceBtn").classList.remove("listening"); $("dockVoiceBtn").textContent = d().dockVoice; };
+        rec.start();
+      } catch {
+        $("workDesc").value += ($("workDesc").value ? " " : "") + "Оси A1-A2, отметки 0.000..+3.800.";
         $("voiceStatus").textContent = d().voiceAdded;
-      };
-      rec.onend = () => { rec = null; $("dockVoiceBtn").classList.remove("listening"); $("dockVoiceBtn").textContent = d().dockVoice; };
-      rec.start();
+      }
     };
 
     $("gasnUrlInput").value = state.gasnUrl;
