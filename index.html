@@ -203,17 +203,15 @@
       </select>
       <select id="roleSelect" aria-label="Role"></select>
       <button id="gasnBtn" class="gasn" type="button">GASN</button>
-      <button id="topSubBtn" class="sub-btn" type="button"></button>
+      <button id="topSubBtn" class="sub-btn" type="button">Подписка</button>
     </div>
   </header>
 
   <main>
-    <!-- ГЛАВНОЕ МЕНЮ: ТОЛЬКО 8 ЭТАПОВ -->
     <section id="view-home">
       <div id="stageCards" class="home-list"></div>
     </section>
 
-    <!-- ОТДЕЛЬНАЯ СТРАНИЦА ЭТАПА -->
     <section id="view-stage" class="hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
@@ -231,7 +229,6 @@
 
       <div class="sub-tabs" id="stageTabs"></div>
 
-      <!-- Вкладка: Работы и неизменные акты -->
       <div id="st-work" class="card">
         <textarea id="workDesc" rows="3" style="width:100%;"></textarea>
         <div id="voiceStatus" style="font-size:12px; color:var(--muted); margin:6px 0 10px;"></div>
@@ -246,7 +243,6 @@
         </div>
       </div>
 
-      <!-- Вкладка: Заявка на материалы (только Прораб) + списание -->
       <div id="st-request" class="card hidden">
         <div class="grid-2" style="margin-bottom:10px;">
           <input id="reqMatName" placeholder="Наименование материала" />
@@ -264,7 +260,6 @@
         <div id="requestList" style="margin-top:10px;"></div>
       </div>
 
-      <!-- Вкладка: МТО (приёмка, паспорта, передача прорабу, остаток/брак) -->
       <div id="st-mto" class="card hidden">
         <div class="grid-2" style="margin-bottom:10px;">
           <input id="mtoDocNo" placeholder="Накладная / УПД / №" />
@@ -278,7 +273,6 @@
         <div id="mtoList" style="margin-top:10px;"></div>
       </div>
 
-      <!-- Вкладка: Журнал -->
       <div id="st-journal" class="card hidden">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
           <button id="prevSheetBtn" type="button">←</button>
@@ -292,19 +286,16 @@
         </div>
       </div>
 
-      <!-- Вкладка: На проверке (Технадзор) -->
       <div id="st-approval" class="card hidden">
         <div id="approvalList"></div>
       </div>
 
-      <!-- Режим просмотра для Заказчика (зрителя) -->
       <div id="st-viewer" class="card hidden">
         <h3 style="margin:0 0 8px;">Статус этапа (только просмотр)</h3>
         <div id="viewerSummary"></div>
       </div>
     </section>
 
-    <!-- ОТДЕЛЬНЫЙ ЭКРАН: ЧАТ ИТР -->
     <section id="view-chat" class="hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
@@ -320,14 +311,13 @@
       </div>
     </section>
 
-    <!-- СТРАНИЦА ПОДПИСКИ: СРОКИ, КОНСЕРВАЦИЯ, СЛОТЫ, КОДЫ, ТАРИФЫ -->
     <section id="view-subscription" class="hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <button id="backHomeFromSub" type="button"></button>
           <span id="subModePill" class="pill ok-pill"></span>
         </div>
-        <h2 id="subTitle" style="margin:0 0 12px;"></h2>
+        <h2 id="subTitle" style="margin:0 0 12px;">Управление подпиской и синхронизацией</h2>
 
         <div class="grid-3" style="margin-bottom:14px;">
           <div class="option-card">
@@ -396,11 +386,10 @@
         </div>
       </div>
 
-      <!-- Профиль объекта (заполняет клиент, без зашитых названий) -->
       <div class="card">
         <h3 style="margin:0 0 10px;">Профиль объекта и реквизиты (заполняется один раз)</h3>
         <div class="grid-2" style="margin-bottom:8px;">
-          <input id="orgNameInput" placeholder="Организация (напр. ООО / MCHJ)" />
+          <input id="orgNameInput" placeholder="Организация" />
           <input id="orgInnInput" placeholder="ИНН / реквизиты" />
           <input id="siteNameInput" placeholder="Наименование объекта" />
           <input id="siteAddrInput" placeholder="Адрес объекта" />
@@ -423,7 +412,6 @@
     </section>
   </main>
 
-  <!-- Модальное окно: Добавить участника (только директор) -->
   <div id="addMemberModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3 style="margin:0 0 10px;">Добавить участника</h3>
@@ -443,15 +431,13 @@
     </div>
   </div>
 
-  <!-- Отдельный док слева снизу: Чат ИТР -->
   <div class="chat-dock" id="chatDock">
-    <button id="dockChatBtn" type="button"></button>
+    <button id="dockChatBtn" type="button">Чат ИТР</button>
   </div>
 
-  <!-- Правый док снизу: AI голос и Редактор -->
   <div class="ai-dock">
-    <button id="dockVoiceBtn" class="ok" type="button"></button>
-    <button id="dockEditorBtn" class="primary" type="button"></button>
+    <button id="dockVoiceBtn" class="ok" type="button">AI голос</button>
+    <button id="dockEditorBtn" class="primary" type="button">Редактор</button>
   </div>
 
   <script>
@@ -518,12 +504,22 @@
     ];
 
     function loadJson(key, fallback) {
-      try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; }
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch {
+        return fallback;
+      }
     }
+
+    const safeProfile = loadJson("stroy_profile", {});
+    const safeInvites = loadJson("stroy_invites", []);
 
     const state = {
       lang: "ru",
-      roleIdx: 2, // 0: Прораб, 1: Технадзор, 2: Директор, 3: МТО, 4: Заказчик
+      roleIdx: 2,
       view: "home",
       prevView: "home",
       stageIdx: 0,
@@ -531,14 +527,21 @@
       activeTab: "work",
       subPanel: "extend",
       conserved: false,
-      paidMonths: Number(localStorage.getItem("stroy_paid_months") || 3),
-      frozenMonths: Number(localStorage.getItem("stroy_frozen_months") || 0),
-      paidWorkSeats: Number(localStorage.getItem("stroy_paid_seats") || 2), // минимум 2
-      baseSeatPrice: 15, // базовая расчётная единица (облако + налоги + маржа)
+      paidMonths: Number(localStorage.getItem("stroy_paid_months") || 3) || 3,
+      frozenMonths: Number(localStorage.getItem("stroy_frozen_months") || 0) || 0,
+      paidWorkSeats: Math.max(2, Number(localStorage.getItem("stroy_paid_seats") || 2) || 2),
+      baseSeatPrice: 15,
       gasnUrl: localStorage.getItem("stroy_gasn_url") || "",
       masterToken: localStorage.getItem("stroy_master_token") || "",
-      profile: loadJson("stroy_profile", { org: "", inn: "", site: "", addr: "", client: "", actor: "" }),
-      invites: loadJson("stroy_invites", []),
+      profile: {
+        org: safeProfile.org || "",
+        inn: safeProfile.inn || "",
+        site: safeProfile.site || "",
+        addr: safeProfile.addr || "",
+        client: safeProfile.client || "",
+        actor: safeProfile.actor || ""
+      },
+      invites: Array.isArray(safeInvites) ? safeInvites : [],
       journal: [{ stageIdx: 0, axes: "A1-A4", elev: "-3.200..0.000", text: "Проверка осей.", signed: false }],
       sheetIdx: 0,
       requests: [],
@@ -549,7 +552,7 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    const d = () => I18N[state.lang];
+    const d = () => I18N[state.lang] || I18N.ru;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec = null;
 
@@ -563,22 +566,21 @@
 
     function calcPackageCost(seats) {
       const rate = getDiscountRate(seats);
-      const raw = seats * state.baseSeatPrice;
-      const total = Math.round(raw * (1 - rate));
+      const total = Math.round(seats * state.baseSeatPrice * (1 - rate));
       return { rate, total };
     }
 
     function viewerLimit() {
-      const totalPaid = state.paidWorkSeats + state.invites.filter(i => i.role !== "VIEWER" && i.active).length;
+      const totalPaid = state.paidWorkSeats + state.invites.filter(i => i && i.role !== "VIEWER" && i.active).length;
       return totalPaid >= 4 ? 2 : 1;
     }
 
     function activeWorkSeatsUsed() {
-      return state.invites.filter(i => i.role !== "VIEWER" && i.active).length;
+      return state.invites.filter(i => i && i.role !== "VIEWER" && i.active).length;
     }
 
     function activeViewersUsed() {
-      return state.invites.filter(i => i.role === "VIEWER" && i.active).length;
+      return state.invites.filter(i => i && i.role === "VIEWER" && i.active).length;
     }
 
     function showView(v) {
@@ -596,12 +598,13 @@
 
     function renderHome() {
       const box = $("stageCards");
+      if (!box) return;
       box.innerHTML = "";
       STAGES.forEach((st, i) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "stage-card";
-        b.innerHTML = `<span>${st.labels[state.lang]}</span><span class="stage-num">0${i + 1}</span>`;
+        b.innerHTML = `<span>${st.labels[state.lang] || st.labels.ru}</span><span class="stage-num">0${i + 1}</span>`;
         b.onclick = () => {
           state.stageIdx = i;
           state.contourIdx = 0;
@@ -615,11 +618,11 @@
     }
 
     function tabsForRole(roleIdx) {
-      if (roleIdx === 4) return ["viewer"]; // Заказчик: только просмотр
-      if (roleIdx === 3) return ["mto", "journal"]; // МТО
-      if (roleIdx === 1) return ["approval", "journal"]; // Технадзор
-      if (roleIdx === 0) return ["work", "request", "journal", "approval"]; // Прораб
-      return ["work", "request", "mto", "journal", "approval"]; // Директор
+      if (roleIdx === 4) return ["viewer"];
+      if (roleIdx === 3) return ["mto", "journal"];
+      if (roleIdx === 1) return ["approval", "journal"];
+      if (roleIdx === 0) return ["work", "request", "journal", "approval"];
+      return ["work", "request", "mto", "journal", "approval"];
     }
 
     const TAB_LABELS = {
@@ -632,10 +635,10 @@
     };
 
     function renderStage() {
-      const st = STAGES[state.stageIdx];
+      const st = STAGES[state.stageIdx] || STAGES[0];
       $("backHomeFromStage").textContent = d().backHome;
       $("stageBadge").textContent = `0${state.stageIdx + 1}`;
-      $("stageTitle").textContent = st.labels[state.lang];
+      $("stageTitle").textContent = st.labels[state.lang] || st.labels.ru;
       const cBox = $("contourList");
       cBox.innerHTML = "";
       st.contours.forEach((c, i) => {
@@ -674,9 +677,10 @@
 
     function renderJournal() {
       const item = state.journal[state.sheetIdx] || state.journal[0];
+      const st = STAGES[item.stageIdx] || STAGES[0];
       $("sheetInfo").textContent = `${state.sheetIdx + 1} / ${state.journal.length}`;
       $("sheetView").innerHTML = `<div><b>${state.profile.org || "Организация"}</b> — ${state.profile.site || "Объект"} (${state.profile.addr || "Адрес"})</div>
-        <div><b>${STAGES[item.stageIdx].labels[state.lang]}</b> • ${item.axes} (${item.elev})</div>
+        <div><b>${st.labels[state.lang] || st.labels.ru}</b> • ${item.axes} (${item.elev})</div>
         <p>${item.text}</p>`;
       $("sheetSignPill").textContent = item.signed ? d().signed : d().unsigned;
     }
@@ -716,7 +720,7 @@
     function renderItr() {
       $("backFromChatBtn").textContent = d().backPrev;
       $("chatTitle").textContent = d().chatTitle;
-      $("itrMessages").innerHTML = state.itr.map(m => `<div class="msg"><b>${d().roles[m.roleIdx]}:</b> ${m.text}</div>`).join("");
+      $("itrMessages").innerHTML = state.itr.map(m => `<div class="msg"><b>${d().roles[m.roleIdx] || d().roles[0]}:</b> ${m.text}</div>`).join("");
     }
 
     function renderSub() {
@@ -777,37 +781,40 @@
     }
 
     function applyI18n() {
-      const curRole = state.roleIdx;
-      $("roleSelect").innerHTML = d().roles.map((r, i) => `<option value="${i}">${r}</option>`).join("");
-      $("roleSelect").value = String(curRole);
-      $("topSubBtn").textContent = state.conserved ? d().subFrozen : d().subActive;
-      $("topSubBtn").classList.toggle("conserved", state.conserved);
-      $("conservationBanner").textContent = d().banner;
-      $("conservationBanner").style.display = state.conserved ? "block" : "none";
-      $("dockChatBtn").textContent = d().chatDock;
-      $("dockVoiceBtn").textContent = rec ? d().dockStop : d().dockVoice;
-      $("dockEditorBtn").textContent = d().dockEditor;
-      $("lblAxes").textContent = d().lblAxes;
-      $("lblElevFrom").textContent = d().lblElevFrom;
-      $("lblElevTo").textContent = d().lblElevTo;
-      $("addJournalBtn").textContent = d().addJournal;
-      $("makeHiddenActBtn").textContent = d().hiddenAct;
-      $("makeDoneActBtn").textContent = d().doneAct;
-      $("sendApprovalBtn").textContent = d().sendApproval;
-      $("signSheetBtn").textContent = d().signSheet;
-      $("createReqBtn").textContent = d().createReq;
-      $("saveMtoBtn").textContent = d().saveMto;
-      $("itrInput").placeholder = d().itrPh;
-      $("itrSendBtn").textContent = d().itrSend;
-      if (!$("voiceStatus").textContent) $("voiceStatus").textContent = d().voiceReady;
-      renderHome();
-      if (state.view === "stage") renderStage();
-      if (state.view === "chat") renderItr();
-      if (state.view === "subscription") renderSub();
-      syncLocks();
+      try {
+        const curRole = state.roleIdx;
+        $("roleSelect").innerHTML = d().roles.map((r, i) => `<option value="${i}">${r}</option>`).join("");
+        $("roleSelect").value = String(curRole);
+        $("topSubBtn").textContent = state.conserved ? d().subFrozen : d().subActive;
+        $("topSubBtn").classList.toggle("conserved", state.conserved);
+        $("conservationBanner").textContent = d().banner;
+        $("conservationBanner").style.display = state.conserved ? "block" : "none";
+        $("dockChatBtn").textContent = d().chatDock;
+        $("dockVoiceBtn").textContent = rec ? d().dockStop : d().dockVoice;
+        $("dockEditorBtn").textContent = d().dockEditor;
+        $("lblAxes").textContent = d().lblAxes;
+        $("lblElevFrom").textContent = d().lblElevFrom;
+        $("lblElevTo").textContent = d().lblElevTo;
+        $("addJournalBtn").textContent = d().addJournal;
+        $("makeHiddenActBtn").textContent = d().hiddenAct;
+        $("makeDoneActBtn").textContent = d().doneAct;
+        $("sendApprovalBtn").textContent = d().sendApproval;
+        $("signSheetBtn").textContent = d().signSheet;
+        $("createReqBtn").textContent = d().createReq;
+        $("saveMtoBtn").textContent = d().saveMto;
+        $("itrInput").placeholder = d().itrPh;
+        $("itrSendBtn").textContent = d().itrSend;
+        if (!$("voiceStatus").textContent) $("voiceStatus").textContent = d().voiceReady;
+        renderHome();
+        if (state.view === "stage") renderStage();
+        if (state.view === "chat") renderItr();
+        if (state.view === "subscription") renderSub();
+        syncLocks();
+      } catch (err) {
+        renderHome();
+      }
     }
 
-    // Модалка добавления участника
     $("openAddMemberBtn").onclick = () => {
       if (state.roleIdx !== 2) return;
       $("memberModalHint").textContent = `Рабочих слотов: ${activeWorkSeatsUsed()}/${state.paidWorkSeats}. Зрителей: ${activeViewersUsed()}/${viewerLimit()}.`;
@@ -828,7 +835,6 @@
       renderSub();
     };
 
-    // Профиль объекта
     $("orgNameInput").value = state.profile.org;
     $("orgInnInput").value = state.profile.inn;
     $("siteNameInput").value = state.profile.site;
@@ -894,7 +900,7 @@
 
     function openAct(type) {
       const title = type === "hidden" ? d().hiddenAct : d().doneAct;
-      const text = $("workDesc").value.trim() || STAGES[state.stageIdx].labels[state.lang];
+      const text = $("workDesc").value.trim() || (STAGES[state.stageIdx].labels[state.lang] || STAGES[state.stageIdx].labels.ru);
       const axes = $("axesInput").value.trim();
       const elev = `${$("elevFrom").value}..${$("elevTo").value}`;
       state.draftAct = { title, axes, elev, text, status: "PENDING" };
@@ -919,7 +925,6 @@
       renderApprovals();
     };
 
-    // Заявка на материалы (только Прораб / Директор)
     $("createReqBtn").onclick = () => {
       if (state.roleIdx !== 0 && state.roleIdx !== 2) return;
       const name = $("reqMatName").value.trim();
