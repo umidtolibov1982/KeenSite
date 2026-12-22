@@ -15,7 +15,6 @@
       --text: #eef3f8;
       --muted: #9fb0c5;
       --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.16);
       --ok: #16a34a;
       --ok-soft: rgba(22, 163, 74, 0.18);
       --warn: #d97706;
@@ -27,7 +26,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding-bottom: 78px;
+      padding-bottom: 88px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: radial-gradient(circle at top right, rgba(59,130,246,0.08), transparent 45%), var(--bg);
       color: var(--text);
@@ -63,16 +62,8 @@
     button.warn { background: var(--warn); border-color: #fbbf24; color: #fff; }
     button.bad { background: var(--bad); border-color: #f87171; color: #fff; }
     button.gasn { background: var(--gasn-soft); border-color: rgba(56, 189, 248, 0.65); color: #bae6fd; }
-    button.sub-btn {
-      background: var(--ok-soft);
-      border-color: rgba(74, 222, 128, 0.6);
-      color: #bbf7d0;
-    }
-    button.sub-btn.conserved {
-      background: var(--warn-soft);
-      border-color: rgba(251, 191, 36, 0.7);
-      color: #fde68a;
-    }
+    button.sub-btn { background: var(--ok-soft); border-color: rgba(74, 222, 128, 0.6); color: #bbf7d0; }
+    button.sub-btn.conserved { background: var(--warn-soft); border-color: rgba(251, 191, 36, 0.7); color: #fde68a; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .banner {
       padding: 9px 14px;
@@ -82,7 +73,7 @@
       font-size: 13px;
       display: none;
     }
-    main { max-width: 960px; margin: 0 auto; padding: 14px; }
+    main { max-width: 980px; margin: 0 auto; padding: 14px; }
     .home-list { display: flex; flex-direction: column; gap: 10px; }
     .stage-card {
       width: 100%;
@@ -116,7 +107,8 @@
     }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
     .pill {
       display: inline-block;
       padding: 4px 10px;
@@ -127,9 +119,17 @@
     }
     .pill.ok-pill { border-color: #4ade80; color: #bbf7d0; background: var(--ok-soft); }
     .pill.warn-pill { border-color: #f59e0b; color: #fde68a; background: var(--warn-soft); }
-    .contour-btn.active { background: var(--accent); border-color: #93c5fd; color: #fff; }
+    .contour-btn.active, .sub-tab.active { background: var(--accent); border-color: #93c5fd; color: #fff; }
     .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .sub-tab.active { background: var(--accent); border-color: #93c5fd; color: #fff; }
+    .option-card {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line-soft);
+      background: var(--panel-2);
+      margin-bottom: 10px;
+    }
+    .kpi { font-size: 18px; font-weight: 700; color: #93c5fd; }
+    .msg { padding: 8px 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-soft); margin-bottom: 6px; }
     .mono-doc {
       background: #fff;
       color: #111;
@@ -138,9 +138,23 @@
       padding: 14px;
       font-family: "Times New Roman", Georgia, serif;
     }
-    .msg { padding: 8px 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-soft); margin-bottom: 6px; }
+    .mono-doc table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    .mono-doc th, .mono-doc td { border: 1px solid #111; padding: 6px; text-align: left; }
     .hidden { display: none !important; }
-    /* Компактный нижний док: ТОЛЬКО AI голос и Редактор */
+    .chat-dock {
+      position: fixed;
+      left: 14px;
+      bottom: 12px;
+      z-index: 30;
+      display: flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(20, 26, 35, 0.96);
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    .chat-dock button { border-radius: 999px; padding: 8px 14px; background: var(--panel-3); color: #e2e8f0; }
+    .chat-dock button.active { background: var(--accent); border-color: #93c5fd; color: #fff; }
     .ai-dock {
       position: fixed;
       right: 14px;
@@ -156,14 +170,24 @@
     }
     .ai-dock button { border-radius: 999px; padding: 8px 14px; }
     .ai-dock button.listening { background: var(--bad); border-color: #fca5a5; color: #fff; }
-    .option-card {
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--line-soft);
-      background: var(--panel-2);
-      margin-bottom: 10px;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
     }
-    .kpi { font-size: 18px; font-weight: 700; color: #93c5fd; }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
   </style>
 </head>
 <body>
@@ -199,21 +223,17 @@
         <h2 id="stageTitle" style="margin:0 0 10px;"></h2>
         <div id="contourList" class="row" style="margin-bottom:10px;"></div>
         <div class="row">
-          <label><span id="lblAxes"></span> <input id="axesInput" value="A1-A2" style="width:130px;" /></label>
+          <label><span id="lblAxes"></span> <input id="axesInput" value="A1-A2" style="width:120px;" /></label>
           <label><span id="lblElevFrom"></span> <input id="elevFrom" value="-3.200" style="width:90px;" /></label>
           <label><span id="lblElevTo"></span> <input id="elevTo" value="0.000" style="width:90px;" /></label>
         </div>
       </div>
 
-      <div class="sub-tabs">
-        <button class="sub-tab active" data-st="work" type="button"></button>
-        <button class="sub-tab" data-st="journal" type="button"></button>
-        <button class="sub-tab" data-st="approval" type="button"></button>
-        <button class="sub-tab" id="itrSubTab" data-st="itr" type="button"></button>
-      </div>
+      <div class="sub-tabs" id="stageTabs"></div>
 
+      <!-- Вкладка: Работы и неизменные акты -->
       <div id="st-work" class="card">
-        <textarea id="workDesc" rows="4" style="width:100%;"></textarea>
+        <textarea id="workDesc" rows="3" style="width:100%;"></textarea>
         <div id="voiceStatus" style="font-size:12px; color:var(--muted); margin:6px 0 10px;"></div>
         <div class="row">
           <button id="addJournalBtn" class="primary" type="button"></button>
@@ -226,6 +246,39 @@
         </div>
       </div>
 
+      <!-- Вкладка: Заявка на материалы (только Прораб) + списание -->
+      <div id="st-request" class="card hidden">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input id="reqMatName" placeholder="Наименование материала" />
+          <input id="reqMatUnit" placeholder="Ед. изм. (т, м³, шт)" />
+          <input id="reqMatQty" type="number" min="0.1" step="0.1" placeholder="Количество" />
+          <select id="reqSupplyType">
+            <option value="CUSTOMER">Давальческое сырьё (заказчик)</option>
+            <option value="PURCHASE">Закупка / снабжение</option>
+          </select>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <button id="createRequestBtn" class="primary" type="button"></button>
+        </div>
+        <div id="requestDocBox" class="mono-doc hidden"></div>
+        <div id="requestList" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Вкладка: МТО (приёмка, паспорта, передача прорабу, остаток/брак) -->
+      <div id="st-mto" class="card hidden">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input id="mtoDocNo" placeholder="Накладная / УПД / №" />
+          <input id="mtoCert" placeholder="Сертификат / паспорт качества" />
+          <input id="mtoQtyIn" type="number" min="0" step="0.1" placeholder="Принято" />
+          <input id="mtoQtyOut" type="number" min="0" step="0.1" placeholder="Передано прорабу" />
+          <input id="mtoDefect" type="number" min="0" step="0.1" placeholder="Брак / недостача" />
+          <input id="mtoReceiver" placeholder="ФИО принявшего прораба" />
+        </div>
+        <button id="saveMtoBtn" class="ok" type="button"></button>
+        <div id="mtoList" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Вкладка: Журнал -->
       <div id="st-journal" class="card hidden">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
           <button id="prevSheetBtn" type="button">←</button>
@@ -239,20 +292,35 @@
         </div>
       </div>
 
+      <!-- Вкладка: На проверке (Технадзор) -->
       <div id="st-approval" class="card hidden">
         <div id="approvalList"></div>
       </div>
 
-      <div id="st-itr" class="card hidden">
+      <!-- Режим просмотра для Заказчика (зрителя) -->
+      <div id="st-viewer" class="card hidden">
+        <h3 style="margin:0 0 8px;">Статус этапа (только просмотр)</h3>
+        <div id="viewerSummary"></div>
+      </div>
+    </section>
+
+    <!-- ОТДЕЛЬНЫЙ ЭКРАН: ЧАТ ИТР -->
+    <section id="view-chat" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <button id="backFromChatBtn" type="button"></button>
+          <span class="pill">ИТР</span>
+        </div>
+        <h2 id="chatTitle" style="margin:0 0 10px;"></h2>
         <div id="itrMessages"></div>
-        <div class="row" style="margin-top:8px;">
+        <div class="row" style="margin-top:10px;">
           <input id="itrInput" style="flex:1;" />
           <button id="itrSendBtn" class="primary" type="button"></button>
         </div>
       </div>
     </section>
 
-    <!-- СТРАНИЦА ПОДПИСКИ: КОНСЕРВАЦИЯ + ПРОДЛЕНИЕ + ИТОГ МЕСЯЦЕВ -->
+    <!-- СТРАНИЦА ПОДПИСКИ: СРОКИ, КОНСЕРВАЦИЯ, СЛОТЫ, КОДЫ, ТАРИФЫ -->
     <section id="view-subscription" class="hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
@@ -261,41 +329,44 @@
         </div>
         <h2 id="subTitle" style="margin:0 0 12px;"></h2>
 
-        <div class="grid-2" style="margin-bottom:14px;">
+        <div class="grid-3" style="margin-bottom:14px;">
           <div class="option-card">
-            <div style="font-size:12px; color:var(--muted);" id="lblPaidTotal"></div>
-            <div id="paidMonthsVal" class="kpi">3 мес.</div>
+            <div style="font-size:12px; color:var(--muted);">Оплачено месяцев</div>
+            <div id="paidMonthsVal" class="kpi"></div>
           </div>
           <div class="option-card">
-            <div style="font-size:12px; color:var(--muted);" id="lblConsTotal"></div>
-            <div id="consMonthsVal" class="kpi">0 мес.</div>
+            <div style="font-size:12px; color:var(--muted);">Консервация</div>
+            <div id="consMonthsVal" class="kpi"></div>
+          </div>
+          <div class="option-card">
+            <div style="font-size:12px; color:var(--muted);">Слоты / Зрители</div>
+            <div id="seatsKpiVal" class="kpi"></div>
           </div>
         </div>
 
         <div class="row" style="margin-bottom:14px;">
-          <button id="chooseExtendBtn" class="primary" type="button"></button>
-          <button id="chooseFreezeBtn" class="warn" type="button"></button>
-          <button id="resumeFromFreezeBtn" class="ok hidden" type="button"></button>
+          <button id="chooseExtendBtn" class="primary" type="button">Продлить подписку</button>
+          <button id="chooseFreezeBtn" class="warn" type="button">Консервация</button>
+          <button id="resumeFromFreezeBtn" class="ok hidden" type="button">Снять консервацию</button>
+          <button id="openAddMemberBtn" class="ok" type="button">+ Добавить участника</button>
         </div>
 
-        <!-- Подпункт: Продление активации -->
         <div id="panelExtend" class="option-card">
-          <h3 id="extendTitle" style="margin:0 0 8px;"></h3>
+          <h3 style="margin:0 0 8px;">Продление активации (накопительный учёт)</h3>
           <div class="row">
             <select id="extendMonthsSelect">
-              <option value="1">+1 мес. (тариф Pro)</option>
-              <option value="3">+3 мес. (тариф Pro)</option>
-              <option value="6">+6 мес. (тариф Pro)</option>
-              <option value="12">+12 мес. (тариф Pro)</option>
+              <option value="1">+1 мес.</option>
+              <option value="3">+3 мес.</option>
+              <option value="6">+6 мес.</option>
+              <option value="12">+12 мес.</option>
             </select>
-            <button id="confirmExtendBtn" class="ok" type="button"></button>
+            <button id="confirmExtendBtn" class="ok" type="button">Добавить месяцы</button>
           </div>
           <div id="extendSummary" style="font-size:13px; color:var(--muted); margin-top:8px;"></div>
         </div>
 
-        <!-- Подпункт: Консервация на выбранное число месяцев -->
         <div id="panelFreeze" class="option-card hidden">
-          <h3 id="freezeTitle" style="margin:0 0 8px;"></h3>
+          <h3 style="margin:0 0 8px;">Консервация по тарифу</h3>
           <div class="row">
             <select id="freezeMonthsSelect">
               <option value="1">1 мес. — архив</option>
@@ -303,14 +374,43 @@
               <option value="3">3 мес. — архив</option>
               <option value="6">6 мес. — архив</option>
             </select>
-            <button id="confirmFreezeBtn" class="warn" type="button"></button>
+            <button id="confirmFreezeBtn" class="warn" type="button">Законсервировать</button>
           </div>
           <div id="freezeSummary" style="font-size:13px; color:var(--muted); margin-top:8px;"></div>
         </div>
+
+        <div class="option-card">
+          <h3 style="margin:0 0 8px;">Докупка рабочих слотов и сетка скидок (потолок 20%)</h3>
+          <div class="row">
+            <button class="primary" type="button" onclick="buySeats(1)">+1 слот</button>
+            <button class="primary" type="button" onclick="buySeats(3)">+3 слота</button>
+            <button class="primary" type="button" onclick="buySeats(10)">+10 слотов</button>
+            <span id="discountPill" class="pill"></span>
+          </div>
+          <div id="pricingCalc" style="font-size:13px; color:var(--muted); margin-top:8px;"></div>
+        </div>
+
+        <div class="option-card">
+          <h3 style="margin:0 0 8px;">Коды доступа участников</h3>
+          <div id="invitesList"></div>
+        </div>
       </div>
 
+      <!-- Профиль объекта (заполняет клиент, без зашитых названий) -->
       <div class="card">
-        <h3 id="settingsTitle" style="margin:0 0 10px;"></h3>
+        <h3 style="margin:0 0 10px;">Профиль объекта и реквизиты (заполняется один раз)</h3>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input id="orgNameInput" placeholder="Организация (напр. ООО / MCHJ)" />
+          <input id="orgInnInput" placeholder="ИНН / реквизиты" />
+          <input id="siteNameInput" placeholder="Наименование объекта" />
+          <input id="siteAddrInput" placeholder="Адрес объекта" />
+          <input id="clientNameInput" placeholder="Заказчик" />
+          <input id="actorFioInput" placeholder="ФИО и должность текущего пользователя" />
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <button id="saveProfileBtn" class="primary" type="button">Сохранить профиль объекта</button>
+          <span id="profileSavedNote" class="pill"></span>
+        </div>
         <div class="row" style="margin-bottom:8px;">
           <input id="ownerTokenInput" type="password" placeholder="Мастер-ключ / токен" style="flex:1;" />
           <button id="saveTokenBtn" class="primary" type="button">Сохранить</button>
@@ -323,7 +423,32 @@
     </section>
   </main>
 
-  <!-- Постоянный аккуратный док внизу: AI голос и Редактор -->
+  <!-- Модальное окно: Добавить участника (только директор) -->
+  <div id="addMemberModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin:0 0 10px;">Добавить участника</h3>
+      <div class="row" style="margin-bottom:10px;">
+        <select id="newMemberRole" style="flex:1;">
+          <option value="PRORAB">Прораб / ИТР (рабочий слот)</option>
+          <option value="SUPERVISOR">Технадзор (рабочий слот)</option>
+          <option value="MTO">МТО / Снабжение (рабочий слот)</option>
+          <option value="VIEWER">Заказчик / Зритель (бесплатный лимит: 1, с 4+ — 2)</option>
+        </select>
+      </div>
+      <div id="memberModalHint" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></div>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="closeMemberModalBtn" type="button">Отмена</button>
+        <button id="confirmAddMemberBtn" class="ok" type="button">Создать код</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Отдельный док слева снизу: Чат ИТР -->
+  <div class="chat-dock" id="chatDock">
+    <button id="dockChatBtn" type="button"></button>
+  </div>
+
+  <!-- Правый док снизу: AI голос и Редактор -->
   <div class="ai-dock">
     <button id="dockVoiceBtn" class="ok" type="button"></button>
     <button id="dockEditorBtn" class="primary" type="button"></button>
@@ -333,84 +458,51 @@
     const I18N = {
       ru: {
         speechLang: "ru-RU",
-        roles: ["Прораб / ИТР", "Технадзор", "Директор", "Заказчик"],
-        backHome: "← Главное меню",
-        subActive: "Подписка активна",
-        subFrozen: "Подписка: Консервация",
+        roles: ["Прораб / ИТР", "Технадзор", "Директор", "МТО", "Заказчик"],
+        backHome: "← Главное меню", backPrev: "← Назад",
+        chatDock: "Чат ИТР", chatTitle: "Закрытый чат ИТР (Директор, Прорабы, Технадзор, МТО)",
+        subActive: "Подписка активна", subFrozen: "Подписка: Консервация",
         banner: "Объект в консервации (архив). Откройте «Подписка» для активации.",
-        dockVoice: "AI голос",
-        dockStop: "Стоп",
-        dockEditor: "Редактор",
+        dockVoice: "AI голос", dockStop: "Стоп", dockEditor: "Редактор",
         lblAxes: "Оси:", lblElevFrom: "От:", lblElevTo: "До:",
-        subTabs: { work: "Работы и акты", journal: "Журнал", approval: "На проверке", itr: "Чат ИТР" },
-        addJournal: "В журнал работ",
-        hiddenAct: "Акт скрытых работ",
-        doneAct: "Акт выполненных работ",
-        sendApproval: "Отправить технадзору",
-        signSheet: "Подписать лист",
-        signed: "Подписан", unsigned: "Не подписан",
+        addJournal: "В журнал работ", hiddenAct: "Акт скрытых работ", doneAct: "Акт выполненных работ",
+        sendApproval: "Отправить технадзору", signSheet: "Подписать лист", signed: "Подписан", unsigned: "Не подписан",
+        createReq: "Сформировать заявку (неизменный бланк)", saveMto: "Зафиксировать приёмку / передачу",
         itrPh: "Сообщение...", itrSend: "Отправить",
-        subTitle: "Управление подпиской и консервацией",
-        lblPaidTotal: "Всего оплачено месяцев",
-        lblConsTotal: "Срок консервации",
-        chooseExtend: "Продлить подписку",
-        chooseFreeze: "Консервация",
-        resumeFreeze: "Снять консервацию",
-        extendTitle: "Продление активации (накопительный учёт)",
-        confirmExtend: "Оплатить и добавить месяцы",
-        freezeTitle: "Консервация объекта по тарифу",
-        confirmFreeze: "Законсервировать",
-        settingsTitle: "Ключ и GASN",
-        voiceReady: "Готов к диктовке.",
-        voiceListening: "Слушаю...",
-        voiceAdded: "Текст добавлен.",
+        voiceReady: "Готов к диктовке.", voiceListening: "Слушаю...", voiceAdded: "Текст добавлен.",
         gasnMissing: "Сначала укажите GASN URL в разделе «Подписка»."
       },
       uz: {
         speechLang: "uz-UZ",
-        roles: ["Prorab / ITR", "Texnazorat", "Direktor", "Buyurtmachi"],
-        backHome: "← Bosh menyu",
-        subActive: "Obuna faol",
-        subFrozen: "Obuna: Konservatsiya",
-        banner: "Obyekt konservatsiyada (arxiv). Faollashtirish uchun «Obuna» bo'limiga kiring.",
+        roles: ["Prorab / ITR", "Texnazorat", "Direktor", "MTO", "Buyurtmachi"],
+        backHome: "← Bosh menyu", backPrev: "← Orqaga",
+        chatDock: "ITR chat", chatTitle: "Yopiq ITR chati",
+        subActive: "Obuna faol", subFrozen: "Obuna: Konservatsiya",
+        banner: "Obyekt konservatsiyada (arxiv). «Obuna» bo'limiga kiring.",
         dockVoice: "AI ovoz", dockStop: "To'xtatish", dockEditor: "Muharrir",
         lblAxes: "O'qlar:", lblElevFrom: "Dan:", lblElevTo: "Gacha:",
-        subTabs: { work: "Ishlar va dalolatnoma", journal: "Jurnal", approval: "Tekshiruv", itr: "ITR chat" },
-        addJournal: "Jurnalga kiritish", hiddenAct: "Yashirin ishlar dalolatnomasi",
-        doneAct: "Bajarilgan ishlar dalolatnomasi", sendApproval: "Texnazoratga yuborish",
-        signSheet: "Varaqni imzolash", signed: "Imzolangan", unsigned: "Imzolanmagan",
+        addJournal: "Jurnalga", hiddenAct: "Yashirin ishlar dalolatnomasi", doneAct: "Bajarilgan ishlar dalolatnomasi",
+        sendApproval: "Texnazoratga yuborish", signSheet: "Imzolash", signed: "Imzolangan", unsigned: "Imzolanmagan",
+        createReq: "Buyurtma shakllantirish", saveMto: "Qabul / topshirishni saqlash",
         itrPh: "Xabar...", itrSend: "Yuborish",
-        subTitle: "Obuna va konservatsiya boshqaruvi",
-        lblPaidTotal: "Jami to'langan oylar", lblConsTotal: "Konservatsiya muddati",
-        chooseExtend: "Obunani uzaytirish", chooseFreeze: "Konservatsiya", resumeFreeze: "Konservatsiyani yechish",
-        extendTitle: "Faollikni uzaytirish (jamlanma hisob)", confirmExtend: "Oylar qo'shish",
-        freezeTitle: "Tarif bo'yicha konservatsiya", confirmFreeze: "Konservatsiyalash",
-        settingsTitle: "Kalit va GASN",
         voiceReady: "Mikrofon tayyor.", voiceListening: "Eshitmoqdaman...", voiceAdded: "Matn qo'shildi.",
-        gasnMissing: "Avval «Obuna» bo'limida GASN manzilini kiriting."
+        gasnMissing: "Avval GASN URL kiriting."
       },
       en: {
         speechLang: "en-US",
-        roles: ["Foreman", "Supervisor", "Director", "Client"],
-        backHome: "← Main menu",
-        subActive: "Plan active",
-        subFrozen: "Plan: Conservation",
-        banner: "Site is in conservation (archive). Open «Plan» to resume.",
+        roles: ["Foreman", "Supervisor", "Director", "MTO", "Client"],
+        backHome: "← Main menu", backPrev: "← Back",
+        chatDock: "Eng Chat", chatTitle: "Private Engineering Chat",
+        subActive: "Plan active", subFrozen: "Plan: Conservation",
+        banner: "Site is in conservation (archive). Open «Subscription» to resume.",
         dockVoice: "AI Voice", dockStop: "Stop", dockEditor: "Editor",
         lblAxes: "Axes:", lblElevFrom: "From:", lblElevTo: "To:",
-        subTabs: { work: "Works & Acts", journal: "Log", approval: "Review", itr: "Eng Chat" },
-        addJournal: "Add to log", hiddenAct: "Concealed Work Act",
-        doneAct: "Completed Work Act", sendApproval: "Send to supervisor",
-        signSheet: "Sign sheet", signed: "Signed", unsigned: "Unsigned",
+        addJournal: "Add to log", hiddenAct: "Concealed Work Act", doneAct: "Completed Work Act",
+        sendApproval: "Send to supervisor", signSheet: "Sign sheet", signed: "Signed", unsigned: "Unsigned",
+        createReq: "Create request (fixed form)", saveMto: "Save intake / transfer",
         itrPh: "Message...", itrSend: "Send",
-        subTitle: "Subscription & Conservation",
-        lblPaidTotal: "Total paid months", lblConsTotal: "Conservation months",
-        chooseExtend: "Extend plan", chooseFreeze: "Conservation", resumeFreeze: "Resume plan",
-        extendTitle: "Extend activation (cumulative)", confirmExtend: "Add months",
-        freezeTitle: "Conservation by tariff", confirmFreeze: "Freeze",
-        settingsTitle: "Key & GASN",
         voiceReady: "Mic ready.", voiceListening: "Listening...", voiceAdded: "Text added.",
-        gasnMissing: "Save GASN URL in «Plan» first."
+        gasnMissing: "Save GASN URL in Subscription first."
       }
     };
 
@@ -419,28 +511,40 @@
       { elevFrom: "-1.200", elevTo: "0.000", labels: { ru: "Цоколь", uz: "Sokol", en: "Basement" }, contours: ["Конструктив", "Монтаж", "Отделка"] },
       { elevFrom: "0.000", elevTo: "12.600", labels: { ru: "Типовые этажи", uz: "Tipoviy qavatlar", en: "Typical Floors" }, contours: ["Отделка", "Монтаж", "Конструктив"] },
       { elevFrom: "12.600", elevTo: "16.200", labels: { ru: "Мансарда / Верх", uz: "Mansarda", en: "Attic" }, contours: ["Отделка", "Монтаж"] },
-      { elevFrom: "15.800", elevTo: "18.500", labels: { ru: "Кровля", uz: "Tom yopish", en: "Roofing" }, contours: ["Пирог кровли", "Люки и примыкания"] },
+      { elevFrom: "15.800", elevTo: "18.500", labels: { ru: "Кровля", uz: "Tom yopish", en: "Roofing" }, contours: ["Пирог кровли", "Примыкания"] },
       { elevFrom: "-2.800", elevTo: "16.000", labels: { ru: "Инженерные сети", uz: "Muhandislik tarmoqlari", en: "MEP Networks" }, contours: ["Вводы", "Стояки и гильзы"] },
       { elevFrom: "0.000", elevTo: "17.400", labels: { ru: "Фасады", uz: "Fasadlar", en: "Facades" }, contours: ["Облицовка", "Узлы"] },
       { elevFrom: "-0.600", elevTo: "0.400", labels: { ru: "Благоустройство", uz: "Obodonlashtirish", en: "Site Works" }, contours: ["Покрытия", "Дренаж"] }
     ];
 
+    function loadJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; }
+    }
+
     const state = {
       lang: "ru",
-      roleIdx: 0,
+      roleIdx: 2, // 0: Прораб, 1: Технадзор, 2: Директор, 3: МТО, 4: Заказчик
       view: "home",
+      prevView: "home",
       stageIdx: 0,
       contourIdx: 0,
+      activeTab: "work",
       subPanel: "extend",
       conserved: false,
       paidMonths: Number(localStorage.getItem("stroy_paid_months") || 3),
       frozenMonths: Number(localStorage.getItem("stroy_frozen_months") || 0),
+      paidWorkSeats: Number(localStorage.getItem("stroy_paid_seats") || 2), // минимум 2
+      baseSeatPrice: 15, // базовая расчётная единица (облако + налоги + маржа)
       gasnUrl: localStorage.getItem("stroy_gasn_url") || "",
       masterToken: localStorage.getItem("stroy_master_token") || "",
-      journal: [{ stageIdx: 0, axes: "A1-A4", elev: "-3.200..0.000", text: "Проверка геодезических осей.", signed: false }],
+      profile: loadJson("stroy_profile", { org: "", inn: "", site: "", addr: "", client: "", actor: "" }),
+      invites: loadJson("stroy_invites", []),
+      journal: [{ stageIdx: 0, axes: "A1-A4", elev: "-3.200..0.000", text: "Проверка осей.", signed: false }],
       sheetIdx: 0,
+      requests: [],
+      mtoRecords: [],
       approvals: [],
-      itr: [{ roleIdx: 0, text: "К1: ввод проверен." }],
+      itr: [{ roleIdx: 2, text: "Контур синхронизации готов." }],
       draftAct: null
     };
 
@@ -449,12 +553,44 @@
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec = null;
 
+    function getDiscountRate(seats) {
+      if (seats >= 15) return 0.20;
+      if (seats >= 10) return 0.15;
+      if (seats >= 6) return 0.10;
+      if (seats >= 4) return 0.05;
+      return 0;
+    }
+
+    function calcPackageCost(seats) {
+      const rate = getDiscountRate(seats);
+      const raw = seats * state.baseSeatPrice;
+      const total = Math.round(raw * (1 - rate));
+      return { rate, total };
+    }
+
+    function viewerLimit() {
+      const totalPaid = state.paidWorkSeats + state.invites.filter(i => i.role !== "VIEWER" && i.active).length;
+      return totalPaid >= 4 ? 2 : 1;
+    }
+
+    function activeWorkSeatsUsed() {
+      return state.invites.filter(i => i.role !== "VIEWER" && i.active).length;
+    }
+
+    function activeViewersUsed() {
+      return state.invites.filter(i => i.role === "VIEWER" && i.active).length;
+    }
+
     function showView(v) {
+      if (v !== state.view && state.view !== "chat") state.prevView = state.view;
       state.view = v;
       $("view-home").classList.toggle("hidden", v !== "home");
       $("view-stage").classList.toggle("hidden", v !== "stage");
+      $("view-chat").classList.toggle("hidden", v !== "chat");
       $("view-subscription").classList.toggle("hidden", v !== "subscription");
+      $("dockChatBtn").classList.toggle("active", v === "chat");
       if (v === "stage") renderStage();
+      if (v === "chat") renderItr();
       if (v === "subscription") renderSub();
     }
 
@@ -478,6 +614,23 @@
       });
     }
 
+    function tabsForRole(roleIdx) {
+      if (roleIdx === 4) return ["viewer"]; // Заказчик: только просмотр
+      if (roleIdx === 3) return ["mto", "journal"]; // МТО
+      if (roleIdx === 1) return ["approval", "journal"]; // Технадзор
+      if (roleIdx === 0) return ["work", "request", "journal", "approval"]; // Прораб
+      return ["work", "request", "mto", "journal", "approval"]; // Директор
+    }
+
+    const TAB_LABELS = {
+      work: "Работы и акты",
+      request: "Заявка (Прораб)",
+      mto: "МТО (Приёмка)",
+      journal: "Журнал",
+      approval: "На проверке",
+      viewer: "Статус"
+    };
+
     function renderStage() {
       const st = STAGES[state.stageIdx];
       $("backHomeFromStage").textContent = d().backHome;
@@ -493,17 +646,51 @@
         btn.onclick = () => { state.contourIdx = i; renderStage(); };
         cBox.appendChild(btn);
       });
+
+      const allowed = tabsForRole(state.roleIdx);
+      if (!allowed.includes(state.activeTab)) state.activeTab = allowed[0];
+      const tabsEl = $("stageTabs");
+      tabsEl.innerHTML = "";
+      allowed.forEach(k => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sub-tab" + (state.activeTab === k ? " active" : "");
+        btn.textContent = TAB_LABELS[k];
+        btn.onclick = () => { state.activeTab = k; renderStage(); };
+        tabsEl.appendChild(btn);
+      });
+
+      ["work", "request", "mto", "journal", "approval", "viewer"].forEach(k => {
+        $("st-" + k).classList.toggle("hidden", state.activeTab !== k);
+      });
+
       renderJournal();
+      renderRequests();
+      renderMto();
       renderApprovals();
-      renderItr();
+      renderViewer();
       syncLocks();
     }
 
     function renderJournal() {
       const item = state.journal[state.sheetIdx] || state.journal[0];
       $("sheetInfo").textContent = `${state.sheetIdx + 1} / ${state.journal.length}`;
-      $("sheetView").innerHTML = `<b>${STAGES[item.stageIdx].labels[state.lang]}</b> • ${item.axes} (${item.elev})<p>${item.text}</p>`;
+      $("sheetView").innerHTML = `<div><b>${state.profile.org || "Организация"}</b> — ${state.profile.site || "Объект"} (${state.profile.addr || "Адрес"})</div>
+        <div><b>${STAGES[item.stageIdx].labels[state.lang]}</b> • ${item.axes} (${item.elev})</div>
+        <p>${item.text}</p>`;
       $("sheetSignPill").textContent = item.signed ? d().signed : d().unsigned;
+    }
+
+    function renderRequests() {
+      $("requestList").innerHTML = state.requests.map(r => `
+        <div class="option-card"><b>${r.code}</b> — ${r.name} (${r.qty} ${r.unit}) • <span class="pill">${r.supply}</span></div>
+      `).join("");
+    }
+
+    function renderMto() {
+      $("mtoList").innerHTML = state.mtoRecords.map(m => `
+        <div class="option-card"><b>${m.docNo}</b> | Паспорт: ${m.cert || "—"} | Принято: ${m.qtyIn} | Передано: ${m.qtyOut} | Брак: ${m.defect} | Прораб: ${m.receiver || "—"}</div>
+      `).join("");
     }
 
     function renderApprovals() {
@@ -519,37 +706,72 @@
     }
     window.setDoc = (i, s) => { state.approvals[i].status = s; renderApprovals(); };
 
+    function renderViewer() {
+      $("viewerSummary").innerHTML = `
+        <p>Объект: <b>${state.profile.site || "Не указан"}</b></p>
+        <p>Записей в журнале: <b>${state.journal.length}</b> | Актов на проверке: <b>${state.approvals.length}</b></p>
+      `;
+    }
+
     function renderItr() {
+      $("backFromChatBtn").textContent = d().backPrev;
+      $("chatTitle").textContent = d().chatTitle;
       $("itrMessages").innerHTML = state.itr.map(m => `<div class="msg"><b>${d().roles[m.roleIdx]}:</b> ${m.text}</div>`).join("");
     }
 
     function renderSub() {
+      const isDirector = state.roleIdx === 2;
       $("backHomeFromSub").textContent = d().backHome;
-      $("subTitle").textContent = d().subTitle;
-      $("lblPaidTotal").textContent = d().lblPaidTotal;
-      $("lblConsTotal").textContent = d().lblConsTotal;
       $("paidMonthsVal").textContent = `${state.paidMonths} мес.`;
       $("consMonthsVal").textContent = `${state.frozenMonths} мес.`;
-      $("chooseExtendBtn").textContent = d().chooseExtend;
-      $("chooseFreezeBtn").textContent = d().chooseFreeze;
-      $("resumeFromFreezeBtn").textContent = d().resumeFreeze;
+      $("seatsKpiVal").textContent = `${activeWorkSeatsUsed()}/${state.paidWorkSeats} • ${activeViewersUsed()}/${viewerLimit()}`;
       $("resumeFromFreezeBtn").classList.toggle("hidden", !state.conserved);
-      $("extendTitle").textContent = d().extendTitle;
-      $("confirmExtendBtn").textContent = d().confirmExtend;
-      $("freezeTitle").textContent = d().freezeTitle;
-      $("confirmFreezeBtn").textContent = d().confirmFreeze;
-      $("settingsTitle").textContent = d().settingsTitle;
       $("panelExtend").classList.toggle("hidden", state.subPanel !== "extend");
       $("panelFreeze").classList.toggle("hidden", state.subPanel !== "freeze");
       $("subModePill").textContent = state.conserved ? d().subFrozen : d().subActive;
       $("subModePill").className = state.conserved ? "pill warn-pill" : "pill ok-pill";
+
+      const calc = calcPackageCost(state.paidWorkSeats);
+      $("discountPill").textContent = `Скидка: ${Math.round(calc.rate * 100)}% (MAX 20%)`;
+      $("pricingCalc").textContent = `Расчёт пакета (${state.paidWorkSeats} мест): ${calc.total} у.е. (вкл. облако, налоги и маржу).`;
+
+      $("openAddMemberBtn").disabled = !isDirector || state.conserved;
+      $("confirmExtendBtn").disabled = !isDirector;
+      $("confirmFreezeBtn").disabled = !isDirector;
+
+      $("invitesList").innerHTML = state.invites.length
+        ? state.invites.map((inv, idx) => `
+            <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+              <span><b>${inv.code}</b> — ${inv.role} (${inv.active ? "активен" : "отозван"})</span>
+              ${isDirector && inv.active ? `<button class="bad" type="button" onclick="revokeInvite(${idx})">Отозвать</button>` : ""}
+            </div>`).join("")
+        : `<div style="color:var(--muted);">Кодов пока нет.</div>`;
     }
 
+    window.buySeats = (add) => {
+      if (state.roleIdx !== 2) return;
+      state.paidWorkSeats += add;
+      localStorage.setItem("stroy_paid_seats", String(state.paidWorkSeats));
+      renderSub();
+    };
+
+    window.revokeInvite = (idx) => {
+      if (state.roleIdx !== 2) return;
+      state.invites[idx].active = false;
+      localStorage.setItem("stroy_invites", JSON.stringify(state.invites));
+      renderSub();
+    };
+
     function syncLocks() {
-      const locked = state.conserved || state.roleIdx === 3;
+      const isViewer = state.roleIdx === 4;
+      const locked = state.conserved || isViewer;
+      $("chatDock").classList.toggle("hidden", isViewer);
+      if (isViewer && state.view === "chat") showView("home");
       $("addJournalBtn").disabled = locked;
       $("makeHiddenActBtn").disabled = locked;
       $("makeDoneActBtn").disabled = locked;
+      $("createReqBtn").disabled = locked || state.roleIdx === 1 || state.roleIdx === 3;
+      $("saveMtoBtn").disabled = locked || (state.roleIdx !== 2 && state.roleIdx !== 3);
       $("dockVoiceBtn").disabled = locked;
       $("itrSendBtn").disabled = locked;
     }
@@ -562,27 +784,72 @@
       $("topSubBtn").classList.toggle("conserved", state.conserved);
       $("conservationBanner").textContent = d().banner;
       $("conservationBanner").style.display = state.conserved ? "block" : "none";
+      $("dockChatBtn").textContent = d().chatDock;
       $("dockVoiceBtn").textContent = rec ? d().dockStop : d().dockVoice;
       $("dockEditorBtn").textContent = d().dockEditor;
       $("lblAxes").textContent = d().lblAxes;
       $("lblElevFrom").textContent = d().lblElevFrom;
       $("lblElevTo").textContent = d().lblElevTo;
-      document.querySelectorAll(".sub-tab").forEach(b => b.textContent = d().subTabs[b.dataset.st]);
-      $("itrSubTab").classList.toggle("hidden", state.roleIdx === 3);
       $("addJournalBtn").textContent = d().addJournal;
       $("makeHiddenActBtn").textContent = d().hiddenAct;
       $("makeDoneActBtn").textContent = d().doneAct;
       $("sendApprovalBtn").textContent = d().sendApproval;
       $("signSheetBtn").textContent = d().signSheet;
+      $("createReqBtn").textContent = d().createReq;
+      $("saveMtoBtn").textContent = d().saveMto;
       $("itrInput").placeholder = d().itrPh;
       $("itrSendBtn").textContent = d().itrSend;
       if (!$("voiceStatus").textContent) $("voiceStatus").textContent = d().voiceReady;
       renderHome();
       if (state.view === "stage") renderStage();
+      if (state.view === "chat") renderItr();
       if (state.view === "subscription") renderSub();
       syncLocks();
     }
 
+    // Модалка добавления участника
+    $("openAddMemberBtn").onclick = () => {
+      if (state.roleIdx !== 2) return;
+      $("memberModalHint").textContent = `Рабочих слотов: ${activeWorkSeatsUsed()}/${state.paidWorkSeats}. Зрителей: ${activeViewersUsed()}/${viewerLimit()}.`;
+      $("addMemberModal").classList.remove("hidden");
+    };
+    $("closeMemberModalBtn").onclick = () => $("addMemberModal").classList.add("hidden");
+    $("confirmAddMemberBtn").onclick = () => {
+      const role = $("newMemberRole").value;
+      if (role === "VIEWER") {
+        if (activeViewersUsed() >= viewerLimit()) return alert("Лимит зрителей исчерпан (1 по умолчанию, 2 с пакета 4+).");
+      } else if (activeWorkSeatsUsed() >= state.paidWorkSeats) {
+        return alert("Нет свободных рабочих слотов. Докупите слоты в подписке.");
+      }
+      const code = "STROY-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+      state.invites.unshift({ code, role, active: true });
+      localStorage.setItem("stroy_invites", JSON.stringify(state.invites));
+      $("addMemberModal").classList.add("hidden");
+      renderSub();
+    };
+
+    // Профиль объекта
+    $("orgNameInput").value = state.profile.org;
+    $("orgInnInput").value = state.profile.inn;
+    $("siteNameInput").value = state.profile.site;
+    $("siteAddrInput").value = state.profile.addr;
+    $("clientNameInput").value = state.profile.client;
+    $("actorFioInput").value = state.profile.actor;
+    $("saveProfileBtn").onclick = () => {
+      state.profile = {
+        org: $("orgNameInput").value.trim(),
+        inn: $("orgInnInput").value.trim(),
+        site: $("siteNameInput").value.trim(),
+        addr: $("siteAddrInput").value.trim(),
+        client: $("clientNameInput").value.trim(),
+        actor: $("actorFioInput").value.trim()
+      };
+      localStorage.setItem("stroy_profile", JSON.stringify(state.profile));
+      $("profileSavedNote").textContent = "Сохранено для объекта";
+    };
+
+    $("dockChatBtn").onclick = () => showView(state.view === "chat" ? state.prevView : "chat");
+    $("backFromChatBtn").onclick = () => showView(state.prevView);
     $("topSubBtn").onclick = () => showView("subscription");
     $("backHomeFromStage").onclick = () => showView("home");
     $("backHomeFromSub").onclick = () => showView("home");
@@ -596,16 +863,8 @@
     $("saveGasnUrlBtn").onclick = () => { state.gasnUrl = $("gasnUrlInput").value.trim(); localStorage.setItem("stroy_gasn_url", state.gasnUrl); };
     $("saveTokenBtn").onclick = () => { state.masterToken = $("ownerTokenInput").value.trim(); localStorage.setItem("stroy_master_token", state.masterToken); };
 
-    document.querySelectorAll(".sub-tab").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".sub-tab").forEach(b => b.classList.toggle("active", b === btn));
-        ["work", "journal", "approval", "itr"].forEach(k => $("st-" + k).classList.toggle("hidden", btn.dataset.st !== k));
-      };
-    });
-
     $("chooseExtendBtn").onclick = () => { state.subPanel = "extend"; renderSub(); };
     $("chooseFreezeBtn").onclick = () => { state.subPanel = "freeze"; renderSub(); };
-
     $("confirmExtendBtn").onclick = () => {
       const add = Number($("extendMonthsSelect").value || 1);
       state.paidMonths += add;
@@ -614,7 +873,6 @@
       $("extendSummary").textContent = `Итого оплачено: ${state.paidMonths} мес.`;
       applyI18n();
     };
-
     $("confirmFreezeBtn").onclick = () => {
       const m = Number($("freezeMonthsSelect").value || 1);
       state.frozenMonths += m;
@@ -623,7 +881,6 @@
       $("freezeSummary").textContent = `Консервация: ${state.frozenMonths} мес. (оплачено: ${state.paidMonths} мес.)`;
       applyI18n();
     };
-
     $("resumeFromFreezeBtn").onclick = () => { state.conserved = false; applyI18n(); };
 
     $("addJournalBtn").onclick = () => {
@@ -642,7 +899,13 @@
       const elev = `${$("elevFrom").value}..${$("elevTo").value}`;
       state.draftAct = { title, axes, elev, text, status: "PENDING" };
       $("actBox").classList.remove("hidden");
-      $("actBox").innerHTML = `<b>${title}</b><div>${axes} (${elev})</div><p>${text}</p>`;
+      $("actBox").innerHTML = `
+        <div><b>${title}</b> (неизменный бланк)</div>
+        <div>Организация: ${state.profile.org || "—"} | ИНН: ${state.profile.inn || "—"}</div>
+        <div>Объект: ${state.profile.site || "—"} | Адрес: ${state.profile.addr || "—"}</div>
+        <div>Заказчик: ${state.profile.client || "—"} | Исполнитель: ${state.profile.actor || "—"}</div>
+        <table><tr><th>Этап</th><th>Оси</th><th>Отметки</th><th>Содержание</th></tr>
+        <tr><td>0${state.stageIdx + 1}</td><td>${axes}</td><td>${elev}</td><td>${text}</td></tr></table>`;
       $("sendApprovalBtn").classList.remove("hidden");
     }
     $("makeHiddenActBtn").onclick = () => openAct("hidden");
@@ -654,6 +917,44 @@
       $("actBox").classList.add("hidden");
       $("sendApprovalBtn").classList.add("hidden");
       renderApprovals();
+    };
+
+    // Заявка на материалы (только Прораб / Директор)
+    $("createReqBtn").onclick = () => {
+      if (state.roleIdx !== 0 && state.roleIdx !== 2) return;
+      const name = $("reqMatName").value.trim();
+      const unit = $("reqMatUnit").value.trim() || "шт";
+      const qty = $("reqMatQty").value || "1";
+      const supply = $("reqSupplyType").value;
+      if (!name) return;
+      const code = "REQ-" + String(state.requests.length + 1).padStart(3, "0");
+      state.requests.unshift({ code, name, unit, qty, supply });
+      $("requestDocBox").classList.remove("hidden");
+      $("requestDocBox").innerHTML = `
+        <div><b>ЗАЯВКА НА МАТЕРИАЛЫ № ${code}</b> (неизменный бланк)</div>
+        <div>Организация: ${state.profile.org || "—"} | Объект: ${state.profile.site || "—"} | Оси: ${$("axesInput").value}</div>
+        <table><tr><th>№</th><th>Наименование</th><th>Ед.</th><th>Кол-во</th><th>Тип</th></tr>
+        <tr><td>1</td><td>${name}</td><td>${unit}</td><td>${qty}</td><td>${supply}</td></tr></table>
+        <div style="margin-top:8px;">Подпись прораба: ${state.profile.actor || "—"}</div>`;
+      state.itr.push({ roleIdx: state.roleIdx, text: `Заявка ${code}: ${name} (${qty} ${unit}) — ${supply}` });
+      $("reqMatName").value = "";
+      $("reqMatQty").value = "";
+      renderRequests();
+    };
+
+    $("saveMtoBtn").onclick = () => {
+      const docNo = $("mtoDocNo").value.trim();
+      if (!docNo) return;
+      state.mtoRecords.unshift({
+        docNo,
+        cert: $("mtoCert").value.trim(),
+        qtyIn: $("mtoQtyIn").value || "0",
+        qtyOut: $("mtoQtyOut").value || "0",
+        defect: $("mtoDefect").value || "0",
+        receiver: $("mtoReceiver").value.trim()
+      });
+      $("mtoDocNo").value = "";
+      renderMto();
     };
 
     $("prevSheetBtn").onclick = () => { state.sheetIdx = Math.max(0, state.sheetIdx - 1); renderJournal(); };
@@ -669,15 +970,17 @@
 
     $("dockEditorBtn").onclick = () => {
       if (state.view !== "stage") showView("stage");
-      document.querySelector('.sub-tab[data-st="work"]').click();
+      state.activeTab = "work";
+      renderStage();
       $("workDesc").focus();
     };
 
     $("dockVoiceBtn").onclick = () => {
-      if (state.conserved || state.roleIdx === 3) return;
+      if (state.conserved || state.roleIdx === 4) return;
       if (rec) { rec.stop(); return; }
       if (state.view !== "stage") showView("stage");
-      document.querySelector('.sub-tab[data-st="work"]').click();
+      state.activeTab = "work";
+      renderStage();
       if (!SR) {
         $("workDesc").value += ($("workDesc").value ? " " : "") + "Оси A1-A2, отметки 0.000..+3.800.";
         $("voiceStatus").textContent = d().voiceAdded;
