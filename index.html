@@ -3,25 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stroy AI Pro — Uzbekistan (SHNK / Dalolatnoma / GASN)</title>
+  <title>Stroy AI Pro</title>
   <style>
     :root {
-      --bg: #0f1216;
-      --panel: #171c22;
-      --panel-2: #1f2630;
-      --line: #2c3542;
-      --text: #e8edf2;
-      --muted: #98a6b8;
+      --bg: #0c1016;
+      --panel: #141a23;
+      --panel-2: #1c2430;
+      --panel-3: #232d3c;
+      --line: #2d3a4d;
+      --line-soft: rgba(148, 163, 184, 0.22);
+      --text: #eef3f8;
+      --muted: #9fb0c5;
       --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
       --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.16);
       --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.16);
       --bad: #dc2626;
+      --gasn: #0ea5e9;
+      --gasn-soft: rgba(14, 165, 233, 0.16);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding-bottom: 74px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top right, rgba(59,130,246,0.08), transparent 45%), var(--bg);
       color: var(--text);
     }
     header {
@@ -31,28 +39,37 @@
       align-items: center;
       justify-content: space-between;
       padding: 12px 16px;
-      background: var(--panel);
+      background: rgba(20, 26, 35, 0.94);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--line);
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .brand { font-weight: 700; letter-spacing: 0.4px; }
-    .brand span { color: var(--muted); font-weight: 400; font-size: 13px; }
+    .brand { font-weight: 700; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
+    .brand span { color: var(--muted); font-weight: 500; font-size: 13px; }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, button, input, textarea {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border-radius: 10px;
+      padding: 8px 12px;
       font-size: 14px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
     }
     button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
-    button.warn { background: var(--warn); border-color: var(--warn); color: #fff; }
-    button.bad { background: var(--bad); border-color: var(--bad); color: #fff; }
+    button:active { transform: scale(0.99); }
+    button.primary { background: var(--accent); border-color: #60a5fa; color: #fff; }
+    button.ok { background: var(--ok); border-color: #4ade80; color: #fff; }
+    button.warn { background: var(--warn); border-color: #fbbf24; color: #fff; }
+    button.bad { background: var(--bad); border-color: #f87171; color: #fff; }
+    button.gasn {
+      background: var(--gasn-soft);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #bae6fd;
+    }
+    button.gasn:hover { background: rgba(14, 165, 233, 0.28); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .banner {
       padding: 10px 16px;
@@ -64,7 +81,7 @@
     }
     .layout {
       display: grid;
-      grid-template-columns: 260px 1fr;
+      grid-template-columns: 284px 1fr;
       min-height: calc(100vh - 60px);
     }
     @media (max-width: 860px) {
@@ -76,71 +93,109 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
     .stage-btn {
       width: 100%;
       text-align: left;
-      padding: 10px;
-      border-radius: 8px;
-      background: transparent;
-      border: 1px solid transparent;
-    }
-    .stage-btn.active { background: var(--panel-2); border-color: var(--accent); }
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .nav-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    main { padding: 16px; max-width: 1120px; width: 100%; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
+      padding: 11px 12px;
       border-radius: 12px;
-      padding: 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text);
+    }
+    .stage-btn:hover { border-color: rgba(147, 197, 253, 0.55); background: var(--panel-2); }
+    .stage-btn.active {
+      background: linear-gradient(180deg, rgba(59,130,246,0.22), rgba(28,36,48,0.95));
+      border-color: #93c5fd;
+      box-shadow: inset 0 0 0 1px rgba(147,197,253,0.35);
+    }
+    .stage-num {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--panel-3);
+      border: 1px solid var(--line);
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .stage-btn.active .stage-num { background: var(--accent); border-color: #93c5fd; color: #fff; }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .nav-tab {
+      background: var(--panel);
+      border: 1px solid var(--line-soft);
+      border-radius: 11px;
+      padding: 9px 13px;
+      color: #dce6f2;
+    }
+    .nav-tab:hover { border-color: rgba(147,197,253,0.5); background: var(--panel-2); }
+    .nav-tab.active {
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      border-color: #93c5fd;
+      color: #fff;
+    }
+    main { padding: 16px; max-width: 1140px; width: 100%; }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent), var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 15px;
       margin-bottom: 14px;
     }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-net { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .grid-net { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
     @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
     .pill {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
       border: 1px solid var(--line);
       background: var(--panel-2);
     }
-    .pill.warn-pill { border-color: #92400e; color: #fde68a; background: #3b2606; }
-    .pill.ok-pill { border-color: #166534; color: #bbf7d0; background: #052e16; }
-    .pill.ai-pill { border-color: #1d4ed8; color: #bfdbfe; background: #172554; }
+    .pill.warn-pill { border-color: #f59e0b; color: #fde68a; background: var(--warn-soft); }
+    .pill.ok-pill { border-color: #4ade80; color: #bbf7d0; background: var(--ok-soft); }
+    .pill.ai-pill { border-color: #60a5fa; color: #dbeafe; background: var(--accent-soft); }
+    .contour-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    .contour-btn.primary { background: var(--accent-soft); border-color: #93c5fd; color: #eff6ff; }
     .net-tile {
       text-align: left;
-      padding: 12px;
-      border-radius: 10px;
+      padding: 13px;
+      border-radius: 12px;
       background: var(--panel-2);
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-soft);
     }
-    .net-tile.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-    .floor-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .net-tile.active {
+      border-color: #93c5fd;
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px rgba(147,197,253,0.35);
+    }
+    .floor-btn.active { background: var(--accent); border-color: #93c5fd; color: #fff; }
     .link-btn {
-      background: transparent;
-      border: none;
-      color: #93c5fd;
-      padding: 0;
-      text-decoration: underline;
+      background: var(--accent-soft);
+      border: 1px solid rgba(147,197,253,0.45);
+      color: #dbeafe;
+      padding: 6px 11px;
+      border-radius: 9px;
       font-weight: 600;
     }
     .crumb { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
     .dwg-box {
       position: relative;
       height: 290px;
-      background: #10151c;
+      background: #0e141c;
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
     }
     .dwg-grid {
@@ -153,9 +208,9 @@
     }
     .pin {
       position: absolute;
-      width: 30px;
-      height: 30px;
-      margin: -15px 0 0 -15px;
+      width: 32px;
+      height: 32px;
+      margin: -16px 0 0 -16px;
       border-radius: 50%;
       display: grid;
       place-items: center;
@@ -170,18 +225,18 @@
       background: #fff;
       color: #111;
       border: 2px solid #111;
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 16px;
       font-family: "Times New Roman", Georgia, serif;
     }
     .mono-doc h3 { margin: 0 0 8px; text-transform: uppercase; font-size: 16px; }
     .photo-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .photo-thumbs img { width: 84px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+    .photo-thumbs img { width: 84px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
     .hidden { display: none !important; }
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.7);
+      background: rgba(0,0,0,0.72);
       display: none;
       align-items: center;
       justify-content: center;
@@ -191,19 +246,60 @@
     .modal {
       background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 14px;
       max-width: 520px;
       width: 100%;
       padding: 18px;
     }
-    .msg { padding: 8px 10px; border-radius: 8px; background: var(--panel-2); margin-bottom: 8px; }
+    .msg { padding: 9px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-soft); margin-bottom: 8px; }
     .req-hint { font-size: 13px; color: #fca5a5; margin-top: 8px; }
     .ai-box {
-      background: #131b26;
-      border: 1px solid #2b4c7e;
-      border-radius: 10px;
+      background: #121c29;
+      border: 1px solid rgba(96,165,250,0.45);
+      border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
+    }
+    /* Постоянный компактный док: ИИ + Подписка на любом экране */
+    .sticky-dock {
+      position: fixed;
+      right: 14px;
+      bottom: 12px;
+      z-index: 35;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(20, 26, 35, 0.96);
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+    }
+    .dock-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .dock-sub {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--ok-soft);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #bbf7d0;
+      white-space: nowrap;
+    }
+    .dock-sub.conserved {
+      background: var(--warn-soft);
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+    }
+    .dock-btn.listening {
+      background: var(--bad);
+      border-color: #fca5a5;
+      color: #fff;
     }
   </style>
 </head>
@@ -219,7 +315,8 @@
         <option value="en">English</option>
       </select>
       <select id="roleSelect" aria-label="Role"></select>
-      <button id="openConservationBtn" class="warn" type="button"></button>
+      <button id="gasnBtn" class="gasn" type="button">GASN</button>
+      <button id="modeStateBtn" class="warn" type="button"></button>
     </div>
   </header>
 
@@ -279,7 +376,7 @@
           </div>
 
           <div id="stageContours" class="row" style="margin-top:12px;"></div>
-          <div id="zeroJumpRow" class="row hidden" style="margin-top:8px;">
+          <div id="zeroJumpRow" class="row hidden" style="margin-top:10px;">
             <button class="link-btn" id="jumpToNetworksBtn" type="button"></button>
           </div>
         </div>
@@ -294,8 +391,6 @@
           </div>
 
           <div class="row" style="margin-bottom:8px;">
-            <button id="voiceBtn" class="ok" type="button"></button>
-            <button id="stopBtn" class="warn" type="button" disabled></button>
             <button id="voiceAttachActBtn" type="button"></button>
             <input id="photoInput" type="file" accept="image/*" multiple />
           </div>
@@ -428,17 +523,32 @@
           <div class="card">
             <h3 id="billingTitle" style="margin-top:0;"></h3>
             <p id="billingPlanText"></p>
-            <p><span id="billingCodeLbl"></span> <span class="pill">OB-SAM-4821</span></p>
+            <p><span id="billingCodeLbl"></span> <span class="pill">STROY-PRO</span></p>
+            <div class="row" style="margin-top:10px;">
+              <input id="ownerTokenInput" type="password" placeholder="Мастер-ключ / токен" style="flex:1;" />
+              <button id="saveTokenBtn" class="primary" type="button">Сохранить</button>
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <input id="gasnUrlInput" type="url" placeholder="Адрес кабинета GASN (https://...)" style="flex:1;" />
+              <button id="saveGasnUrlBtn" class="gasn" type="button">GASN URL</button>
+            </div>
+            <div id="authStatusLine" style="font-size:12px; color:var(--muted); margin-top:6px;">Режим: локальный черновик</div>
             <p id="billingNote" style="color:var(--muted); font-size:13px;"></p>
           </div>
           <div class="card">
             <h3 id="storageTitle" style="margin-top:0;"></h3>
             <p id="billingStatusText"></p>
-            <button id="openConservationBtn2" class="warn" type="button"></button>
           </div>
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Постоянный компактный док: ИИ-голос, редактор и подписка -->
+  <div class="sticky-dock" aria-label="Quick AI and Subscription">
+    <button id="dockAiVoiceBtn" class="dock-btn ok" type="button"></button>
+    <button id="dockEditorBtn" class="dock-btn primary" type="button"></button>
+    <button id="dockSubBtn" class="dock-sub" type="button"></button>
   </div>
 
   <!-- 3-STEP CONSERVATION MODAL -->
@@ -465,14 +575,39 @@
     </div>
   </div>
 
+  <!-- ACTIVATE FROM CONSERVATION MODAL -->
+  <div id="activateModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="actModalTitle" style="margin-top:0;"></h3>
+      <p id="actModalDesc"></p>
+      <label class="row">
+        <input type="checkbox" id="actConfirmCheck" />
+        <span id="actModalCheckLabel"></span>
+      </label>
+      <div class="row" style="justify-content:flex-end; margin-top:16px;">
+        <button id="actCancelBtn" type="button"></button>
+        <button id="actConfirmBtn" class="ok" type="button"></button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const API_BASE = "";
+
     const I18N = {
       uz: {
         htmlLang: "uz",
         speechLang: "uz-UZ",
-        headerMeta: "O'zbekiston • Obyekt SAM-12 (QR: OB-SAM-4821)",
-        conservationBanner: "OBYEKT KONSERVATSIYA REJIMIDA (faqat o'qish / arxiv). Ovozli hisobotlar, yangi dalolatnomalar va ITR chati to'xtatilgan.",
+        headerMeta: "Stroy AI Pro",
+        conservationBanner: "OBYEKT KONSERVATSIYA REJIMIDA (arxiv). Davom etish uchun «Faollashtirish» tugmasini bosing.",
         conservationBtn: "Konservatsiya",
+        activateBtn: "Faollashtirish",
+        dockVoice: "AI ovoz",
+        dockVoiceStop: "To'xtatish",
+        dockEditor: "Muharrir",
+        dockSubActive: "Obuna: Faol",
+        dockSubCons: "Obuna: Arxiv",
+        gasnMissingAlert: "Avval «Obuna» bo'limida GASN manzilini saqlang.",
         roles: ["Prorab / ITR", "Texnazorat", "Direktor", "Buyurtmachi"],
         tabs: {
           work: "Bosqich va dalolatnoma",
@@ -481,7 +616,7 @@
           journal: "Jurnal va varaqlar",
           approval: "Tekshiruvda",
           itr: "ITR chati",
-          billing: "Obuna va QR"
+          billing: "Obuna"
         },
         axesAssistBtn: "O'qlar va belgilar (AI / Qo'lda)",
         axesPanelBadge: "O'qlarga bog'lash yordamchisi",
@@ -496,15 +631,14 @@
         lblElevTo: "gacha *",
         geoOk: (axes, f, t) => `Bog'langan: ${axes} (${f}..${t})`,
         geoMissing: "O'qlar / belgilar ko'rsatilmagan",
-        geoLockHint: "O'qlar va belgilarni kiriting (AI ovoz yoki qo'lda) — ularsiz jurnal, bosqichni yopish va tasdiqlash bloklanadi.",
+        geoLockHint: "O'qlar va belgilarni kiriting — ularsiz jurnal, bosqichni yopish va tasdiqlash bloklanadi.",
         statusInWork: "Jarayonda",
         statusClosed: "Bosqich yakunlandi",
         jumpToNetworks: "«Muhandislik tarmoqlari» bo'limiga o'tish →",
         workModeAi: "Ovozli AI",
         workModeWrite: "Yozuvchi (qo'lda)",
-        voiceBtn: "Ovozli AI: aytib bering va yig'ing",
         voiceAttachActBtn: "Buyruq: «Dalolatnomaga bog'lang»",
-        workDescPh: "Ovozli AI o'qlar, belgilar va tirqishlarni ajratadi yoki «Yozuvchi»ga o'tib qo'lda yozing...",
+        workDescPh: "Ovozli AI o'qlar, belgilar va tirqishlarni ajratadi yoki qo'lda yozing...",
         voiceIdle: "Mikrofon tayyor.",
         voiceListening: "Eshitmoqdaman... gapiring.",
         voiceAdded: "Matn qo'shildi.",
@@ -515,7 +649,7 @@
         stageClosedLabel: "Bosqich yopildi — hujjatni tanlang:",
         makeHiddenActBtn: "Yashirin ishlar dalolatnomasi",
         makeDoneActBtn: "Bajarilgan ishlar dalolatnomasi",
-        actCardTitle: "Davlat standarti blankasi (SHNK / GASN)",
+        actCardTitle: "Davlat standarti blankasi",
         actLockReason: "Tasdiqlash bloklangan: dalolatnomada o'qlar yoki belgilar yo'q.",
         reworkActBtn: "Qayta ishlash",
         sendToSupervisorBtn: "Tasdiqlash va texnazoratga yuborish",
@@ -527,50 +661,55 @@
         floorSummary: (net, fl) => `${net} — ${fl}`,
         floorExit: (ex) => `Keyingi chiqish: ${ex}`,
         openSleevesProjBtn: "Gilzalar (loyiha qismi)",
-        dwgCtxAll: "Kontekst: barcha tarmoqlar (ob'ekt bo'yicha qidiruv)",
+        dwgCtxAll: "Kontekst: barcha tarmoqlar",
         dwgCtxNet: (net, fl) => `Kontekst: ${net} • ${fl} • gilzalar`,
         layerPlan: "Qatlam: Loyiha",
         layerFact: "Qatlam: Fakt (As-Built)",
         dwgSearchPh: "Qidiruv: suv, gaz, elektr, o'q 2...",
         dwgInfoDefault: "Gilza/kirish aylanasini bosing — bog'lanish, diametr va Δ og'ish chiqadi.",
-        dwgEmpty: (fl) => `${fl} qavati uchun alohida gilza ro'yxatda yo'q — qidiruvni tozalang yoki loyiha qismini oching.`,
-        journalTitle: "Umumiy ishlar jurnali (varaqma ko'rinish)",
+        dwgEmpty: (fl) => `${fl} qavati uchun alohida gilza ro'yxatda yo'q.`,
+        journalTitle: "Umumiy ishlar jurnali",
         prevSheet: "← Varaq",
         nextSheet: "Varaq →",
         sheetCounter: (i, n) => `Varaq ${i} / ${n}`,
         signSheetBtn: "Joriy varaqni imzolash",
         signed: "Imzolangan",
         unsigned: "Imzolanmagan",
-        gasnSync: "GASN: sinxronlashga tayyor",
+        gasnSync: "GASN tayyor",
         approvalTitle: "Kelishuv yo'nalishi: Prorab → Texnazorat → Imzo",
         noApprovals: "Tekshiruvdagi hujjatlar yo'q.",
         confirmBtn: "Tasdiqlash",
         rejectBtn: "Rad etish",
         statusPending: "Texnazorat tekshiruvini kutmoqda",
-        statusApproved: "Texnazorat tasdiqladi (imzoga tayyor)",
-        statusRejected: "Texnazorat qaytardi (qayta ishlash)",
-        itrTitle: "Yopiq ITR chati (Buyurtmachiga ko'rinmaydi)",
+        statusApproved: "Texnazorat tasdiqladi",
+        statusRejected: "Texnazorat qaytardi",
+        itrTitle: "Yopiq ITR chati",
         itrInputPh: "ITR / texnazorat uchun xabar...",
         itrSendBtn: "Yuborish",
-        billingTitle: "SaaS obuna (kamida 2 ishtirokchi)",
-        billingPlanText: "Faol paket: <b>Start (Direktor + Prorab/Texnazorat)</b>",
-        billingCodeLbl: "Sinxronlash kodi:",
-        billingNote: "Jamoani QR/kod orqali ulash. Buyurtmachi — faqat jadvalni o'qiydi.",
+        billingTitle: "Obuna va master-kalit",
+        billingPlanText: "Paket: <b>Pro (Direktor / Admin + Prorab / Texnazorat)</b>",
+        billingCodeLbl: "Tenant:",
+        billingNote: "Master-kalit faqat brauzer xotirasida saqlanadi.",
         storageTitle: "Saqlash holati",
         storageActive: "Rejim: <b>Faol</b>",
         storageConserved: "Rejim: <b>Konservatsiya (arxiv)</b>",
-        consTitle: (s) => `Obyekt konservatsiyasi — ${s}-qadam / 3`,
-        consStep1Desc: "Konservatsiya muddatini tanlang (pullik arxiv, nolga tushmaydi):",
-        consMonths: ["1 oy — arxiv $15/oy", "2 oy — arxiv $28", "3 oy — arxiv $39"],
-        consStep2Desc: "<b>Diqqat:</b> konservatsiya ovozli hisobotlar, dalolatnomalar va ITR chatini to'xtatadi. DWG, foto va jurnallar saqlanadi.",
+        consTitle: (s) => `Konservatsiya — ${s}-qadam / 3`,
+        consStep1Desc: "Konservatsiya muddatini tanlang:",
+        consMonths: ["1 oy — arxiv", "2 oy — arxiv", "3 oy — arxiv"],
+        consStep2Desc: "<b>Diqqat:</b> konservatsiya ovozli hisobotlar va yangi dalolatnomalarni to'xtatadi.",
         consStep3Desc: "Obyektni konservatsiyaga o'tkazishni tasdiqlayman.",
         consCancel: "Bekor qilish",
         consNext: "Keyingi",
         consConfirm: "Konservatsiyani tasdiqlash",
+        actModalTitle: "Konservatsiyadan chiqarish",
+        actModalDesc: "Obunani faol rejimga qaytarish.",
+        actModalCheckLabel: "Faollashtirishni tasdiqlayman.",
+        actCancelBtn: "Bekor qilish",
+        actConfirmBtn: "Faollashtirish",
         demoPhrase: "A1-A2 o'qlarini bog'lang: GKL to'siq, qadam 6 m, ustun 400 mm, tirqish 5,60 m, belgilar 0.000..+3.800, dalolatnomaga bog'lang.",
         alertNeedGeo: "Avval o'qlar va belgilarni ko'rsating.",
         alertNeedText: "Ish tavsifini ayting yoki yozing.",
-        alertJournalOk: "Yozuv o'qlar va belgilar bilan jurnalga kiritildi.",
+        alertJournalOk: "Yozuv jurnalga kiritildi.",
         alertNoClose: "O'qlar va belgilarsiz bosqichni yopib bo'lmaydi.",
         alertNoConfirm: "Tasdiqlash bloklangan: o'qlar va belgilarni ko'rsating.",
         alertNoSign: "O'qlar va belgilarsiz varaqni imzolab bo'lmaydi.",
@@ -580,9 +719,16 @@
       ru: {
         htmlLang: "ru",
         speechLang: "ru-RU",
-        headerMeta: "Узбекистан • Объект SAM-12 (QR: OB-SAM-4821)",
-        conservationBanner: "ОБЪЕКТ В РЕЖИМЕ КОНСЕРВАЦИИ (только чтение / архив). Голосовые отчёты, новые акты и чат ИТР приостановлены.",
+        headerMeta: "Stroy AI Pro",
+        conservationBanner: "РЕЖИМ КОНСЕРВАЦИИ (архив). Чтобы продолжить работу, нажмите «Активировать».",
         conservationBtn: "Консервация",
+        activateBtn: "Активировать",
+        dockVoice: "AI голос",
+        dockVoiceStop: "Стоп",
+        dockEditor: "Редактор",
+        dockSubActive: "Подписка: Активна",
+        dockSubCons: "Подписка: Архив",
+        gasnMissingAlert: "Сначала укажите адрес кабинета GASN во вкладке «Подписка».",
         roles: ["Прораб / ИТР", "Технадзор", "Директор", "Заказчик"],
         tabs: {
           work: "Этап и акты",
@@ -591,7 +737,7 @@
           journal: "Журнал и листы",
           approval: "На проверке",
           itr: "Чат ИТР",
-          billing: "Подписка и QR"
+          billing: "Подписка"
         },
         axesAssistBtn: "Оси и отметки (AI / Ручной)",
         axesPanelBadge: "Помощник привязки к осям",
@@ -606,15 +752,14 @@
         lblElevTo: "до *",
         geoOk: (axes, f, t) => `Привязка: ${axes} (${f}..${t})`,
         geoMissing: "Нет привязки к осям/отметкам",
-        geoLockHint: "Обязательно укажите оси и отметки (голосом через AI или вручную) — без привязки журнал, закрытие этапа и подтверждение актов заблокированы.",
+        geoLockHint: "Обязательно укажите оси и отметки — без них журнал, закрытие этапа и подтверждение актов заблокированы.",
         statusInWork: "В работе",
         statusClosed: "Этап завершён",
         jumpToNetworks: "Перейти в раздел «Инженерные сети» →",
         workModeAi: "Голосовой AI",
         workModeWrite: "Писатель (вручную)",
-        voiceBtn: "Голосовой AI: продиктовать и собрать акт",
         voiceAttachActBtn: "Команда: «Привяжи к акту»",
-        workDescPh: "Голосовой AI сам разберёт оси, отметки, зазоры и соберёт акт — либо переключитесь на «Писатель» и напишите вручную...",
+        workDescPh: "Голосовой AI разберёт оси и отметки или напишите вручную...",
         voiceIdle: "Микрофон готов.",
         voiceListening: "Слушаю... говорите.",
         voiceAdded: "Текст добавлен.",
@@ -623,9 +768,9 @@
         addToJournalBtn: "Приобщить к Общему журналу работ",
         finishStageBtn: "Этап завершён",
         stageClosedLabel: "Этап закрыт — выберите документ:",
-        makeHiddenActBtn: "Акт скрытых работ (Далатнома)",
+        makeHiddenActBtn: "Акт скрытых работ",
         makeDoneActBtn: "Акт выполненных работ",
-        actCardTitle: "Готовый ч/б бланк по госстандарту (ШНК / ГАСН)",
+        actCardTitle: "Готовый ч/б бланк",
         actLockReason: "Подтверждение заблокировано: в акте отсутствует привязка к осям или отметкам.",
         reworkActBtn: "Переделать",
         sendToSupervisorBtn: "Подтвердить и отправить технадзору",
@@ -637,50 +782,55 @@
         floorSummary: (net, fl) => `${net} — ${fl}`,
         floorExit: (ex) => `Следующий выход по этажам: ${ex}`,
         openSleevesProjBtn: "Гильзы (проектная часть)",
-        dwgCtxAll: "Контекст: все сети (поиск по объекту)",
+        dwgCtxAll: "Контекст: все сети",
         dwgCtxNet: (net, fl) => `Контекст: ${net} • ${fl} • гильзы`,
         layerPlan: "Слой: Проект",
         layerFact: "Слой: Факт (As-Built)",
         dwgSearchPh: "Поиск: вода, газ, свет, ось 2...",
         dwgInfoDefault: "Нажмите на кружок гильзы/ввода на чертеже, чтобы увидеть привязку, диаметр и смещение Δ.",
-        dwgEmpty: (fl) => `Для выбранного этажа (${fl}) отдельной гильзы в демо-реестре нет — очистите поиск или откройте проектную часть.`,
-        journalTitle: "Общий журнал работ (полистный просмотр)",
+        dwgEmpty: (fl) => `Для выбранного этажа (${fl}) отдельной гильзы в реестре нет.`,
+        journalTitle: "Общий журнал работ",
         prevSheet: "← Лист",
         nextSheet: "Лист →",
         sheetCounter: (i, n) => `Лист ${i} / ${n}`,
         signSheetBtn: "Подписать текущий лист",
         signed: "Подписан",
         unsigned: "Не подписан",
-        gasnSync: "ГАСН: синхронизация готова",
+        gasnSync: "GASN готов",
         approvalTitle: "Маршрут согласования: Прораб → Технадзор → Подпись",
         noApprovals: "Документов на проверке пока нет.",
         confirmBtn: "Подтвердить",
         rejectBtn: "Отклонить",
         statusPending: "Ожидает проверки технадзора",
-        statusApproved: "Подтверждено технадзором (готово к подписи)",
-        statusRejected: "Отклонено технадзором (на доработку)",
-        itrTitle: "Закрытый чат ИТР (скрыт от Заказчика)",
+        statusApproved: "Подтверждено технадзором",
+        statusRejected: "Отклонено технадзором",
+        itrTitle: "Закрытый чат ИТР",
         itrInputPh: "Сообщение для ИТР / технадзора...",
         itrSendBtn: "Отправить",
-        billingTitle: "SaaS-подписка (минимум 2 участника)",
-        billingPlanText: "Активный пакет: <b>Старт (Директор + Прораб/Технадзор)</b>",
-        billingCodeLbl: "Код синхронизации объекта:",
-        billingNote: "Привязка команды по QR/коду внутри тенанта. Заказчик — только чтение графиков.",
+        billingTitle: "Подписка и мастер-ключ",
+        billingPlanText: "Пакет: <b>Pro (Директор / Владелец + Прораб / Технадзор)</b>",
+        billingCodeLbl: "Тенант:",
+        billingNote: "Мастер-ключ хранится локально в браузере.",
         storageTitle: "Статус хранения",
         storageActive: "Режим: <b>Активна</b>",
         storageConserved: "Режим: <b>Консервация (архив)</b>",
-        consTitle: (s) => `Консервация объекта — Шаг ${s} из 3`,
-        consStep1Desc: "Выберите срок консервации (платный архив, в ноль не уходит):",
-        consMonths: ["1 месяц — архив $15/мес", "2 месяца — архив $28", "3 месяца — архив $39"],
-        consStep2Desc: "<b>Внимание:</b> консервация приостановит голосовые отчёты, создание актов и чат ИТР. DWG, фото и журналы сохранятся.",
-        consStep3Desc: "Подтверждаю перевод объекта в консервацию на выбранный срок.",
+        consTitle: (s) => `Консервация — Шаг ${s} из 3`,
+        consStep1Desc: "Выберите срок консервации:",
+        consMonths: ["1 месяц — архив", "2 месяца — архив", "3 месяца — архив"],
+        consStep2Desc: "<b>Внимание:</b> консервация приостановит голосовые отчёты и новые акты.",
+        consStep3Desc: "Подтверждаю перевод в консервацию на выбранный срок.",
         consCancel: "Отмена",
         consNext: "Далее",
         consConfirm: "Подтвердить консервацию",
+        actModalTitle: "Выход из консервации",
+        actModalDesc: "Возврат подписки в активный режим.",
+        actModalCheckLabel: "Подтверждаю активацию и продолжение работы.",
+        actCancelBtn: "Отмена",
+        actConfirmBtn: "Активировать",
         demoPhrase: "Привяжи оси А1–А2: перегородки из ГКЛ, шаг осей 6 м, колонны 400 мм, зазор 5,60 м, отметки 0.000 до +3.800, привяжи к акту.",
-        alertNeedGeo: "Сначала укажите оси и отметки (голосом через AI или вручную).",
+        alertNeedGeo: "Сначала укажите оси и отметки.",
         alertNeedText: "Продиктуйте или напишите описание работ.",
-        alertJournalOk: "Запись с осями и отметками приобщена к Общему журналу работ.",
+        alertJournalOk: "Запись приобщена к журналу.",
         alertNoClose: "Нельзя закрыть этап без привязки к осям и отметкам.",
         alertNoConfirm: "Подтверждение заблокировано: укажите оси и отметки.",
         alertNoSign: "Лист журнала нельзя подписать без привязки к осям и отметкам.",
@@ -690,9 +840,16 @@
       en: {
         htmlLang: "en",
         speechLang: "en-US",
-        headerMeta: "Uzbekistan • Site SAM-12 (QR: OB-SAM-4821)",
-        conservationBanner: "SITE IN CONSERVATION MODE (read-only / archive). Voice logs, new acts, and engineering chat are paused.",
+        headerMeta: "Stroy AI Pro",
+        conservationBanner: "CONSERVATION MODE (archive). Click «Activate» to resume.",
         conservationBtn: "Conservation",
+        activateBtn: "Activate",
+        dockVoice: "AI Voice",
+        dockVoiceStop: "Stop",
+        dockEditor: "Editor",
+        dockSubActive: "Plan: Active",
+        dockSubCons: "Plan: Archive",
+        gasnMissingAlert: "Save the GASN portal URL in «Plan» first.",
         roles: ["Foreman / Eng", "Supervisor", "Director", "Client"],
         tabs: {
           work: "Stage & Acts",
@@ -701,7 +858,7 @@
           journal: "Log & Sheets",
           approval: "Review Queue",
           itr: "Engineering Chat",
-          billing: "Plan & QR"
+          billing: "Plan"
         },
         axesAssistBtn: "Axes & Elevations (AI / Manual)",
         axesPanelBadge: "Axis Binding Assistant",
@@ -716,15 +873,14 @@
         lblElevTo: "to *",
         geoOk: (axes, f, t) => `Bound: ${axes} (${f}..${t})`,
         geoMissing: "Missing axes / elevations",
-        geoLockHint: "Provide axes and elevations (via AI voice or manual input) — log entries, stage closure, and act confirmation are locked without them.",
+        geoLockHint: "Provide axes and elevations — log entries, stage closure, and confirmation are locked without them.",
         statusInWork: "In progress",
         statusClosed: "Stage closed",
         jumpToNetworks: "Go to «MEP Networks» →",
         workModeAi: "Voice AI",
         workModeWrite: "Manual writer",
-        voiceBtn: "Voice AI: dictate & build act",
         voiceAttachActBtn: "Command: «Attach to act»",
-        workDescPh: "Voice AI parses axes, elevations, and gaps, or switch to Manual writer...",
+        workDescPh: "Voice AI parses axes and elevations, or type manually...",
         voiceIdle: "Mic ready.",
         voiceListening: "Listening... speak now.",
         voiceAdded: "Text appended.",
@@ -735,7 +891,7 @@
         stageClosedLabel: "Stage closed — pick document:",
         makeHiddenActBtn: "Concealed Work Act",
         makeDoneActBtn: "Completed Work Act",
-        actCardTitle: "Standard B&W Form (SHNK / GASN)",
+        actCardTitle: "Standard B&W Form",
         actLockReason: "Confirmation locked: act is missing axes or elevations.",
         reworkActBtn: "Rework",
         sendToSupervisorBtn: "Confirm & send to supervisor",
@@ -747,50 +903,55 @@
         floorSummary: (net, fl) => `${net} — ${fl}`,
         floorExit: (ex) => `Next exit: ${ex}`,
         openSleevesProjBtn: "Sleeves (design part)",
-        dwgCtxAll: "Context: all networks (site search)",
+        dwgCtxAll: "Context: all networks",
         dwgCtxNet: (net, fl) => `Context: ${net} • ${fl} • sleeves`,
         layerPlan: "Layer: Design",
         layerFact: "Layer: As-Built",
         dwgSearchPh: "Search: water, gas, power, axis 2...",
         dwgInfoDefault: "Tap a sleeve/entry pin on the drawing to inspect axis, diameter, and Δ offset.",
-        dwgEmpty: (fl) => `No sleeve pin for ${fl} in demo registry — clear search or open design part.`,
-        journalTitle: "General Work Log (sheet view)",
+        dwgEmpty: (fl) => `No sleeve pin for ${fl} in registry.`,
+        journalTitle: "General Work Log",
         prevSheet: "← Sheet",
         nextSheet: "Sheet →",
         sheetCounter: (i, n) => `Sheet ${i} / ${n}`,
         signSheetBtn: "Sign current sheet",
         signed: "Signed",
         unsigned: "Unsigned",
-        gasnSync: "GASN: sync ready",
+        gasnSync: "GASN ready",
         approvalTitle: "Approval flow: Foreman → Supervisor → Signature",
         noApprovals: "No documents in review queue.",
         confirmBtn: "Confirm",
         rejectBtn: "Reject",
         statusPending: "Pending supervisor check",
-        statusApproved: "Confirmed by supervisor (ready to sign)",
-        statusRejected: "Rejected by supervisor (rework)",
-        itrTitle: "Private Engineering Chat (hidden from Client)",
+        statusApproved: "Confirmed by supervisor",
+        statusRejected: "Rejected by supervisor",
+        itrTitle: "Private Engineering Chat",
         itrInputPh: "Message for engineering / supervisor...",
         itrSendBtn: "Send",
-        billingTitle: "SaaS Plan (min 2 seats)",
-        billingPlanText: "Active plan: <b>Starter (Director + Foreman/Supervisor)</b>",
-        billingCodeLbl: "Site sync code:",
-        billingNote: "Team binding via QR/code inside tenant. Client is read-only.",
+        billingTitle: "Subscription & Master Key",
+        billingPlanText: "Plan: <b>Pro (Director / Owner + Foreman / Supervisor)</b>",
+        billingCodeLbl: "Tenant:",
+        billingNote: "Master key is stored locally in browser.",
         storageTitle: "Storage status",
         storageActive: "Mode: <b>Active</b>",
         storageConserved: "Mode: <b>Conservation (archive)</b>",
-        consTitle: (s) => `Site Conservation — Step ${s} of 3`,
-        consStep1Desc: "Select conservation period (paid archive, never zeroes out):",
-        consMonths: ["1 month — archive $15/mo", "2 months — archive $28", "3 months — archive $39"],
-        consStep2Desc: "<b>Warning:</b> conservation pauses voice logs, new acts, and engineering chat. DWG, photos, and logs stay intact.",
-        consStep3Desc: "I confirm putting this site into conservation for the selected period.",
+        consTitle: (s) => `Conservation — Step ${s} of 3`,
+        consStep1Desc: "Select conservation period:",
+        consMonths: ["1 month — archive", "2 months — archive", "3 months — archive"],
+        consStep2Desc: "<b>Warning:</b> conservation pauses voice logs and new acts.",
+        consStep3Desc: "I confirm putting this workspace into conservation.",
         consCancel: "Cancel",
         consNext: "Next",
         consConfirm: "Confirm conservation",
+        actModalTitle: "Activate from conservation",
+        actModalDesc: "Return subscription to active mode.",
+        actModalCheckLabel: "I confirm activation and resuming work.",
+        actCancelBtn: "Cancel",
+        actConfirmBtn: "Activate",
         demoPhrase: "Bind axes A1-A2: GKL partitions, grid 6 m, columns 400 mm, gap 5.60 m, elevations 0.000 to +3.800, attach to act.",
-        alertNeedGeo: "Enter axes and elevations first (via AI voice or manual).",
+        alertNeedGeo: "Enter axes and elevations first.",
         alertNeedText: "Dictate or enter work description.",
-        alertJournalOk: "Entry with axes and elevations appended to General Work Log.",
+        alertJournalOk: "Entry appended to General Work Log.",
         alertNoClose: "Cannot close stage without axes and elevations.",
         alertNoConfirm: "Confirmation locked: enter axes and elevations.",
         alertNoSign: "Cannot sign log sheet without axes and elevations.",
@@ -802,7 +963,7 @@
     const STAGES_DATA = [
       {
         elevFrom: "-3.200", elevTo: "0.000", defaultContour: "earth", showNetworksJump: true,
-        labels: { uz: "1. Nolinchi sikl (noldan past)", ru: "1. Нулевой цикл (ниже нуля)", en: "1. Zero Cycle (below zero)" },
+        labels: { uz: "Nolinchi sikl (noldan past)", ru: "Нулевой цикл (ниже нуля)", en: "Zero Cycle (below zero)" },
         contours: [
           { id: "earth", labels: { uz: "1. Yer ishlari", ru: "1. Земляные работы", en: "1. Earthworks" }, headings: { uz: "Yer ishlari (kotlovan, qazish, ko'mish)", ru: "Земляные работы (котлован, выемка, обратная засыпка)", en: "Earthworks (excavation & backfill)" } },
           { id: "construct", labels: { uz: "2. Yer osti konstruksiyasi", ru: "2. Конструктив подземных уровней", en: "2. Substructure framing" }, headings: { uz: "Yer osti konstruksiyasi (poydevor, devor)", ru: "Конструктив подземных уровней (фундаменты, стены)", en: "Substructure framing (footings, walls)" } }
@@ -810,33 +971,33 @@
       },
       {
         elevFrom: "-1.200", elevTo: "0.000", defaultContour: "construct", showNetworksJump: false,
-        labels: { uz: "2. Sokol", ru: "2. Цоколь", en: "2. Basement" },
+        labels: { uz: "Sokol", ru: "Цоколь", en: "Basement" },
         contours: [
           { id: "construct", labels: { uz: "Konstruksiya va plita", ru: "Конструктив и перекрытия", en: "Structure & slabs" }, headings: { uz: "Sokol — konstruksiya va plita", ru: "Цоколь — конструктив и перекрытия", en: "Basement — structure & slabs" } },
           { id: "install", labels: { uz: "Montaj (eshik / to'ldirish)", ru: "Монтаж (двери / заполнения)", en: "Installation (doors)" }, headings: { uz: "Sokol — eshik va to'ldirish montaji", ru: "Цоколь — монтаж дверей и заполнений", en: "Basement — door installation" } },
-          { id: "finish", labels: { uz: "Pardoz va yotqizish (plitka / GKL)", ru: "Отделка и укладка (плитка / ГКЛ)", en: "Finishes (tile / drywall)" }, headings: { uz: "Sokol — pardoz va yotqizish ishlari", ru: "Цоколь — отделочные и укладочные работы (в акт)", en: "Basement — finishes & tiling" } }
+          { id: "finish", labels: { uz: "Pardoz va yotqizish (plitka / GKL)", ru: "Отделка и укладка (плитка / ГКЛ)", en: "Finishes (tile / drywall)" }, headings: { uz: "Sokol — pardoz va yotqizish ishlari", ru: "Цоколь — отделочные и укладочные работы", en: "Basement — finishes & tiling" } }
         ]
       },
       {
         elevFrom: "0.000", elevTo: "12.600", defaultContour: "finish", showNetworksJump: false,
-        labels: { uz: "3. Tipoviy qavatlar", ru: "3. Типовые этажи", en: "3. Typical Floors" },
+        labels: { uz: "Tipoviy qavatlar", ru: "Типовые этажи", en: "Typical Floors" },
         contours: [
-          { id: "finish", labels: { uz: "Pardoz va yotqizish (plitka / panel / GKL)", ru: "Отделка и укладка (плитка / панели / ГКЛ)", en: "Finishes (tile / panels / GKL)" }, headings: { uz: "Tipoviy qavatlar — pardoz va yotqizish", ru: "Типовые этажи — отделочные и укладочные работы (в акт)", en: "Typical floors — finishes & tiling" } },
+          { id: "finish", labels: { uz: "Pardoz va yotqizish (plitka / panel / GKL)", ru: "Отделка и укладка (плитка / панели / ГКЛ)", en: "Finishes (tile / panels / GKL)" }, headings: { uz: "Tipoviy qavatlar — pardoz va yotqizish", ru: "Типовые этажи — отделочные и укладочные работы", en: "Typical floors — finishes & tiling" } },
           { id: "install", labels: { uz: "Montaj (eshik / o'yiq)", ru: "Монтаж (двери / проёмы)", en: "Installation (doors / openings)" }, headings: { uz: "Tipoviy qavatlar — eshik montaji", ru: "Типовые этажи — монтаж дверей и заполнений", en: "Typical floors — door installation" } },
           { id: "construct", labels: { uz: "Konstruktiv ishlar", ru: "Конструктивные работы", en: "Structural works" }, headings: { uz: "Tipoviy qavatlar — konstruktiv ishlar", ru: "Типовые этажи — конструктивные работы", en: "Typical floors — structural works" } }
         ]
       },
       {
         elevFrom: "12.600", elevTo: "16.200", defaultContour: "finish", showNetworksJump: false,
-        labels: { uz: "4. Mansarda / Yuqori", ru: "4. Мансарда / Верх", en: "4. Attic / Upper" },
+        labels: { uz: "Mansarda / Yuqori", ru: "Мансарда / Верх", en: "Attic / Upper" },
         contours: [
-          { id: "finish", labels: { uz: "Pardoz va yotqizish (GKL / panel)", ru: "Отделка и укладка (ГКЛ / панели)", en: "Finishes (GKL / panels)" }, headings: { uz: "Mansarda — pardoz va yotqizish", ru: "Мансарда — отделочные и укладочные работы (в акт)", en: "Attic — finishes & panels" } },
+          { id: "finish", labels: { uz: "Pardoz va yotqizish (GKL / panel)", ru: "Отделка и укладка (ГКЛ / панели)", en: "Finishes (GKL / panels)" }, headings: { uz: "Mansarda — pardoz va yotqizish", ru: "Мансарда — отделочные и укладочные работы", en: "Attic — finishes & panels" } },
           { id: "install", labels: { uz: "Montaj (eshik / oyna)", ru: "Монтаж (двери / окна)", en: "Installation (doors / windows)" }, headings: { uz: "Mansarda — eshik va oyna montaji", ru: "Мансарда — монтаж дверей и проёмов", en: "Attic — door & window installation" } }
         ]
       },
       {
         elevFrom: "15.800", elevTo: "18.500", defaultContour: "roof", showNetworksJump: false,
-        labels: { uz: "5. Tom yopish", ru: "5. Кровля", en: "5. Roofing" },
+        labels: { uz: "Tom yopish", ru: "Кровля", en: "Roofing" },
         contours: [
           { id: "roof", labels: { uz: "Tom konturi va tutashuv", ru: "Кровельный контур и примыкания", en: "Roof assembly & flashing" }, headings: { uz: "Tom — qatlam, tutashuv va drenaj", ru: "Кровля — пирог, примыкания и отвод воды", en: "Roofing — assembly & drainage" } },
           { id: "install", labels: { uz: "Lyuk va qo'shimcha montaj", ru: "Монтаж доборов / люков", en: "Hatches & trims" }, headings: { uz: "Tom — lyuk va elementlar montaji", ru: "Кровля — монтаж люков и доборных элементов", en: "Roofing — hatches & trims" } }
@@ -844,21 +1005,21 @@
       },
       {
         elevFrom: "-2.800", elevTo: "16.000", defaultContour: "nets", showNetworksJump: false,
-        labels: { uz: "6. Muhandislik tarmoqlari", ru: "6. Инженерные сети", en: "6. MEP Networks" },
+        labels: { uz: "Muhandislik tarmoqlari", ru: "Инженерные сети", en: "MEP Networks" },
         contours: [
           { id: "nets", labels: { uz: "Kirish va qavat bo'yicha taqsimot", ru: "Вводы и разводка по этажам", en: "Entries & floor risers" }, headings: { uz: "Muhandislik tarmoqlari — kirish va dalolatnoma", ru: "Инженерные сети — вводы, стояки и акты", en: "MEP networks — entries & acts" } }
         ]
       },
       {
         elevFrom: "0.000", elevTo: "17.400", defaultContour: "facade", showNetworksJump: false,
-        labels: { uz: "7. Fasadlar", ru: "7. Фасады", en: "7. Facades" },
+        labels: { uz: "Fasadlar", ru: "Фасады", en: "Facades" },
         contours: [
           { id: "facade", labels: { uz: "Qoplama va tutashuv", ru: "Облицовка и примыкания", en: "Cladding & joints" }, headings: { uz: "Fasadlar — qoplama va tugunlar", ru: "Фасады — облицовка, узлы и примыкания", en: "Facades — cladding & joints" } }
         ]
       },
       {
         elevFrom: "-0.600", elevTo: "0.400", defaultContour: "site", showNetworksJump: false,
-        labels: { uz: "8. Obodonlashtirish", ru: "8. Благоустройство", en: "8. Site Works" },
+        labels: { uz: "Obodonlashtirish", ru: "Благоустройство", en: "Site Works" },
         contours: [
           { id: "site", labels: { uz: "Qoplama, bordyur, drenaj", ru: "Покрытия, борт, отвод воды", en: "Paving, curbs, drainage" }, headings: { uz: "Obodonlashtirish — qoplama va drenaj", ru: "Благоустройство — покрытия, бордюры и отвод воды", en: "Site works — paving & drainage" } }
         ]
@@ -902,7 +1063,7 @@
       stageClosed: false,
       photos: [],
       journal: [
-        { stageIdx: 0, contourId: "earth", axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "SAM-12 • geo-axes check.", signed: false }
+        { stageIdx: 0, contourId: "earth", axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "Geo-axes check.", signed: false }
       ],
       sheetIdx: 0,
       approvals: [],
@@ -912,13 +1073,19 @@
       dwgLayer: "plan",
       draftAct: null,
       consStep: 1,
-      lastParsedRaw: ""
+      lastParsedRaw: "",
+      masterToken: localStorage.getItem("stroy_master_token") || "",
+      gasnUrl: localStorage.getItem("stroy_gasn_url") || ""
     };
 
     const $ = (id) => document.getElementById(id);
     const dict = () => I18N[state.lang];
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let activeRec = null;
+
+    function getActiveTab() {
+      return document.querySelector(".nav-tab.active")?.dataset.tab || "work";
+    }
 
     function getGeoBinding() {
       const axes = $("axesInput").value.trim();
@@ -961,6 +1128,26 @@
       }
     }
 
+    function appendVoiceTextToCurrentContext(txt) {
+      const clean = (txt || "").trim();
+      if (!clean) return;
+      const tab = getActiveTab();
+      if (tab === "itr" && state.roleIdx !== 3) {
+        $("itrInput").value = ($("itrInput").value ? $("itrInput").value + " " : "") + clean;
+        $("itrInput").focus();
+        return;
+      }
+      if (tab === "dwg") {
+        $("dwgSearch").value = clean;
+        renderDwg();
+        return;
+      }
+      switchTab("work");
+      $("workDesc").value = ($("workDesc").value ? $("workDesc").value + " " : "") + clean;
+      $("workDesc").focus();
+      parseVoiceCommandToAct(clean);
+    }
+
     function syncGeoGuards() {
       const geo = getGeoBinding();
       const d = dict();
@@ -994,8 +1181,8 @@
       document.documentElement.lang = d.htmlLang;
       $("headerMeta").textContent = d.headerMeta;
       $("conservationBanner").textContent = d.conservationBanner;
-      $("openConservationBtn").textContent = d.conservationBtn;
-      $("openConservationBtn2").textContent = d.conservationBtn;
+      $("dockEditorBtn").textContent = d.dockEditor;
+      $("dockAiVoiceBtn").textContent = activeRec ? d.dockVoiceStop : d.dockVoice;
 
       const prevRole = state.roleIdx;
       $("roleSelect").innerHTML = d.roles.map((r, i) => `<option value="${i}">${r}</option>`).join("");
@@ -1011,7 +1198,6 @@
       $("modeManualBtn").textContent = d.modeManual;
       $("axesMicBtn").textContent = d.axesMicBtn;
       $("axesStopBtn").textContent = d.stopBtn;
-      $("stopBtn").textContent = d.stopBtn;
       $("demoGklPhraseBtn").textContent = d.demoGklBtn;
       $("lblAxes").textContent = d.lblAxes;
       $("lblElevFrom").textContent = d.lblElevFrom;
@@ -1020,7 +1206,6 @@
       $("jumpToNetworksBtn").textContent = d.jumpToNetworks;
       $("workModeAiBtn").textContent = d.workModeAi;
       $("workModeWriteBtn").textContent = d.workModeWrite;
-      $("voiceBtn").textContent = d.voiceBtn;
       $("voiceAttachActBtn").textContent = d.voiceAttachActBtn;
       $("workDesc").placeholder = d.workDescPh;
       if (!$("voiceStatusLine").textContent) $("voiceStatusLine").textContent = d.voiceIdle;
@@ -1059,11 +1244,23 @@
       $("billingCodeLbl").textContent = d.billingCodeLbl;
       $("billingNote").textContent = d.billingNote;
       $("storageTitle").textContent = d.storageTitle;
+      $("gasnUrlInput").value = state.gasnUrl;
+
       $("consCancelBtn").textContent = d.consCancel;
       $("consStep1Desc").textContent = d.consStep1Desc;
       $("consMonths").innerHTML = d.consMonths.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
       $("consStep2Desc").innerHTML = d.consStep2Desc;
       $("consStep3Desc").textContent = d.consStep3Desc;
+
+      $("actModalTitle").textContent = d.actModalTitle;
+      $("actModalDesc").textContent = d.actModalDesc;
+      $("actModalCheckLabel").textContent = d.actModalCheckLabel;
+      $("actCancelBtn").textContent = d.actCancelBtn;
+      $("actConfirmBtn").textContent = d.actConfirmBtn;
+
+      $("authStatusLine").textContent = state.masterToken
+        ? "Ключ задан (готов к проверке на сервере)"
+        : "Режим: локальный черновик (ключ не задан)";
 
       if (state.lastParsedRaw) {
         $("aiTranscriptLog").innerHTML = d.parsedLog(state.lastParsedRaw, $("axesInput").value, $("elevFrom").value, $("elevTo").value);
@@ -1080,7 +1277,7 @@
         const b = document.createElement("button");
         b.className = "stage-btn" + (idx === state.stageIdx ? " active" : "");
         b.type = "button";
-        b.textContent = st.labels[state.lang];
+        b.innerHTML = `<span>${st.labels[state.lang]}</span><span class="stage-num">0${idx + 1}</span>`;
         b.onclick = () => {
           state.stageIdx = idx;
           state.stageClosed = false;
@@ -1100,17 +1297,22 @@
       const d = dict();
       const isCustomer = state.roleIdx === 3;
       const isDirector = state.roleIdx === 2;
-      $("itrTabBtn").classList.toggle("hidden", isCustomer);
-      if (isCustomer && document.querySelector(".nav-tab.active").dataset.tab === "itr") {
-        switchTab("work");
-      }
-      $("openConservationBtn").disabled = !isDirector;
-      $("openConservationBtn2").disabled = !isDirector;
-
       const locked = state.conserved;
+
+      $("itrTabBtn").classList.toggle("hidden", isCustomer);
+      if (isCustomer && getActiveTab() === "itr") switchTab("work");
+
+      $("modeStateBtn").textContent = locked ? d.activateBtn : d.conservationBtn;
+      $("modeStateBtn").className = locked ? "ok" : "warn";
+      $("modeStateBtn").disabled = !isDirector;
+
+      $("dockSubBtn").textContent = locked ? d.dockSubCons : d.dockSubActive;
+      $("dockSubBtn").classList.toggle("conserved", locked);
+
       $("conservationBanner").style.display = locked ? "block" : "none";
       $("billingStatusText").innerHTML = locked ? d.storageConserved : d.storageActive;
-      ["voiceBtn", "voiceAttachActBtn", "axesMicBtn", "itrSendBtn"].forEach(id => {
+
+      ["voiceAttachActBtn", "axesMicBtn", "itrSendBtn", "makeHiddenActBtn", "makeDoneActBtn", "dockAiVoiceBtn"].forEach(id => {
         if ($(id)) $(id).disabled = locked || isCustomer;
       });
       syncGeoGuards();
@@ -1119,7 +1321,7 @@
     function renderWork() {
       const d = dict();
       const st = STAGES_DATA[state.stageIdx];
-      $("stageTitle").textContent = st.labels[state.lang];
+      $("stageTitle").textContent = `${state.stageIdx + 1}. ${st.labels[state.lang]}`;
       $("zeroJumpRow").classList.toggle("hidden", !st.showNetworksJump);
       $("stageStatusPill").textContent = state.stageClosed ? d.statusClosed : d.statusInWork;
 
@@ -1134,18 +1336,13 @@
 
       const contourBox = $("stageContours");
       contourBox.innerHTML = "";
-      if (!st.contours.some(c => c.id === state.contour)) {
-        state.contour = st.defaultContour;
-      }
+      if (!st.contours.some(c => c.id === state.contour)) state.contour = st.defaultContour;
       st.contours.forEach(c => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "contour-btn" + (c.id === state.contour ? " primary" : "");
         btn.textContent = c.labels[state.lang];
-        btn.onclick = () => {
-          state.contour = c.id;
-          renderWork();
-        };
+        btn.onclick = () => { state.contour = c.id; renderWork(); };
         contourBox.appendChild(btn);
       });
 
@@ -1166,18 +1363,13 @@
         btn.type = "button";
         btn.className = "net-tile" + (n.id === net.id ? " active" : "");
         btn.innerHTML = `<div style="font-weight:700;">${n.labels[state.lang]}</div><div style="font-size:12px; color:var(--muted);">${n.code}</div>`;
-        btn.onclick = () => {
-          state.selectedNet = n.id;
-          renderNetworks();
-        };
+        btn.onclick = () => { state.selectedNet = n.id; renderNetworks(); };
         tiles.appendChild(btn);
       });
 
       $("netTitle").textContent = net.labels[state.lang];
       $("netSubtitle").textContent = net.code;
-      $("toggleEntryBtn").textContent = state.entryMode === "external"
-        ? d.entryExternal(net.entry[state.lang])
-        : d.entryInternal;
+      $("toggleEntryBtn").textContent = state.entryMode === "external" ? d.entryExternal(net.entry[state.lang]) : d.entryInternal;
       $("toggleEntryBtn").className = state.entryMode === "external" ? "primary" : "ok";
 
       const floorBox = $("floorButtons");
@@ -1187,10 +1379,7 @@
         b.type = "button";
         b.className = "floor-btn" + (f.id === floor.id ? " active" : "");
         b.textContent = f.labels[state.lang];
-        b.onclick = () => {
-          state.selectedFloor = f.id;
-          renderNetworks();
-        };
+        b.onclick = () => { state.selectedFloor = f.id; renderNetworks(); };
         floorBox.appendChild(b);
       });
 
@@ -1206,9 +1395,7 @@
 
       const net = NETWORKS.find(n => n.id === state.selectedNet) || NETWORKS[0];
       const floor = FLOORS.find(f => f.id === state.selectedFloor) || FLOORS[0];
-      $("dwgContextLabel").textContent = state.filterByNetContext
-        ? d.dwgCtxNet(net.labels[state.lang], floor.labels[state.lang])
-        : d.dwgCtxAll;
+      $("dwgContextLabel").textContent = state.filterByNetContext ? d.dwgCtxNet(net.labels[state.lang], floor.labels[state.lang]) : d.dwgCtxAll;
 
       const list = SLEEVES.filter(s => {
         const matchText = !q || (s.title + s.axis + s.net).toLowerCase().includes(q);
@@ -1229,9 +1416,7 @@
         pin.style.left = x + "%";
         pin.style.top = y + "%";
         pin.textContent = s.title;
-        pin.onclick = () => {
-          $("dwgInfo").textContent = `${s.title} • ${s.axis} • ${s.dia} • ${s.elev} • Δ ${s.delta}`;
-        };
+        pin.onclick = () => { $("dwgInfo").textContent = `${s.title} • ${s.axis} • ${s.dia} • ${s.elev} • Δ ${s.delta}`; };
         canvas.appendChild(pin);
       });
     }
@@ -1292,17 +1477,14 @@
     window.decideDoc = (i, status) => {
       if (state.conserved) return;
       const doc = state.approvals[i];
-      if (status === "approved" && (!doc.axes || !doc.elevFrom || !doc.elevTo)) {
-        return alert(dict().alertNoConfirm);
-      }
+      if (status === "approved" && (!doc.axes || !doc.elevFrom || !doc.elevTo)) return alert(dict().alertNoConfirm);
       doc.status = status;
       renderApprovals();
     };
 
     function renderItr() {
       const d = dict();
-      const box = $("itrMessages");
-      box.innerHTML = state.itrChat.map(m => `<div class="msg"><b>${d.roles[m.roleIdx] || ""}:</b> ${m.text}</div>`).join("");
+      $("itrMessages").innerHTML = state.itrChat.map(m => `<div class="msg"><b>${d.roles[m.roleIdx] || ""}:</b> ${m.text}</div>`).join("");
     }
 
     function switchTab(tab) {
@@ -1319,22 +1501,12 @@
       const st = STAGES_DATA[state.stageIdx];
       const text = (customText || $("workDesc").value).trim() || st.labels[state.lang];
       const qr = "ACT-" + Math.floor(1000 + Math.random() * 9000);
-      state.draftAct = {
-        type,
-        stageIdx: state.stageIdx,
-        contourId: state.contour,
-        axes: geo.axes,
-        elevFrom: geo.elevFrom,
-        elevTo: geo.elevTo,
-        text,
-        qr,
-        status: "pending"
-      };
+      state.draftAct = { type, stageIdx: state.stageIdx, contourId: state.contour, axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, qr, status: "pending" };
       const typeLabel = type === "hidden" ? d.makeHiddenActBtn : d.makeDoneActBtn;
       $("actQrPill").textContent = "QR: " + qr;
       $("actDocBody").innerHTML = `
         <h3>${typeLabel}</h3>
-        <div>SAM-12 • ${st.labels[state.lang]}</div>
+        <div>${st.labels[state.lang]}</div>
         <div>${geo.axes} | ${geo.elevFrom} .. ${geo.elevTo} | ${state.photos.length}</div>
         <hr style="border-color:#111;" />
         <p>${text}</p>
@@ -1346,13 +1518,17 @@
 
     function startSpeech(onText, fallbackPhrase, stopBtnId) {
       const d = dict();
+      if (activeRec) {
+        try { activeRec.stop(); } catch (_) {}
+        activeRec = null;
+        $("dockAiVoiceBtn").classList.remove("listening");
+        $("dockAiVoiceBtn").textContent = d.dockVoice;
+        return;
+      }
       if (!SR) {
         $("voiceStatusLine").textContent = d.voiceNoSupport;
         onText(fallbackPhrase);
         return;
-      }
-      if (activeRec) {
-        try { activeRec.stop(); } catch (_) {}
       }
       const rec = new SR();
       activeRec = rec;
@@ -1361,7 +1537,9 @@
       rec.continuous = false;
 
       rec.onstart = () => {
-        if ($(stopBtnId)) $(stopBtnId).disabled = false;
+        if (stopBtnId && $(stopBtnId)) $(stopBtnId).disabled = false;
+        $("dockAiVoiceBtn").classList.add("listening");
+        $("dockAiVoiceBtn").textContent = d.dockVoiceStop;
         $("voiceStatusLine").textContent = d.voiceListening;
       };
       rec.onresult = (ev) => {
@@ -1374,18 +1552,14 @@
           onText(finalTxt.trim());
         }
       };
-      rec.onerror = (e) => {
-        $("voiceStatusLine").textContent = d.voiceErr + e.error;
-      };
+      rec.onerror = (e) => { $("voiceStatusLine").textContent = d.voiceErr + e.error; };
       rec.onend = () => {
-        if ($(stopBtnId)) $(stopBtnId).disabled = true;
+        if (stopBtnId && $(stopBtnId)) $(stopBtnId).disabled = true;
         activeRec = null;
+        $("dockAiVoiceBtn").classList.remove("listening");
+        $("dockAiVoiceBtn").textContent = dict().dockVoice;
       };
-      try {
-        rec.start();
-      } catch (err) {
-        $("voiceStatusLine").textContent = d.voiceErr + err.message;
-      }
+      try { rec.start(); } catch (err) { $("voiceStatusLine").textContent = d.voiceErr + err.message; }
     }
 
     function syncConsModal() {
@@ -1409,14 +1583,33 @@
       applyRolePermissions();
     }
 
-    $("langSelect").onchange = (e) => {
-      state.lang = e.target.value;
-      renderAll();
+    $("dockAiVoiceBtn").onclick = () => {
+      if (state.conserved || state.roleIdx === 3) return;
+      startSpeech(appendVoiceTextToCurrentContext, dict().demoPhrase, "stopBtn");
     };
-    $("roleSelect").onchange = (e) => {
-      state.roleIdx = Number(e.target.value || 0);
-      applyRolePermissions();
+    $("dockEditorBtn").onclick = () => {
+      switchTab("work");
+      state.workMode = "write";
+      renderWork();
+      $("workDesc").focus();
     };
+    $("dockSubBtn").onclick = () => switchTab("billing");
+
+    $("gasnBtn").onclick = () => {
+      if (!state.gasnUrl) {
+        switchTab("billing");
+        $("gasnUrlInput").focus();
+        return alert(dict().gasnMissingAlert);
+      }
+      window.open(state.gasnUrl, "_blank", "noopener,noreferrer");
+    };
+    $("saveGasnUrlBtn").onclick = () => {
+      state.gasnUrl = $("gasnUrlInput").value.trim();
+      localStorage.setItem("stroy_gasn_url", state.gasnUrl);
+    };
+
+    $("langSelect").onchange = (e) => { state.lang = e.target.value; renderAll(); };
+    $("roleSelect").onchange = (e) => { state.roleIdx = Number(e.target.value || 0); applyRolePermissions(); };
     $("axesAssistBtn").onclick = () => { state.axesOpen = !state.axesOpen; renderWork(); };
     $("modeVoiceBtn").onclick = () => { state.axesMode = "voice"; renderWork(); };
     $("modeManualBtn").onclick = () => { state.axesMode = "manual"; renderWork(); };
@@ -1428,14 +1621,8 @@
       $("workDesc").value = phrase;
       parseVoiceCommandToAct(phrase);
     };
-    $("axesMicBtn").onclick = () => {
-      startSpeech((txt) => {
-        $("workDesc").value = ($("workDesc").value ? $("workDesc").value + " " : "") + txt;
-        parseVoiceCommandToAct(txt);
-      }, dict().demoPhrase, "axesStopBtn");
-    };
+    $("axesMicBtn").onclick = () => startSpeech(appendVoiceTextToCurrentContext, dict().demoPhrase, "axesStopBtn");
     $("axesStopBtn").onclick = () => { if (activeRec) activeRec.stop(); };
-    $("stopBtn").onclick = () => { if (activeRec) activeRec.stop(); };
 
     ["axesInput", "elevFrom", "elevTo"].forEach(id => {
       $(id).oninput = () => {
@@ -1450,20 +1637,10 @@
     });
 
     document.querySelectorAll(".nav-tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
-    $("jumpToNetworksBtn").onclick = () => {
-      state.stageIdx = 5;
-      renderStages();
-      switchTab("networks");
-    };
+    $("jumpToNetworksBtn").onclick = () => { state.stageIdx = 5; renderStages(); switchTab("networks"); };
 
-    $("toggleEntryBtn").onclick = () => {
-      state.entryMode = state.entryMode === "external" ? "internal" : "external";
-      renderNetworks();
-    };
-    $("openSleevesProjBtn").onclick = () => {
-      state.filterByNetContext = true;
-      switchTab("dwg");
-    };
+    $("toggleEntryBtn").onclick = () => { state.entryMode = state.entryMode === "external" ? "internal" : "external"; renderNetworks(); };
+    $("openSleevesProjBtn").onclick = () => { state.filterByNetContext = true; switchTab("dwg"); };
 
     $("photoInput").onchange = (e) => {
       Array.from(e.target.files || []).forEach(file => {
@@ -1475,12 +1652,6 @@
       });
     };
 
-    $("voiceBtn").onclick = () => {
-      startSpeech((txt) => {
-        $("workDesc").value = ($("workDesc").value ? $("workDesc").value + " " : "") + txt;
-        parseVoiceCommandToAct(txt);
-      }, dict().demoPhrase, "stopBtn");
-    };
     $("voiceAttachActBtn").onclick = () => {
       const txt = $("workDesc").value.trim() || dict().demoPhrase;
       parseVoiceCommandToAct(txt);
@@ -1493,15 +1664,7 @@
       if (!geo.valid) return alert(d.alertNeedGeo);
       const text = $("workDesc").value.trim();
       if (!text) return alert(d.alertNeedText);
-      state.journal.push({
-        stageIdx: state.stageIdx,
-        contourId: state.contour,
-        axes: geo.axes,
-        elevFrom: geo.elevFrom,
-        elevTo: geo.elevTo,
-        text,
-        signed: false
-      });
+      state.journal.push({ stageIdx: state.stageIdx, contourId: state.contour, axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, signed: false });
       state.sheetIdx = state.journal.length - 1;
       $("workDesc").value = "";
       state.photos = [];
@@ -1520,15 +1683,10 @@
 
     $("makeHiddenActBtn").onclick = () => buildAct("hidden");
     $("makeDoneActBtn").onclick = () => buildAct("done");
-    $("reworkActBtn").onclick = () => {
-      state.draftAct = null;
-      $("actPreviewCard").classList.add("hidden");
-    };
+    $("reworkActBtn").onclick = () => { state.draftAct = null; $("actPreviewCard").classList.add("hidden"); };
     $("sendToSupervisorBtn").onclick = () => {
       if (!state.draftAct) return;
-      if (!state.draftAct.axes || !state.draftAct.elevFrom || !state.draftAct.elevTo) {
-        return alert(dict().alertNoConfirm);
-      }
+      if (!state.draftAct.axes || !state.draftAct.elevFrom || !state.draftAct.elevTo) return alert(dict().alertNoConfirm);
       state.approvals.unshift({ ...state.draftAct });
       state.draftAct = null;
       $("actPreviewCard").classList.add("hidden");
@@ -1545,9 +1703,7 @@
     $("signSheetBtn").onclick = () => {
       const item = state.journal[state.sheetIdx];
       if (!item) return;
-      if (!item.axes || !item.elevFrom || !item.elevTo) {
-        return alert(dict().alertNoSign);
-      }
+      if (!item.axes || !item.elevFrom || !item.elevTo) return alert(dict().alertNoSign);
       item.signed = true;
       renderJournal();
     };
@@ -1560,30 +1716,43 @@
       renderItr();
     };
 
-    function openCons() {
+    $("saveTokenBtn").onclick = () => {
+      state.masterToken = $("ownerTokenInput").value.trim();
+      localStorage.setItem("stroy_master_token", state.masterToken);
+      applyStaticI18n();
+    };
+
+    $("modeStateBtn").onclick = () => {
       if (state.roleIdx !== 2) return;
-      state.consStep = 1;
-      $("consCheck").checked = false;
-      syncConsModal();
-      $("consModal").style.display = "flex";
-    }
-    $("openConservationBtn").onclick = openCons;
-    $("openConservationBtn2").onclick = openCons;
+      if (state.conserved) {
+        $("actConfirmCheck").checked = false;
+        $("activateModal").style.display = "flex";
+      } else {
+        state.consStep = 1;
+        $("consCheck").checked = false;
+        syncConsModal();
+        $("consModal").style.display = "flex";
+      }
+    };
     $("consCancelBtn").onclick = () => { $("consModal").style.display = "none"; };
     $("consNextBtn").onclick = () => {
-      if (state.consStep < 3) {
-        state.consStep++;
-        syncConsModal();
-      } else {
+      if (state.consStep < 3) { state.consStep++; syncConsModal(); }
+      else {
         if (!$("consCheck").checked) return alert(dict().alertCheckCons);
         state.conserved = true;
         $("consModal").style.display = "none";
         applyRolePermissions();
       }
     };
+    $("actCancelBtn").onclick = () => { $("activateModal").style.display = "none"; };
+    $("actConfirmBtn").onclick = () => {
+      if (!$("actConfirmCheck").checked) return alert(dict().alertCheckCons);
+      state.conserved = false;
+      $("activateModal").style.display = "none";
+      applyRolePermissions();
+    };
 
     renderAll();
   </script>
 </body>
 </html>
-
