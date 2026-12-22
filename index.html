@@ -201,7 +201,13 @@
         <option value="uz">O'zbek</option>
         <option value="en">English</option>
       </select>
-      <select id="roleSelect" aria-label="Role"></select>
+      <select id="roleSelect" aria-label="Role">
+        <option value="0">Прораб / ИТР</option>
+        <option value="1">Технадзор</option>
+        <option value="2" selected>Директор</option>
+        <option value="3">МТО</option>
+        <option value="4">Заказчик</option>
+      </select>
       <button id="gasnBtn" class="gasn" type="button">GASN</button>
       <button id="topSubBtn" class="sub-btn" type="button">Подписка</button>
     </div>
@@ -215,31 +221,32 @@
     <section id="view-stage" class="hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <button id="backHomeFromStage" type="button"></button>
-          <span id="stageBadge" class="pill"></span>
+          <button id="backHomeFromStage" type="button">← Главное меню</button>
+          <span id="stageBadge" class="pill">01</span>
         </div>
         <h2 id="stageTitle" style="margin:0 0 10px;"></h2>
         <div id="contourList" class="row" style="margin-bottom:10px;"></div>
         <div class="row">
-          <label><span id="lblAxes"></span> <input id="axesInput" value="A1-A2" style="width:120px;" /></label>
-          <label><span id="lblElevFrom"></span> <input id="elevFrom" value="-3.200" style="width:90px;" /></label>
-          <label><span id="lblElevTo"></span> <input id="elevTo" value="0.000" style="width:90px;" /></label>
+          <label><span id="lblAxes">Оси:</span> <input id="axesInput" value="A1-A2" style="width:120px;" /></label>
+          <label><span id="lblElevFrom">От:</span> <input id="elevFrom" value="-3.200" style="width:90px;" /></label>
+          <label><span id="lblElevTo">До:</span> <input id="elevTo" value="0.000" style="width:90px;" /></label>
         </div>
       </div>
 
       <div class="sub-tabs" id="stageTabs"></div>
 
       <div id="st-work" class="card">
-        <textarea id="workDesc" rows="3" style="width:100%;"></textarea>
-        <div id="voiceStatus" style="font-size:12px; color:var(--muted); margin:6px 0 10px;"></div>
+        <textarea id="workDesc" rows="3" style="width:100%;" placeholder="Описание работ, замечания, оси..."></textarea>
+        <div id="voiceStatus" style="font-size:12px; color:var(--muted); margin:6px 0 10px;">Готов к диктовке.</div>
         <div class="row">
-          <button id="addJournalBtn" class="primary" type="button"></button>
-          <button id="makeHiddenActBtn" class="warn" type="button"></button>
-          <button id="makeDoneActBtn" class="ok" type="button"></button>
+          <button id="addJournalBtn" class="primary" type="button">В журнал работ</button>
+          <button id="makeHiddenActBtn" class="warn" type="button">Акт скрытых работ</button>
+          <button id="makeDoneActBtn" class="ok" type="button">Акт выполненных работ</button>
+          <button id="clearWorkBtn" type="button">Очистить</button>
         </div>
         <div id="actBox" class="mono-doc hidden" style="margin-top:12px;"></div>
         <div class="row" style="margin-top:10px;">
-          <button id="sendApprovalBtn" class="ok hidden" type="button"></button>
+          <button id="sendApprovalBtn" class="ok hidden" type="button">Отправить технадзору</button>
         </div>
       </div>
 
@@ -254,7 +261,7 @@
           </select>
         </div>
         <div class="row" style="margin-bottom:10px;">
-          <button id="createRequestBtn" class="primary" type="button"></button>
+          <button id="createRequestBtn" class="primary" type="button">Сформировать заявку</button>
         </div>
         <div id="requestDocBox" class="mono-doc hidden"></div>
         <div id="requestList" style="margin-top:10px;"></div>
@@ -269,19 +276,19 @@
           <input id="mtoDefect" type="number" min="0" step="0.1" placeholder="Брак / недостача" />
           <input id="mtoReceiver" placeholder="ФИО принявшего прораба" />
         </div>
-        <button id="saveMtoBtn" class="ok" type="button"></button>
+        <button id="saveMtoBtn" class="ok" type="button">Зафиксировать приёмку / передачу</button>
         <div id="mtoList" style="margin-top:10px;"></div>
       </div>
 
       <div id="st-journal" class="card hidden">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
           <button id="prevSheetBtn" type="button">←</button>
-          <span id="sheetInfo" class="pill"></span>
+          <span id="sheetInfo" class="pill">1 / 1</span>
           <button id="nextSheetBtn" type="button">→</button>
         </div>
         <div id="sheetView" class="mono-doc"></div>
         <div class="row" style="margin-top:10px;">
-          <button id="signSheetBtn" class="ok" type="button"></button>
+          <button id="signSheetBtn" class="ok" type="button">Подписать лист</button>
           <span id="sheetSignPill" class="pill"></span>
         </div>
       </div>
@@ -299,14 +306,14 @@
     <section id="view-chat" class="hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <button id="backFromChatBtn" type="button"></button>
+          <button id="backFromChatBtn" type="button">← Назад</button>
           <span class="pill">ИТР</span>
         </div>
         <h2 id="chatTitle" style="margin:0 0 10px;"></h2>
         <div id="itrMessages"></div>
         <div class="row" style="margin-top:10px;">
-          <input id="itrInput" style="flex:1;" />
-          <button id="itrSendBtn" class="primary" type="button"></button>
+          <input id="itrInput" style="flex:1;" placeholder="Сообщение..." />
+          <button id="itrSendBtn" class="primary" type="button">Отправить</button>
         </div>
       </div>
     </section>
@@ -314,10 +321,10 @@
     <section id="view-subscription" class="hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <button id="backHomeFromSub" type="button"></button>
+          <button id="backHomeFromSub" type="button">← Главное меню</button>
           <span id="subModePill" class="pill ok-pill"></span>
         </div>
-        <h2 id="subTitle" style="margin:0 0 12px;">Управление подпиской и синхронизацией</h2>
+        <h2 style="margin:0 0 12px;">Управление подпиской и синхронизацией</h2>
 
         <div class="grid-3" style="margin-bottom:14px;">
           <div class="option-card">
@@ -370,11 +377,15 @@
         </div>
 
         <div class="option-card">
-          <h3 style="margin:0 0 8px;">Докупка рабочих слотов и сетка скидок (потолок 20%)</h3>
+          <h3 style="margin:0 0 8px;">Расчёт слотов (черновик с откатом и сбросом)</h3>
           <div class="row">
-            <button class="primary" type="button" onclick="buySeats(1)">+1 слот</button>
-            <button class="primary" type="button" onclick="buySeats(3)">+3 слота</button>
-            <button class="primary" type="button" onclick="buySeats(10)">+10 слотов</button>
+            <button type="button" onclick="adjustDraftSeats(-3)">-3</button>
+            <button type="button" onclick="adjustDraftSeats(-1)">-1</button>
+            <button class="primary" type="button" onclick="adjustDraftSeats(1)">+1</button>
+            <button class="primary" type="button" onclick="adjustDraftSeats(3)">+3</button>
+            <button class="primary" type="button" onclick="adjustDraftSeats(10)">+10</button>
+            <button class="warn" type="button" onclick="resetDraftSeats()">Сброс</button>
+            <button class="ok" type="button" onclick="applyDraftSeats()">Применить к пакету</button>
             <span id="discountPill" class="pill"></span>
           </div>
           <div id="pricingCalc" style="font-size:13px; color:var(--muted); margin-top:8px;"></div>
@@ -420,7 +431,7 @@
           <option value="PRORAB">Прораб / ИТР (рабочий слот)</option>
           <option value="SUPERVISOR">Технадзор (рабочий слот)</option>
           <option value="MTO">МТО / Снабжение (рабочий слот)</option>
-          <option value="VIEWER">Заказчик / Зритель (бесплатный лимит: 1, с 4+ — 2)</option>
+          <option value="VIEWER">Заказчик / Зритель (1 в базе, 2 с 4+)</option>
         </select>
       </div>
       <div id="memberModalHint" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></div>
@@ -441,7 +452,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_state_v1";
+    const STORAGE_KEY = "stroy_state_v3";
     const I18N = {
       ru: {
         speechLang: "ru-RU",
@@ -451,12 +462,7 @@
         subActive: "Подписка активна", subFrozen: "Подписка: Консервация",
         banner: "Объект в консервации (архив). Откройте «Подписка» для активации.",
         dockVoice: "AI голос", dockStop: "Стоп", dockEditor: "Редактор",
-        lblAxes: "Оси:", lblElevFrom: "От:", lblElevTo: "До:",
-        addJournal: "В журнал работ", hiddenAct: "Акт скрытых работ", doneAct: "Акт выполненных работ",
-        sendApproval: "Отправить технадзору", signSheet: "Подписать лист", signed: "Подписан", unsigned: "Не подписан",
-        createReq: "Сформировать заявку (неизменный бланк)", saveMto: "Зафиксировать приёмку / передачу",
-        itrPh: "Сообщение...", itrSend: "Отправить",
-        voiceReady: "Готов к диктовке.", voiceListening: "Слушаю...", voiceAdded: "Текст добавлен (режим диктовки/вставки).",
+        voiceReady: "Готов к диктовке.", voiceListening: "Слушаю...", voiceAdded: "Текст добавлен.",
         gasnMissing: "Сначала укажите GASN URL в разделе «Подписка»."
       },
       uz: {
@@ -467,11 +473,6 @@
         subActive: "Obuna faol", subFrozen: "Obuna: Konservatsiya",
         banner: "Obyekt konservatsiyada (arxiv). «Obuna» bo'limiga kiring.",
         dockVoice: "AI ovoz", dockStop: "To'xtatish", dockEditor: "Muharrir",
-        lblAxes: "O'qlar:", lblElevFrom: "Dan:", lblElevTo: "Gacha:",
-        addJournal: "Jurnalga", hiddenAct: "Yashirin ishlar dalolatnomasi", doneAct: "Bajarilgan ishlar dalolatnomasi",
-        sendApproval: "Texnazoratga yuborish", signSheet: "Imzolash", signed: "Imzolangan", unsigned: "Imzolanmagan",
-        createReq: "Buyurtma shakllantirish", saveMto: "Qabul / topshirishni saqlash",
-        itrPh: "Xabar...", itrSend: "Yuborish",
         voiceReady: "Mikrofon tayyor.", voiceListening: "Eshitmoqdaman...", voiceAdded: "Matn qo'shildi.",
         gasnMissing: "Avval GASN URL kiriting."
       },
@@ -483,11 +484,6 @@
         subActive: "Plan active", subFrozen: "Plan: Conservation",
         banner: "Site is in conservation (archive). Open «Subscription» to resume.",
         dockVoice: "AI Voice", dockStop: "Stop", dockEditor: "Editor",
-        lblAxes: "Axes:", lblElevFrom: "From:", lblElevTo: "To:",
-        addJournal: "Add to log", hiddenAct: "Concealed Work Act", doneAct: "Completed Work Act",
-        sendApproval: "Send to supervisor", signSheet: "Sign sheet", signed: "Signed", unsigned: "Unsigned",
-        createReq: "Create request (fixed form)", saveMto: "Save intake / transfer",
-        itrPh: "Message...", itrSend: "Send",
         voiceReady: "Mic ready.", voiceListening: "Listening...", voiceAdded: "Text added.",
         gasnMissing: "Save GASN URL in Subscription first."
       }
@@ -504,60 +500,67 @@
       { elevFrom: "-0.600", elevTo: "0.400", labels: { ru: "Благоустройство", uz: "Obodonlashtirish", en: "Site Works" }, contours: ["Покрытия", "Дренаж"] }
     ];
 
-    const defaultState = {
-      lang: "ru",
-      roleIdx: 2,
-      view: "home",
-      prevView: "home",
-      stageIdx: 0,
-      contourIdx: 0,
-      activeTab: "work",
-      subPanel: "extend",
-      conserved: false,
-      paidMonths: 3,
-      frozenMonths: 0,
-      paidWorkSeats: 2,
-      baseSeatPrice: 15,
-      gasnUrl: "",
-      masterToken: "",
-      profile: { org: "", inn: "", site: "", addr: "", client: "", actor: "" },
-      invites: [],
-      journal: [{ stageIdx: 0, axes: "A1-A4", elev: "-3.200..0.000", text: "Проверка осей.", signed: false }],
-      sheetIdx: 0,
-      requests: [],
-      mtoRecords: [],
-      approvals: [],
-      itr: [{ roleIdx: 2, text: "Контур синхронизации готов." }],
-      draftAct: null
-    };
+    function makeDefaultState() {
+      return {
+        lang: "ru",
+        roleIdx: 2,
+        view: "home",
+        prevView: "home",
+        stageIdx: 0,
+        contourIdx: 0,
+        activeTab: "work",
+        subPanel: "extend",
+        conserved: false,
+        paidMonths: 3,
+        frozenMonths: 0,
+        paidWorkSeats: 2,
+        draftSeats: 2,
+        baseSeatPrice: 15,
+        gasnUrl: "",
+        masterToken: "",
+        profile: { org: "", inn: "", site: "", addr: "", client: "", actor: "" },
+        invites: [],
+        journal: [{ stageIdx: 0, axes: "A1-A4", elev: "-3.200..0.000", text: "Проверка осей.", signed: false }],
+        sheetIdx: 0,
+        requests: [],
+        mtoRecords: [],
+        approvals: [],
+        itr: [{ roleIdx: 2, text: "Контур синхронизации готов." }],
+        draftAct: null
+      };
+    }
 
     function loadState() {
+      const base = makeDefaultState();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          profile: { ...defaultState.profile, ...(parsed.profile || {}) },
-          invites: Array.isArray(parsed.invites) ? parsed.invites : [],
-          journal: Array.isArray(parsed.journal) && parsed.journal.length ? parsed.journal : structuredClone(defaultState.journal),
-          requests: Array.isArray(parsed.requests) ? parsed.requests : [],
-          mtoRecords: Array.isArray(parsed.mtoRecords) ? parsed.mtoRecords : [],
-          approvals: Array.isArray(parsed.approvals) ? parsed.approvals : [],
-          itr: Array.isArray(parsed.itr) && parsed.itr.length ? parsed.itr : structuredClone(defaultState.itr)
-        };
+        if (!raw) return base;
+        const p = JSON.parse(raw);
+        if (!p || typeof p !== "object") return base;
+        return Object.assign(base, p, {
+          lang: I18N[p.lang] ? p.lang : "ru",
+          roleIdx: Number.isInteger(p.roleIdx) && p.roleIdx >= 0 && p.roleIdx <= 4 ? p.roleIdx : 2,
+          view: ["home", "stage", "chat", "subscription"].includes(p.view) ? p.view : "home",
+          prevView: ["home", "stage", "chat", "subscription"].includes(p.prevView) ? p.prevView : "home",
+          stageIdx: Number.isInteger(p.stageIdx) && p.stageIdx >= 0 && p.stageIdx < STAGES.length ? p.stageIdx : 0,
+          paidWorkSeats: Math.max(2, Number(p.paidWorkSeats) || 2),
+          draftSeats: Math.max(2, Number(p.draftSeats || p.paidWorkSeats) || 2),
+          profile: Object.assign(base.profile, p.profile || {}),
+          invites: Array.isArray(p.invites) ? p.invites : [],
+          journal: Array.isArray(p.journal) && p.journal.length ? p.journal : base.journal,
+          requests: Array.isArray(p.requests) ? p.requests : [],
+          mtoRecords: Array.isArray(p.mtoRecords) ? p.mtoRecords : [],
+          approvals: Array.isArray(p.approvals) ? p.approvals : [],
+          itr: Array.isArray(p.itr) && p.itr.length ? p.itr : base.itr
+        });
       } catch {
-        return structuredClone(defaultState);
+        return base;
       }
     }
 
     const state = loadState();
-
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
     const $ = (id) => document.getElementById(id);
@@ -579,11 +582,6 @@
       return { rate, total };
     }
 
-    function viewerLimit() {
-      const totalPaid = state.paidWorkSeats + state.invites.filter(i => i && i.role !== "VIEWER" && i.active).length;
-      return totalPaid >= 4 ? 2 : 1;
-    }
-
     function activeWorkSeatsUsed() {
       return state.invites.filter(i => i && i.role !== "VIEWER" && i.active).length;
     }
@@ -592,9 +590,11 @@
       return state.invites.filter(i => i && i.role === "VIEWER" && i.active).length;
     }
 
-    function showView(v) {
-      if (v !== state.view && state.view !== "chat") state.prevView = state.view;
-      state.view = v;
+    function viewerLimit() {
+      return (state.paidWorkSeats + activeWorkSeatsUsed()) >= 4 ? 2 : 1;
+    }
+
+    function applyVisibility(v) {
       $("view-home").classList.toggle("hidden", v !== "home");
       $("view-stage").classList.toggle("hidden", v !== "stage");
       $("view-chat").classList.toggle("hidden", v !== "chat");
@@ -603,12 +603,17 @@
       if (v === "stage") renderStage();
       if (v === "chat") renderItr();
       if (v === "subscription") renderSub();
+    }
+
+    function showView(v) {
+      if (v !== state.view && state.view !== "chat") state.prevView = state.view;
+      state.view = v;
+      applyVisibility(v);
       saveState();
     }
 
     function renderHome() {
       const box = $("stageCards");
-      if (!box) return;
       box.innerHTML = "";
       STAGES.forEach((st, i) => {
         const b = document.createElement("button");
@@ -692,39 +697,26 @@
       $("sheetView").innerHTML = `<div><b>${state.profile.org || "Организация"}</b> — ${state.profile.site || "Объект"} (${state.profile.addr || "Адрес"})</div>
         <div><b>${st.labels[state.lang] || st.labels.ru}</b> • ${item.axes} (${item.elev})</div>
         <p>${item.text}</p>`;
-      $("sheetSignPill").textContent = item.signed ? d().signed : d().unsigned;
+      $("sheetSignPill").textContent = item.signed ? "Подписан" : "Не подписан";
     }
 
     function renderRequests() {
-      $("requestList").innerHTML = state.requests.map(r => `
-        <div class="option-card"><b>${r.code}</b> — ${r.name} (${r.qty} ${r.unit}) • <span class="pill">${r.supply}</span></div>
-      `).join("");
+      $("requestList").innerHTML = state.requests.map(r => `<div class="option-card"><b>${r.code}</b> — ${r.name} (${r.qty} ${r.unit}) • <span class="pill">${r.supply}</span></div>`).join("");
     }
 
     function renderMto() {
-      $("mtoList").innerHTML = state.mtoRecords.map(m => `
-        <div class="option-card"><b>${m.docNo}</b> | Паспорт: ${m.cert || "—"} | Принято: ${m.qtyIn} | Передано: ${m.qtyOut} | Брак: ${m.defect} | Прораб: ${m.receiver || "—"}</div>
-      `).join("");
+      $("mtoList").innerHTML = state.mtoRecords.map(m => `<div class="option-card"><b>${m.docNo}</b> | Паспорт: ${m.cert || "—"} | Принято: ${m.qtyIn} | Передано: ${m.qtyOut} | Брак: ${m.defect} | Прораб: ${m.receiver || "—"}</div>`).join("");
     }
 
     function renderApprovals() {
       $("approvalList").innerHTML = state.approvals.length
-        ? state.approvals.map((a, i) => `
-            <div class="option-card">
-              <b>${a.title}</b> — ${a.axes} (${a.elev})<p>${a.text}</p>
-              <span class="pill">${a.status}</span>
-              <button class="ok" type="button" onclick="setDoc(${i},'OK')">OK</button>
-              <button class="bad" type="button" onclick="setDoc(${i},'NO')">NO</button>
-            </div>`).join("")
+        ? state.approvals.map((a, i) => `<div class="option-card"><b>${a.title}</b> — ${a.axes} (${a.elev})<p>${a.text}</p><span class="pill">${a.status}</span> <button class="ok" type="button" onclick="setDoc(${i},'OK')">OK</button> <button class="bad" type="button" onclick="setDoc(${i},'NO')">NO</button></div>`).join("")
         : `<p style="color:var(--muted);">—</p>`;
     }
     window.setDoc = (i, s) => { state.approvals[i].status = s; renderApprovals(); saveState(); };
 
     function renderViewer() {
-      $("viewerSummary").innerHTML = `
-        <p>Объект: <b>${state.profile.site || "Не указан"}</b></p>
-        <p>Записей в журнале: <b>${state.journal.length}</b> | Актов на проверке: <b>${state.approvals.length}</b></p>
-      `;
+      $("viewerSummary").innerHTML = `<p>Объект: <b>${state.profile.site || "Не указан"}</b></p><p>Записей: <b>${state.journal.length}</b> | Актов: <b>${state.approvals.length}</b></p>`;
     }
 
     function renderItr() {
@@ -745,30 +737,37 @@
       $("subModePill").textContent = state.conserved ? d().subFrozen : d().subActive;
       $("subModePill").className = state.conserved ? "pill warn-pill" : "pill ok-pill";
 
-      const calc = calcPackageCost(state.paidWorkSeats);
-      $("discountPill").textContent = `Скидка: ${Math.round(calc.rate * 100)}% (MAX 20%)`;
-      $("pricingCalc").textContent = `Расчёт пакета (${state.paidWorkSeats} мест): ${calc.total} у.е. (вкл. облако, налоги и маржу).`;
+      const draftCalc = calcPackageCost(state.draftSeats);
+      $("discountPill").textContent = `Скидка: ${Math.round(draftCalc.rate * 100)}% (MAX 20%)`;
+      $("pricingCalc").textContent = `Черновик: ${state.draftSeats} мест = ${draftCalc.total} у.е. (активно в пакете: ${state.paidWorkSeats} мест).`;
 
       $("openAddMemberBtn").disabled = !isDirector || state.conserved;
       $("confirmExtendBtn").disabled = !isDirector;
       $("confirmFreezeBtn").disabled = !isDirector;
 
       $("invitesList").innerHTML = state.invites.length
-        ? state.invites.map((inv, idx) => `
-            <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-              <span><b>${inv.code}</b> — ${inv.role} (${inv.active ? "активен" : "отозван"})</span>
-              ${isDirector && inv.active ? `<button class="bad" type="button" onclick="revokeInvite(${idx})">Отозвать</button>` : ""}
-            </div>`).join("")
+        ? state.invites.map((inv, idx) => `<div class="row" style="justify-content:space-between; margin-bottom:6px;"><span><b>${inv.code}</b> — ${inv.role} (${inv.active ? "активен" : "отозван"})</span>${isDirector && inv.active ? `<button class="bad" type="button" onclick="revokeInvite(${idx})">Отозвать</button>` : ""}</div>`).join("")
         : `<div style="color:var(--muted);">Кодов пока нет.</div>`;
     }
 
-    window.buySeats = (add) => {
+    window.adjustDraftSeats = (delta) => {
       if (state.roleIdx !== 2) return;
-      state.paidWorkSeats += add;
+      state.draftSeats = Math.max(2, state.draftSeats + delta);
       renderSub();
       saveState();
     };
-
+    window.resetDraftSeats = () => {
+      if (state.roleIdx !== 2) return;
+      state.draftSeats = state.paidWorkSeats;
+      renderSub();
+      saveState();
+    };
+    window.applyDraftSeats = () => {
+      if (state.roleIdx !== 2) return;
+      state.paidWorkSeats = Math.max(2, state.draftSeats);
+      renderSub();
+      saveState();
+    };
     window.revokeInvite = (idx) => {
       if (state.roleIdx !== 2) return;
       state.invites[idx].active = false;
@@ -780,11 +779,15 @@
       const isViewer = state.roleIdx === 4;
       const locked = state.conserved || isViewer;
       $("chatDock").classList.toggle("hidden", isViewer);
-      if (isViewer && state.view === "chat") showView("home");
+      if (isViewer && state.view === "chat") {
+        state.view = "home";
+        applyVisibility("home");
+      }
       $("addJournalBtn").disabled = locked;
       $("makeHiddenActBtn").disabled = locked;
       $("makeDoneActBtn").disabled = locked;
-      $("createReqBtn").disabled = locked || state.roleIdx === 1 || state.roleIdx === 3;
+      $("clearWorkBtn").disabled = isViewer;
+      $("createReqBtn").disabled = locked || (state.roleIdx !== 0 && state.roleIdx !== 2);
       $("saveMtoBtn").disabled = locked || (state.roleIdx !== 2 && state.roleIdx !== 3);
       $("dockVoiceBtn").disabled = isViewer;
       $("dockEditorBtn").disabled = isViewer;
@@ -792,53 +795,35 @@
     }
 
     function applyI18n() {
-      try {
-        $("langSelect").value = state.lang;
-        $("roleSelect").innerHTML = d().roles.map((r, i) => `<option value="${i}">${r}</option>`).join("");
-        $("roleSelect").value = String(state.roleIdx);
-        $("topSubBtn").textContent = state.conserved ? d().subFrozen : d().subActive;
-        $("topSubBtn").classList.toggle("conserved", state.conserved);
-        $("conservationBanner").textContent = d().banner;
-        $("conservationBanner").style.display = state.conserved ? "block" : "none";
-        $("dockChatBtn").textContent = d().chatDock;
-        $("dockVoiceBtn").textContent = rec ? d().dockStop : d().dockVoice;
-        $("dockEditorBtn").textContent = d().dockEditor;
-        $("lblAxes").textContent = d().lblAxes;
-        $("lblElevFrom").textContent = d().lblElevFrom;
-        $("lblElevTo").textContent = d().lblElevTo;
-        $("addJournalBtn").textContent = d().addJournal;
-        $("makeHiddenActBtn").textContent = d().hiddenAct;
-        $("makeDoneActBtn").textContent = d().doneAct;
-        $("sendApprovalBtn").textContent = d().sendApproval;
-        $("signSheetBtn").textContent = d().signSheet;
-        $("createReqBtn").textContent = d().createReq;
-        $("saveMtoBtn").textContent = d().saveMto;
-        $("itrInput").placeholder = d().itrPh;
-        $("itrSendBtn").textContent = d().itrSend;
-        if (!$("voiceStatus").textContent) $("voiceStatus").textContent = d().voiceReady;
-        renderHome();
-        showView(state.view);
-        syncLocks();
-      } catch {
-        renderHome();
-      }
+      $("langSelect").value = state.lang;
+      $("roleSelect").innerHTML = d().roles.map((r, i) => `<option value="${i}">${r}</option>`).join("");
+      $("roleSelect").value = String(state.roleIdx);
+      $("topSubBtn").textContent = state.conserved ? d().subFrozen : d().subActive;
+      $("topSubBtn").classList.toggle("conserved", state.conserved);
+      $("conservationBanner").textContent = d().banner;
+      $("conservationBanner").style.display = state.conserved ? "block" : "none";
+      $("dockChatBtn").textContent = d().chatDock;
+      $("dockVoiceBtn").textContent = rec ? d().dockStop : d().dockVoice;
+      $("dockEditorBtn").textContent = d().dockEditor;
+      renderHome();
+      applyVisibility(state.view);
+      syncLocks();
     }
 
     $("openAddMemberBtn").onclick = () => {
       if (state.roleIdx !== 2) return;
-      $("memberModalHint").textContent = `Рабочих слотов: ${activeWorkSeatsUsed()}/${state.paidWorkSeats}. Зрителей: ${activeViewersUsed()}/${viewerLimit()}.`;
+      $("memberModalHint").textContent = `Рабочих: ${activeWorkSeatsUsed()}/${state.paidWorkSeats}. Зрителей: ${activeViewersUsed()}/${viewerLimit()}.`;
       $("addMemberModal").classList.remove("hidden");
     };
     $("closeMemberModalBtn").onclick = () => $("addMemberModal").classList.add("hidden");
     $("confirmAddMemberBtn").onclick = () => {
       const role = $("newMemberRole").value;
       if (role === "VIEWER") {
-        if (activeViewersUsed() >= viewerLimit()) return alert("Лимит зрителей исчерпан (1 по умолчанию, 2 с пакета 4+).");
+        if (activeViewersUsed() >= viewerLimit()) return alert("Лимит зрителей исчерпан.");
       } else if (activeWorkSeatsUsed() >= state.paidWorkSeats) {
-        return alert("Нет свободных рабочих слотов. Докупите слоты в подписке.");
+        return alert("Нет свободных рабочих слотов.");
       }
-      const code = "STROY-" + Math.random().toString(36).slice(2, 7).toUpperCase();
-      state.invites.unshift({ code, role, active: true });
+      state.invites.unshift({ code: "STROY-" + Math.random().toString(36).slice(2, 7).toUpperCase(), role, active: true });
       $("addMemberModal").classList.add("hidden");
       renderSub();
       saveState();
@@ -859,7 +844,7 @@
         client: $("clientNameInput").value.trim(),
         actor: $("actorFioInput").value.trim()
       };
-      $("profileSavedNote").textContent = "Сохранено для объекта";
+      $("profileSavedNote").textContent = "Сохранено";
       saveState();
     };
 
@@ -881,22 +866,22 @@
     $("chooseExtendBtn").onclick = () => { state.subPanel = "extend"; renderSub(); saveState(); };
     $("chooseFreezeBtn").onclick = () => { state.subPanel = "freeze"; renderSub(); saveState(); };
     $("confirmExtendBtn").onclick = () => {
-      const add = Number($("extendMonthsSelect").value || 1);
-      state.paidMonths += add;
+      state.paidMonths += Number($("extendMonthsSelect").value || 1);
       state.conserved = false;
       $("extendSummary").textContent = `Итого оплачено: ${state.paidMonths} мес.`;
       applyI18n();
       saveState();
     };
     $("confirmFreezeBtn").onclick = () => {
-      const m = Number($("freezeMonthsSelect").value || 1);
-      state.frozenMonths += m;
+      state.frozenMonths += Number($("freezeMonthsSelect").value || 1);
       state.conserved = true;
-      $("freezeSummary").textContent = `Консервация: ${state.frozenMonths} мес. (оплачено: ${state.paidMonths} мес.)`;
+      $("freezeSummary").textContent = `Консервация: ${state.frozenMonths} мес.`;
       applyI18n();
       saveState();
     };
     $("resumeFromFreezeBtn").onclick = () => { state.conserved = false; applyI18n(); saveState(); };
+
+    $("clearWorkBtn").onclick = () => { $("workDesc").value = ""; state.draftAct = null; $("actBox").classList.add("hidden"); $("sendApprovalBtn").classList.add("hidden"); };
 
     $("addJournalBtn").onclick = () => {
       const text = $("workDesc").value.trim();
@@ -909,27 +894,20 @@
     };
 
     function openAct(type) {
-      const title = type === "hidden" ? d().hiddenAct : d().doneAct;
+      const title = type === "hidden" ? "Акт скрытых работ" : "Акт выполненных работ";
       const text = $("workDesc").value.trim() || (STAGES[state.stageIdx].labels[state.lang] || STAGES[state.stageIdx].labels.ru);
       const axes = $("axesInput").value.trim();
       const elev = `${$("elevFrom").value}..${$("elevTo").value}`;
       state.draftAct = { title, axes, elev, text, status: "PENDING" };
       $("actBox").classList.remove("hidden");
-      $("actBox").innerHTML = `
-        <div><b>${title}</b> (неизменный бланк)</div>
-        <div>Организация: ${state.profile.org || "—"} | ИНН: ${state.profile.inn || "—"}</div>
-        <div>Объект: ${state.profile.site || "—"} | Адрес: ${state.profile.addr || "—"}</div>
-        <div>Заказчик: ${state.profile.client || "—"} | Исполнитель: ${state.profile.actor || "—"}</div>
-        <table><tr><th>Этап</th><th>Оси</th><th>Отметки</th><th>Содержание</th></tr>
-        <tr><td>0${state.stageIdx + 1}</td><td>${axes}</td><td>${elev}</td><td>${text}</td></tr></table>`;
+      $("actBox").innerHTML = `<div><b>${title}</b></div><div>${state.profile.org || "—"} | ${state.profile.site || "—"}</div><table><tr><th>Этап</th><th>Оси</th><th>Отметки</th><th>Текст</th></tr><tr><td>0${state.stageIdx + 1}</td><td>${axes}</td><td>${elev}</td><td>${text}</td></tr></table>`;
       $("sendApprovalBtn").classList.remove("hidden");
-      saveState();
     }
     $("makeHiddenActBtn").onclick = () => openAct("hidden");
     $("makeDoneActBtn").onclick = () => openAct("done");
     $("sendApprovalBtn").onclick = () => {
       if (!state.draftAct) return;
-      state.approvals.unshift({ ...state.draftAct });
+      state.approvals.unshift(Object.assign({}, state.draftAct));
       state.draftAct = null;
       $("actBox").classList.add("hidden");
       $("sendApprovalBtn").classList.add("hidden");
@@ -938,22 +916,14 @@
     };
 
     $("createReqBtn").onclick = () => {
-      if (state.roleIdx !== 0 && state.roleIdx !== 2) return;
       const name = $("reqMatName").value.trim();
-      const unit = $("reqMatUnit").value.trim() || "шт";
-      const qty = $("reqMatQty").value || "1";
-      const supply = $("reqSupplyType").value;
       if (!name) return;
       const code = "REQ-" + String(state.requests.length + 1).padStart(3, "0");
-      state.requests.unshift({ code, name, unit, qty, supply });
+      const item = { code, name, unit: $("reqMatUnit").value.trim() || "шт", qty: $("reqMatQty").value || "1", supply: $("reqSupplyType").value };
+      state.requests.unshift(item);
       $("requestDocBox").classList.remove("hidden");
-      $("requestDocBox").innerHTML = `
-        <div><b>ЗАЯВКА НА МАТЕРИАЛЫ № ${code}</b> (неизменный бланк)</div>
-        <div>Организация: ${state.profile.org || "—"} | Объект: ${state.profile.site || "—"} | Оси: ${$("axesInput").value}</div>
-        <table><tr><th>№</th><th>Наименование</th><th>Ед.</th><th>Кол-во</th><th>Тип</th></tr>
-        <tr><td>1</td><td>${name}</td><td>${unit}</td><td>${qty}</td><td>${supply}</td></tr></table>
-        <div style="margin-top:8px;">Подпись прораба: ${state.profile.actor || "—"}</div>`;
-      state.itr.push({ roleIdx: state.roleIdx, text: `Заявка ${code}: ${name} (${qty} ${unit}) — ${supply}` });
+      $("requestDocBox").innerHTML = `<b>ЗАЯВКА № ${code}</b><div>${item.name} — ${item.qty} ${item.unit} (${item.supply})</div>`;
+      state.itr.push({ roleIdx: state.roleIdx, text: `Заявка ${code}: ${item.name} (${item.qty} ${item.unit})` });
       $("reqMatName").value = "";
       $("reqMatQty").value = "";
       renderRequests();
@@ -963,14 +933,7 @@
     $("saveMtoBtn").onclick = () => {
       const docNo = $("mtoDocNo").value.trim();
       if (!docNo) return;
-      state.mtoRecords.unshift({
-        docNo,
-        cert: $("mtoCert").value.trim(),
-        qtyIn: $("mtoQtyIn").value || "0",
-        qtyOut: $("mtoQtyOut").value || "0",
-        defect: $("mtoDefect").value || "0",
-        receiver: $("mtoReceiver").value.trim()
-      });
+      state.mtoRecords.unshift({ docNo, cert: $("mtoCert").value.trim(), qtyIn: $("mtoQtyIn").value || "0", qtyOut: $("mtoQtyOut").value || "0", defect: $("mtoDefect").value || "0", receiver: $("mtoReceiver").value.trim() });
       $("mtoDocNo").value = "";
       renderMto();
       saveState();
@@ -1001,11 +964,8 @@
     $("dockVoiceBtn").onclick = () => {
       if (state.roleIdx === 4) return;
       openEditorOnStage();
-      if (state.conserved) {
-        $("voiceStatus").textContent = d().banner;
-        return;
-      }
-      if (rec) { rec.stop(); return; }
+      if (state.conserved) { $("voiceStatus").textContent = d().banner; return; }
+      if (rec) { try { rec.stop(); } catch {} rec = null; $("dockVoiceBtn").classList.remove("listening"); $("dockVoiceBtn").textContent = d().dockVoice; return; }
       if (!SR) {
         $("workDesc").value += ($("workDesc").value ? " " : "") + "Оси A1-A2, отметки 0.000..+3.800.";
         $("voiceStatus").textContent = d().voiceAdded;
