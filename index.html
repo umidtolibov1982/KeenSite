@@ -148,8 +148,9 @@
     }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .grid-net { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
-    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
     .pill {
       display: inline-block;
       padding: 4px 10px;
@@ -260,7 +261,7 @@
       padding: 12px;
       margin-bottom: 12px;
     }
-    /* Постоянный компактный док: ИИ + Подписка на любом экране */
+    .kpi { font-size: 18px; font-weight: 700; color: #93c5fd; }
     .sticky-dock {
       position: fixed;
       right: 14px;
@@ -508,7 +509,10 @@
       <!-- TAB 6: ITR CHAT -->
       <section id="tab-itr" class="hidden">
         <div class="card">
-          <h3 id="itrTitle" style="margin-top:0;"></h3>
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <h3 id="itrTitle" style="margin:0;"></h3>
+            <span class="pill ok-pill">ИТР</span>
+          </div>
           <div id="itrMessages"></div>
           <div class="row" style="margin-top:8px;">
             <input id="itrInput" style="flex:1;" />
@@ -524,6 +528,40 @@
             <h3 id="billingTitle" style="margin-top:0;"></h3>
             <p id="billingPlanText"></p>
             <p><span id="billingCodeLbl"></span> <span class="pill">STROY-PRO</span></p>
+
+            <div class="grid-3" style="margin-bottom:10px;">
+              <div class="card" style="margin:0; padding:10px; background:var(--panel-2);">
+                <div style="font-size:12px; color:var(--muted);">Оплачено мес.</div>
+                <div id="paidMonthsVal" class="kpi"></div>
+              </div>
+              <div class="card" style="margin:0; padding:10px; background:var(--panel-2);">
+                <div style="font-size:12px; color:var(--muted);">Консервация</div>
+                <div id="consMonthsVal" class="kpi"></div>
+              </div>
+              <div class="card" style="margin:0; padding:10px; background:var(--panel-2);">
+                <div style="font-size:12px; color:var(--muted);">Слоты / Зрители</div>
+                <div id="seatsKpiVal" class="kpi"></div>
+              </div>
+            </div>
+
+            <div class="row" style="margin-bottom:10px;">
+              <button id="extendSubBtn" class="ok" type="button">+1 мес.</button>
+              <button id="openAddMemberBtn" class="primary" type="button">+ Добавить участника</button>
+            </div>
+
+            <div class="row" style="margin-bottom:10px;">
+              <button type="button" onclick="adjustDraftSeats(-3)">-3</button>
+              <button type="button" onclick="adjustDraftSeats(-1)">-1</button>
+              <button class="primary" type="button" onclick="adjustDraftSeats(1)">+1</button>
+              <button class="primary" type="button" onclick="adjustDraftSeats(3)">+3</button>
+              <button class="warn" type="button" onclick="resetDraftSeats()">Сброс</button>
+              <button class="ok" type="button" onclick="applyDraftSeats()">Применить</button>
+              <span id="discountPill" class="pill"></span>
+            </div>
+            <div id="pricingCalc" style="font-size:13px; color:var(--muted); margin-bottom:10px;"></div>
+
+            <div id="invitesList" style="margin-bottom:10px;"></div>
+
             <div class="row" style="margin-top:10px;">
               <input id="ownerTokenInput" type="password" placeholder="Мастер-ключ / токен" style="flex:1;" />
               <button id="saveTokenBtn" class="primary" type="button">Сохранить</button>
@@ -535,9 +573,22 @@
             <div id="authStatusLine" style="font-size:12px; color:var(--muted); margin-top:6px;">Режим: локальный черновик</div>
             <p id="billingNote" style="color:var(--muted); font-size:13px;"></p>
           </div>
+
           <div class="card">
             <h3 id="storageTitle" style="margin-top:0;"></h3>
             <p id="billingStatusText"></p>
+            <div class="grid-2" style="margin-top:10px;">
+              <input id="orgNameInput" placeholder="Организация" />
+              <input id="orgInnInput" placeholder="ИНН / реквизиты" />
+              <input id="siteNameInput" placeholder="Объект" />
+              <input id="siteAddrInput" placeholder="Адрес объекта" />
+              <input id="clientNameInput" placeholder="Заказчик" />
+              <input id="actorFioInput" placeholder="ФИО и должность" />
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <button id="saveProfileBtn" class="primary" type="button">Сохранить профиль</button>
+              <span id="profileSavedNote" class="pill"></span>
+            </div>
           </div>
         </div>
       </section>
@@ -591,8 +642,25 @@
     </div>
   </div>
 
+  <!-- ADD MEMBER MODAL -->
+  <div id="addMemberModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-top:0;">Добавить участника</h3>
+      <select id="newMemberRole" style="width:100%; margin-bottom:10px;">
+        <option value="PRORAB">Прораб / ИТР (рабочий слот)</option>
+        <option value="SUPERVISOR">Технадзор (рабочий слот)</option>
+        <option value="VIEWER">Заказчик / Зритель (1 в базе, 2 с 4+)</option>
+      </select>
+      <div id="memberModalHint" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></div>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="closeMemberModalBtn" type="button">Отмена</button>
+        <button id="confirmAddMemberBtn" class="ok" type="button">Создать код</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const API_BASE = "";
+    const STORAGE_KEY = "stroy_ai_pro_state_v1";
 
     const I18N = {
       uz: {
@@ -1047,44 +1115,85 @@
       { id: "g1", net: "gas", floor: "basement", title: "G1", axis: "A5", dia: "Ø89 mm", plan: [78, 34], fact: [75, 36], delta: "-40 mm X", elev: "-0.450" }
     ];
 
-    const state = {
-      lang: "uz",
-      roleIdx: 0,
-      stageIdx: 0,
-      contour: "earth",
-      axesOpen: false,
-      axesMode: "voice",
-      workMode: "ai",
-      selectedNet: "sewer",
-      entryMode: "external",
-      selectedFloor: "zero",
-      filterByNetContext: false,
-      conserved: false,
-      stageClosed: false,
-      photos: [],
-      journal: [
-        { stageIdx: 0, contourId: "earth", axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "Geo-axes check.", signed: false }
-      ],
-      sheetIdx: 0,
-      approvals: [],
-      itrChat: [
-        { roleIdx: 0, text: "K1: zero-cycle entry checked." }
-      ],
-      dwgLayer: "plan",
-      draftAct: null,
-      consStep: 1,
-      lastParsedRaw: "",
-      masterToken: localStorage.getItem("stroy_master_token") || "",
-      gasnUrl: localStorage.getItem("stroy_gasn_url") || ""
-    };
+    function makeDefaultState() {
+      return {
+        lang: "uz",
+        roleIdx: 0,
+        activeTab: "work",
+        stageIdx: 0,
+        contour: "earth",
+        axesOpen: false,
+        axesMode: "voice",
+        workMode: "ai",
+        selectedNet: "sewer",
+        entryMode: "external",
+        selectedFloor: "zero",
+        filterByNetContext: false,
+        conserved: false,
+        frozenMonths: 0,
+        paidMonths: 3,
+        paidWorkSeats: 2,
+        draftSeats: 2,
+        baseSeatPrice: 15,
+        stageClosed: false,
+        journal: [
+          { stageIdx: 0, contourId: "earth", axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "Geo-axes check.", signed: false }
+        ],
+        sheetIdx: 0,
+        approvals: [],
+        itrChat: [
+          { roleIdx: 0, text: "K1: zero-cycle entry checked." }
+        ],
+        invites: [],
+        profile: { org: "", inn: "", site: "", addr: "", client: "", actor: "" },
+        dwgLayer: "plan",
+        consStep: 1,
+        lastParsedRaw: "",
+        masterToken: "",
+        gasnUrl: ""
+      };
+    }
+
+    function loadState() {
+      const base = makeDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return base;
+        const p = JSON.parse(raw);
+        if (!p || typeof p !== "object") return base;
+        return Object.assign(base, p, {
+          lang: I18N[p.lang] ? p.lang : "uz",
+          roleIdx: Number.isInteger(p.roleIdx) && p.roleIdx >= 0 && p.roleIdx <= 3 ? p.roleIdx : 0,
+          activeTab: ["work", "networks", "dwg", "journal", "approval", "itr", "billing"].includes(p.activeTab) ? p.activeTab : "work",
+          stageIdx: Number.isInteger(p.stageIdx) && p.stageIdx >= 0 && p.stageIdx < STAGES_DATA.length ? p.stageIdx : 0,
+          paidWorkSeats: Math.max(2, Number(p.paidWorkSeats) || 2),
+          draftSeats: Math.max(2, Number(p.draftSeats || p.paidWorkSeats) || 2),
+          profile: Object.assign(base.profile, p.profile || {}),
+          journal: Array.isArray(p.journal) && p.journal.length ? p.journal : base.journal,
+          approvals: Array.isArray(p.approvals) ? p.approvals : [],
+          itrChat: Array.isArray(p.itrChat) && p.itrChat.length ? p.itrChat : base.itrChat,
+          invites: Array.isArray(p.invites) ? p.invites : []
+        });
+      } catch {
+        return base;
+      }
+    }
+
+    const state = loadState();
+    let draftAct = null;
+    const photos = [];
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
 
     const $ = (id) => document.getElementById(id);
-    const dict = () => I18N[state.lang];
+    const dict = () => I18N[state.lang] || I18N.uz;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let activeRec = null;
 
     function getActiveTab() {
-      return document.querySelector(".nav-tab.active")?.dataset.tab || "work";
+      return state.activeTab || "work";
     }
 
     function getGeoBinding() {
@@ -1092,6 +1201,31 @@
       const elevFrom = $("elevFrom").value.trim();
       const elevTo = $("elevTo").value.trim();
       return { axes, elevFrom, elevTo, valid: Boolean(axes && elevFrom && elevTo) };
+    }
+
+    function getDiscountRate(seats) {
+      if (seats >= 15) return 0.20;
+      if (seats >= 10) return 0.15;
+      if (seats >= 6) return 0.10;
+      if (seats >= 4) return 0.05;
+      return 0;
+    }
+
+    function calcPackageCost(seats) {
+      const rate = getDiscountRate(seats);
+      return { rate, total: Math.round(seats * state.baseSeatPrice * (1 - rate)) };
+    }
+
+    function activeWorkSeatsUsed() {
+      return state.invites.filter(i => i && i.role !== "VIEWER" && i.active).length;
+    }
+
+    function activeViewersUsed() {
+      return state.invites.filter(i => i && i.role === "VIEWER" && i.active).length;
+    }
+
+    function viewerLimit() {
+      return (state.paidWorkSeats + activeWorkSeatsUsed()) >= 4 ? 2 : 1;
     }
 
     function parseVoiceCommandToAct(phrase) {
@@ -1122,6 +1256,7 @@
       }
 
       renderWork();
+      saveState();
       if (/привяжи\s*к\s*акту|сформируй\s*акт|в\s*акт|dalolatnomaga|attach\s*to\s*act/i.test(lower)) {
         const isHidden = /скрыт|гкл|гильз|армир|yashirin|gkl|gilza|concealed/i.test(lower);
         buildAct(isHidden ? "hidden" : "done", raw);
@@ -1168,8 +1303,8 @@
       $("addToJournalBtn").disabled = locked || !geo.valid;
       $("finishStageBtn").disabled = locked || !geo.valid;
 
-      if (state.draftAct) {
-        const actOk = Boolean(state.draftAct.axes && state.draftAct.elevFrom && state.draftAct.elevTo);
+      if (draftAct) {
+        const actOk = Boolean(draftAct.axes && draftAct.elevFrom && draftAct.elevTo);
         $("sendToSupervisorBtn").disabled = state.conserved || !actOk;
         $("actLockReason").textContent = d.actLockReason;
         $("actLockReason").classList.toggle("hidden", actOk);
@@ -1184,9 +1319,9 @@
       $("dockEditorBtn").textContent = d.dockEditor;
       $("dockAiVoiceBtn").textContent = activeRec ? d.dockVoiceStop : d.dockVoice;
 
-      const prevRole = state.roleIdx;
+      $("langSelect").value = state.lang;
       $("roleSelect").innerHTML = d.roles.map((r, i) => `<option value="${i}">${r}</option>`).join("");
-      $("roleSelect").value = String(prevRole);
+      $("roleSelect").value = String(state.roleIdx);
 
       document.querySelectorAll(".nav-tab").forEach(btn => {
         btn.textContent = d.tabs[btn.dataset.tab];
@@ -1245,6 +1380,7 @@
       $("billingNote").textContent = d.billingNote;
       $("storageTitle").textContent = d.storageTitle;
       $("gasnUrlInput").value = state.gasnUrl;
+      $("ownerTokenInput").value = state.masterToken;
 
       $("consCancelBtn").textContent = d.consCancel;
       $("consStep1Desc").textContent = d.consStep1Desc;
@@ -1286,7 +1422,8 @@
           $("elevTo").value = st.elevTo;
           $("closeStageBox").classList.add("hidden");
           $("actPreviewCard").classList.add("hidden");
-          if (idx === 5) switchTab("networks");
+          if (idx === 5) state.activeTab = "networks";
+          saveState();
           renderAll();
         };
         el.appendChild(b);
@@ -1300,7 +1437,7 @@
       const locked = state.conserved;
 
       $("itrTabBtn").classList.toggle("hidden", isCustomer);
-      if (isCustomer && getActiveTab() === "itr") switchTab("work");
+      if (isCustomer && getActiveTab() === "itr") state.activeTab = "work";
 
       $("modeStateBtn").textContent = locked ? d.activateBtn : d.conservationBtn;
       $("modeStateBtn").className = locked ? "ok" : "warn";
@@ -1315,6 +1452,8 @@
       ["voiceAttachActBtn", "axesMicBtn", "itrSendBtn", "makeHiddenActBtn", "makeDoneActBtn", "dockAiVoiceBtn"].forEach(id => {
         if ($(id)) $(id).disabled = locked || isCustomer;
       });
+      $("extendSubBtn").disabled = !isDirector;
+      $("openAddMemberBtn").disabled = !isDirector || locked;
       syncGeoGuards();
     }
 
@@ -1342,7 +1481,7 @@
         btn.type = "button";
         btn.className = "contour-btn" + (c.id === state.contour ? " primary" : "");
         btn.textContent = c.labels[state.lang];
-        btn.onclick = () => { state.contour = c.id; renderWork(); };
+        btn.onclick = () => { state.contour = c.id; renderWork(); saveState(); };
         contourBox.appendChild(btn);
       });
 
@@ -1363,7 +1502,7 @@
         btn.type = "button";
         btn.className = "net-tile" + (n.id === net.id ? " active" : "");
         btn.innerHTML = `<div style="font-weight:700;">${n.labels[state.lang]}</div><div style="font-size:12px; color:var(--muted);">${n.code}</div>`;
-        btn.onclick = () => { state.selectedNet = n.id; renderNetworks(); };
+        btn.onclick = () => { state.selectedNet = n.id; renderNetworks(); saveState(); };
         tiles.appendChild(btn);
       });
 
@@ -1379,7 +1518,7 @@
         b.type = "button";
         b.className = "floor-btn" + (f.id === floor.id ? " active" : "");
         b.textContent = f.labels[state.lang];
-        b.onclick = () => { state.selectedFloor = f.id; renderNetworks(); };
+        b.onclick = () => { state.selectedFloor = f.id; renderNetworks(); saveState(); };
         floorBox.appendChild(b);
       });
 
@@ -1432,6 +1571,7 @@
         const cLabel = STAGES_DATA[item.stageIdx]?.contours.find(c => c.id === item.contourId)?.labels[state.lang] || "";
         $("journalSheetView").innerHTML = `
           <h3>Stroy AI Pro — #${state.sheetIdx + 1}</h3>
+          <div><b>${state.profile.org || "Организация"}</b> • ${state.profile.site || "Объект"}</div>
           <div><b>${stLabel}</b> • ${cLabel}</div>
           <div>${item.axes || "—"} | ${item.elevFrom || "—"} .. ${item.elevTo || "—"}</div>
           <p>${item.text}</p>
@@ -1480,6 +1620,7 @@
       if (status === "approved" && (!doc.axes || !doc.elevFrom || !doc.elevTo)) return alert(dict().alertNoConfirm);
       doc.status = status;
       renderApprovals();
+      saveState();
     };
 
     function renderItr() {
@@ -1487,11 +1628,53 @@
       $("itrMessages").innerHTML = state.itrChat.map(m => `<div class="msg"><b>${d.roles[m.roleIdx] || ""}:</b> ${m.text}</div>`).join("");
     }
 
+    function renderBilling() {
+      const isDirector = state.roleIdx === 2;
+      $("paidMonthsVal").textContent = `${state.paidMonths} мес.`;
+      $("consMonthsVal").textContent = `${state.frozenMonths} мес.`;
+      $("seatsKpiVal").textContent = `${activeWorkSeatsUsed()}/${state.paidWorkSeats} • ${activeViewersUsed()}/${viewerLimit()}`;
+      const calc = calcPackageCost(state.draftSeats);
+      $("discountPill").textContent = `Скидка: ${Math.round(calc.rate * 100)}% (MAX 20%)`;
+      $("pricingCalc").textContent = `Черновик: ${state.draftSeats} мест = ${calc.total} у.е. (активно: ${state.paidWorkSeats} мест).`;
+      $("invitesList").innerHTML = state.invites.length
+        ? state.invites.map((inv, idx) => `<div class="row" style="justify-content:space-between; margin-bottom:6px;"><span><b>${inv.code}</b> — ${inv.role} (${inv.active ? "активен" : "отозван"})</span>${isDirector && inv.active ? `<button class="bad" type="button" onclick="revokeInvite(${idx})">Отозвать</button>` : ""}</div>`).join("")
+        : `<div style="color:var(--muted);">Кодов пока нет.</div>`;
+    }
+
+    window.adjustDraftSeats = (delta) => {
+      if (state.roleIdx !== 2) return;
+      state.draftSeats = Math.max(2, state.draftSeats + delta);
+      renderBilling();
+      saveState();
+    };
+    window.resetDraftSeats = () => {
+      if (state.roleIdx !== 2) return;
+      state.draftSeats = state.paidWorkSeats;
+      renderBilling();
+      saveState();
+    };
+    window.applyDraftSeats = () => {
+      if (state.roleIdx !== 2) return;
+      state.paidWorkSeats = Math.max(2, state.draftSeats);
+      renderBilling();
+      saveState();
+    };
+    window.revokeInvite = (idx) => {
+      if (state.roleIdx !== 2) return;
+      state.invites[idx].active = false;
+      renderBilling();
+      saveState();
+    };
+
     function switchTab(tab) {
+      if (state.roleIdx === 3 && tab === "itr") tab = "work";
+      state.activeTab = tab;
       document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + tab));
       if (tab === "networks") renderNetworks();
       if (tab === "dwg") renderDwg();
+      if (tab === "billing") renderBilling();
+      saveState();
     }
 
     function buildAct(type, customText) {
@@ -1501,13 +1684,13 @@
       const st = STAGES_DATA[state.stageIdx];
       const text = (customText || $("workDesc").value).trim() || st.labels[state.lang];
       const qr = "ACT-" + Math.floor(1000 + Math.random() * 9000);
-      state.draftAct = { type, stageIdx: state.stageIdx, contourId: state.contour, axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, qr, status: "pending" };
+      draftAct = { type, stageIdx: state.stageIdx, contourId: state.contour, axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, qr, status: "pending" };
       const typeLabel = type === "hidden" ? d.makeHiddenActBtn : d.makeDoneActBtn;
       $("actQrPill").textContent = "QR: " + qr;
       $("actDocBody").innerHTML = `
         <h3>${typeLabel}</h3>
-        <div>${st.labels[state.lang]}</div>
-        <div>${geo.axes} | ${geo.elevFrom} .. ${geo.elevTo} | ${state.photos.length}</div>
+        <div>${state.profile.org || "Организация"} • ${state.profile.site || st.labels[state.lang]}</div>
+        <div>${geo.axes} | ${geo.elevFrom} .. ${geo.elevTo} | ${photos.length}</div>
         <hr style="border-color:#111;" />
         <p>${text}</p>
         <div style="margin-top:14px; font-size:13px;">${d.roles[0]}: ________ | ${d.roles[1]}: ________ | ${qr}</div>
@@ -1580,7 +1763,9 @@
       renderJournal();
       renderApprovals();
       renderItr();
+      renderBilling();
       applyRolePermissions();
+      switchTab(state.activeTab);
     }
 
     $("dockAiVoiceBtn").onclick = () => {
@@ -1605,16 +1790,16 @@
     };
     $("saveGasnUrlBtn").onclick = () => {
       state.gasnUrl = $("gasnUrlInput").value.trim();
-      localStorage.setItem("stroy_gasn_url", state.gasnUrl);
+      saveState();
     };
 
-    $("langSelect").onchange = (e) => { state.lang = e.target.value; renderAll(); };
-    $("roleSelect").onchange = (e) => { state.roleIdx = Number(e.target.value || 0); applyRolePermissions(); };
-    $("axesAssistBtn").onclick = () => { state.axesOpen = !state.axesOpen; renderWork(); };
-    $("modeVoiceBtn").onclick = () => { state.axesMode = "voice"; renderWork(); };
-    $("modeManualBtn").onclick = () => { state.axesMode = "manual"; renderWork(); };
-    $("workModeAiBtn").onclick = () => { state.workMode = "ai"; renderWork(); };
-    $("workModeWriteBtn").onclick = () => { state.workMode = "write"; renderWork(); };
+    $("langSelect").onchange = (e) => { state.lang = e.target.value; saveState(); renderAll(); };
+    $("roleSelect").onchange = (e) => { state.roleIdx = Number(e.target.value || 0); saveState(); applyRolePermissions(); renderBilling(); };
+    $("axesAssistBtn").onclick = () => { state.axesOpen = !state.axesOpen; renderWork(); saveState(); };
+    $("modeVoiceBtn").onclick = () => { state.axesMode = "voice"; renderWork(); saveState(); };
+    $("modeManualBtn").onclick = () => { state.axesMode = "manual"; renderWork(); saveState(); };
+    $("workModeAiBtn").onclick = () => { state.workMode = "ai"; renderWork(); saveState(); };
+    $("workModeWriteBtn").onclick = () => { state.workMode = "write"; renderWork(); saveState(); };
 
     $("demoGklPhraseBtn").onclick = () => {
       const phrase = dict().demoPhrase;
@@ -1626,11 +1811,11 @@
 
     ["axesInput", "elevFrom", "elevTo"].forEach(id => {
       $(id).oninput = () => {
-        if (state.draftAct) {
+        if (draftAct) {
           const geo = getGeoBinding();
-          state.draftAct.axes = geo.axes;
-          state.draftAct.elevFrom = geo.elevFrom;
-          state.draftAct.elevTo = geo.elevTo;
+          draftAct.axes = geo.axes;
+          draftAct.elevFrom = geo.elevFrom;
+          draftAct.elevTo = geo.elevTo;
         }
         syncGeoGuards();
       };
@@ -1639,13 +1824,13 @@
     document.querySelectorAll(".nav-tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
     $("jumpToNetworksBtn").onclick = () => { state.stageIdx = 5; renderStages(); switchTab("networks"); };
 
-    $("toggleEntryBtn").onclick = () => { state.entryMode = state.entryMode === "external" ? "internal" : "external"; renderNetworks(); };
+    $("toggleEntryBtn").onclick = () => { state.entryMode = state.entryMode === "external" ? "internal" : "external"; renderNetworks(); saveState(); };
     $("openSleevesProjBtn").onclick = () => { state.filterByNetContext = true; switchTab("dwg"); };
 
     $("photoInput").onchange = (e) => {
       Array.from(e.target.files || []).forEach(file => {
         const url = URL.createObjectURL(file);
-        state.photos.push(url);
+        photos.push(url);
         const img = document.createElement("img");
         img.src = url;
         $("photoThumbs").appendChild(img);
@@ -1667,9 +1852,10 @@
       state.journal.push({ stageIdx: state.stageIdx, contourId: state.contour, axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, signed: false });
       state.sheetIdx = state.journal.length - 1;
       $("workDesc").value = "";
-      state.photos = [];
+      photos.length = 0;
       $("photoThumbs").innerHTML = "";
       renderJournal();
+      saveState();
       alert(d.alertJournalOk);
     };
 
@@ -1679,33 +1865,36 @@
       state.stageClosed = true;
       $("closeStageBox").classList.remove("hidden");
       renderWork();
+      saveState();
     };
 
     $("makeHiddenActBtn").onclick = () => buildAct("hidden");
     $("makeDoneActBtn").onclick = () => buildAct("done");
-    $("reworkActBtn").onclick = () => { state.draftAct = null; $("actPreviewCard").classList.add("hidden"); };
+    $("reworkActBtn").onclick = () => { draftAct = null; $("actPreviewCard").classList.add("hidden"); };
     $("sendToSupervisorBtn").onclick = () => {
-      if (!state.draftAct) return;
-      if (!state.draftAct.axes || !state.draftAct.elevFrom || !state.draftAct.elevTo) return alert(dict().alertNoConfirm);
-      state.approvals.unshift({ ...state.draftAct });
-      state.draftAct = null;
+      if (!draftAct) return;
+      if (!draftAct.axes || !draftAct.elevFrom || !draftAct.elevTo) return alert(dict().alertNoConfirm);
+      state.approvals.unshift({ ...draftAct });
+      draftAct = null;
       $("actPreviewCard").classList.add("hidden");
       renderApprovals();
+      saveState();
       switchTab("approval");
     };
 
-    $("layerPlanBtn").onclick = () => { state.dwgLayer = "plan"; $("layerPlanBtn").classList.add("primary"); $("layerFactBtn").classList.remove("primary"); renderDwg(); };
-    $("layerFactBtn").onclick = () => { state.dwgLayer = "fact"; $("layerFactBtn").classList.add("primary"); $("layerPlanBtn").classList.remove("primary"); renderDwg(); };
+    $("layerPlanBtn").onclick = () => { state.dwgLayer = "plan"; $("layerPlanBtn").classList.add("primary"); $("layerFactBtn").classList.remove("primary"); renderDwg(); saveState(); };
+    $("layerFactBtn").onclick = () => { state.dwgLayer = "fact"; $("layerFactBtn").classList.add("primary"); $("layerPlanBtn").classList.remove("primary"); renderDwg(); saveState(); };
     $("dwgSearch").oninput = () => { state.filterByNetContext = false; renderDwg(); };
 
-    $("prevSheetBtn").onclick = () => { state.sheetIdx = Math.max(0, state.sheetIdx - 1); renderJournal(); };
-    $("nextSheetBtn").onclick = () => { state.sheetIdx = Math.min(state.journal.length - 1, state.sheetIdx + 1); renderJournal(); };
+    $("prevSheetBtn").onclick = () => { state.sheetIdx = Math.max(0, state.sheetIdx - 1); renderJournal(); saveState(); };
+    $("nextSheetBtn").onclick = () => { state.sheetIdx = Math.min(state.journal.length - 1, state.sheetIdx + 1); renderJournal(); saveState(); };
     $("signSheetBtn").onclick = () => {
       const item = state.journal[state.sheetIdx];
       if (!item) return;
       if (!item.axes || !item.elevFrom || !item.elevTo) return alert(dict().alertNoSign);
       item.signed = true;
       renderJournal();
+      saveState();
     };
 
     $("itrSendBtn").onclick = () => {
@@ -1714,12 +1903,59 @@
       state.itrChat.push({ roleIdx: state.roleIdx, text: val });
       $("itrInput").value = "";
       renderItr();
+      saveState();
     };
 
     $("saveTokenBtn").onclick = () => {
       state.masterToken = $("ownerTokenInput").value.trim();
-      localStorage.setItem("stroy_master_token", state.masterToken);
+      saveState();
       applyStaticI18n();
+    };
+
+    $("orgNameInput").value = state.profile.org;
+    $("orgInnInput").value = state.profile.inn;
+    $("siteNameInput").value = state.profile.site;
+    $("siteAddrInput").value = state.profile.addr;
+    $("clientNameInput").value = state.profile.client;
+    $("actorFioInput").value = state.profile.actor;
+    $("saveProfileBtn").onclick = () => {
+      state.profile = {
+        org: $("orgNameInput").value.trim(),
+        inn: $("orgInnInput").value.trim(),
+        site: $("siteNameInput").value.trim(),
+        addr: $("siteAddrInput").value.trim(),
+        client: $("clientNameInput").value.trim(),
+        actor: $("actorFioInput").value.trim()
+      };
+      $("profileSavedNote").textContent = "Сохранено";
+      saveState();
+    };
+
+    $("extendSubBtn").onclick = () => {
+      if (state.roleIdx !== 2) return;
+      state.paidMonths += 1;
+      state.conserved = false;
+      saveState();
+      renderAll();
+    };
+
+    $("openAddMemberBtn").onclick = () => {
+      if (state.roleIdx !== 2 || state.conserved) return;
+      $("memberModalHint").textContent = `Рабочих: ${activeWorkSeatsUsed()}/${state.paidWorkSeats}. Зрителей: ${activeViewersUsed()}/${viewerLimit()}.`;
+      $("addMemberModal").style.display = "flex";
+    };
+    $("closeMemberModalBtn").onclick = () => { $("addMemberModal").style.display = "none"; };
+    $("confirmAddMemberBtn").onclick = () => {
+      const role = $("newMemberRole").value;
+      if (role === "VIEWER") {
+        if (activeViewersUsed() >= viewerLimit()) return alert("Лимит зрителей исчерпан.");
+      } else if (activeWorkSeatsUsed() >= state.paidWorkSeats) {
+        return alert("Нет свободных рабочих слотов.");
+      }
+      state.invites.unshift({ code: "STROY-" + Math.random().toString(36).slice(2, 7).toUpperCase(), role, active: true });
+      $("addMemberModal").style.display = "none";
+      renderBilling();
+      saveState();
     };
 
     $("modeStateBtn").onclick = () => {
@@ -1740,8 +1976,11 @@
       else {
         if (!$("consCheck").checked) return alert(dict().alertCheckCons);
         state.conserved = true;
+        state.frozenMonths += Number($("consMonths").value || 1);
         $("consModal").style.display = "none";
+        saveState();
         applyRolePermissions();
+        renderBilling();
       }
     };
     $("actCancelBtn").onclick = () => { $("activateModal").style.display = "none"; };
@@ -1749,7 +1988,9 @@
       if (!$("actConfirmCheck").checked) return alert(dict().alertCheckCons);
       state.conserved = false;
       $("activateModal").style.display = "none";
+      saveState();
       applyRolePermissions();
+      renderBilling();
     };
 
     renderAll();
