@@ -524,7 +524,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_v27";
+    const STORAGE_KEY = "stroy_ai_pro_v28";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     const CODE_USERS = {
@@ -573,6 +573,7 @@
         statusReqNu: "На согласовании НУ", statusReqMto: "Готово к выдаче МТО",
         statusInUse: "В процессе использования", statusUsed: "Использовано",
         monitoringMatTitle: "Материалы: склад / в работе / использовано",
+        monitoringChartTitle: "Динамика этапов",
         billingTabs: ["Тариф и слоты", "Консервация", "Участники", "Профиль"],
         paidLbl: "Оплачено", consLbl: "Консервация", seatsLbl: "Слоты",
         addMemberBtn: "+ Участник", createCodeBtn: "Создать код", cancelBtn: "Отмена", saveBtn: "Сохранить",
@@ -618,6 +619,7 @@
         statusReqNu: "UB tasdig'ida", statusReqMto: "MTO berishga tayyor",
         statusInUse: "Foydalanish jarayonida", statusUsed: "Ishlatildi",
         monitoringMatTitle: "Materiallar: ombor / jarayonda / ishlatildi",
+        monitoringChartTitle: "Bosqichlar dinamikasi",
         billingTabs: ["Tarif", "Konservatsiya", "Ishtirokchilar", "Profil"],
         paidLbl: "To'langan", consLbl: "Konservatsiya", seatsLbl: "O'rinlar",
         addMemberBtn: "+ Ishtirokchi", createCodeBtn: "Kod yaratish", cancelBtn: "Bekor", saveBtn: "Saqlash",
@@ -663,6 +665,7 @@
         statusReqNu: "Pending SM", statusReqMto: "Ready for MTO",
         statusInUse: "In use", statusUsed: "Used",
         monitoringMatTitle: "Materials: stock / in use / used",
+        monitoringChartTitle: "Stage dynamics",
         billingTabs: ["Plan & seats", "Conservation", "Members", "Profile"],
         paidLbl: "Paid", consLbl: "Frozen", seatsLbl: "Seats",
         addMemberBtn: "+ Member", createCodeBtn: "Create code", cancelBtn: "Cancel", saveBtn: "Save",
@@ -751,6 +754,8 @@
     const state = loadState();
     const photos = [];
     const $ = (id) => document.getElementById(id);
+    const setText = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+    const setPh = (id, val) => { const el = $(id); if (el) el.placeholder = val; };
     const dict = () => I18N[state.lang] || I18N.ru;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let activeRec = null;
@@ -835,7 +840,7 @@
       const clean = (code || "").trim().toUpperCase();
       const user = CODE_USERS[clean];
       if (!user) {
-        $("codeAuthMsg").textContent = dict().invalidCode;
+        setText("codeAuthMsg", dict().invalidCode);
         $("codeAuthMsg").classList.remove("hidden");
         return;
       }
@@ -1050,11 +1055,11 @@
 
     function renderStage() {
       const d = dict(), st = getStageMeta(state.stageIdx), geo = getGeoBinding();
-      $("stageTitle").textContent = `${state.stageIdx + 1}. ${st.title}`;
-      $("stageStatusPill").textContent = state.stageClosed ? d.statusClosed : d.statusInWork;
-      $("geoStatusPill").textContent = geo.valid ? d.geoOk(geo.axes, geo.elevFrom, geo.elevTo) : d.geoMissing;
+      setText("stageTitle", `${state.stageIdx + 1}. ${st.title}`);
+      setText("stageStatusPill", state.stageClosed ? d.statusClosed : d.statusInWork);
+      setText("geoStatusPill", geo.valid ? d.geoOk(geo.axes, geo.elevFrom, geo.elevTo) : d.geoMissing);
       $("geoStatusPill").className = geo.valid ? "pill ok-pill" : "pill warn-pill";
-      $("geoLockHint").textContent = d.geoLockHint; $("geoLockHint").classList.toggle("hidden", geo.valid);
+      setText("geoLockHint", d.geoLockHint); $("geoLockHint").classList.toggle("hidden", geo.valid);
       $("axesAssistantPanel").classList.toggle("hidden", !state.axesOpen);
       $("axesVoiceBox").classList.toggle("hidden", state.axesMode !== "voice");
       $("axesManualBox").classList.toggle("hidden", state.axesMode !== "manual");
@@ -1066,9 +1071,9 @@
       const p = state.subpage, d = dict();
       ["work", "design", "networks", "dwg", "journal", "approval", "mto", "itr", "billing"].forEach(k => $("sub-" + k).classList.toggle("hidden", k !== p));
       const titles = { work: d.openFormat, design: d.designTitle, networks: d.stageNetworks, dwg: d.stageDwg, journal: d.stageJournal, approval: d.stageApproval, mto: d.roleMto, itr: d.itrTitle, billing: d.topSub };
-      $("subpageTitle").textContent = titles[p] || p;
-      $("subpageBadge").textContent = isViewer() ? d.btnToMonitoring : (p === "billing" ? (state.conserved ? d.topSubCons : d.topSub) : `0${state.stageIdx + 1}`);
-      if (p === "work") { const meta = getStageMeta(state.stageIdx); const c = meta.contours.find(x => x.id === state.contour) || meta.contours[0]; $("contourHeading").textContent = `${meta.title} — ${c.label}`; syncGeoInputs(false); renderDrafts(); }
+      setText("subpageTitle", titles[p] || p);
+      setText("subpageBadge", isViewer() ? d.btnToMonitoring : (p === "billing" ? (state.conserved ? d.topSubCons : d.topSub) : `0${state.stageIdx + 1}`));
+      if (p === "work") { const meta = getStageMeta(state.stageIdx); const c = meta.contours.find(x => x.id === state.contour) || meta.contours[0]; setText("contourHeading", `${meta.title} — ${c.label}`); syncGeoInputs(false); renderDrafts(); }
       if (p === "design") renderDesignPage();
       if (p === "networks") renderNetworks();
       if (p === "dwg") renderDwg();
@@ -1086,19 +1091,19 @@
     function renderNetworks() {
       const net = NETWORKS.find(n => n.id === state.selectedNet) || NETWORKS[0], fl = FLOORS.find(f => f.id === state.selectedFloor) || FLOORS[0];
       $("netTiles").innerHTML = NETWORKS.map(n => `<button type="button" class="net-tile ${n.id === net.id ? "active" : ""}" onclick="state.selectedNet='${n.id}';renderNetworks();saveState();"><b>${n.title}</b></button>`).join("");
-      $("netTitle").textContent = net.title; $("netSubtitle").textContent = net.code;
-      $("toggleEntryBtn").textContent = state.entryMode === "external" ? net.entry : "IN";
+      setText("netTitle", net.title); setText("netSubtitle", net.code);
+      setText("toggleEntryBtn", state.entryMode === "external" ? net.entry : "IN");
       $("floorButtons").innerHTML = FLOORS.map(f => `<button type="button" class="floor-btn ${f.id === fl.id ? "active" : ""}" onclick="state.selectedFloor='${f.id}';renderNetworks();saveState();">${f.label}</button>`).join("");
-      $("floorSummaryTitle").textContent = `${net.title} — ${fl.label}`; $("floorExitInfo").textContent = fl.next;
+      setText("floorSummaryTitle", `${net.title} — ${fl.label}`); setText("floorExitInfo", fl.next);
     }
 
     function renderDwg() {
       const canvas = $("dwgCanvas"); canvas.querySelectorAll(".pin").forEach(x => x.remove());
       const q = $("dwgSearch").value.trim().toLowerCase();
       const list = SLEEVES.filter(s => (!q || (s.title + s.axis + s.net).toLowerCase().includes(q)) && (!state.filterByNetContext || (s.net === state.selectedNet && s.floor === state.selectedFloor)));
-      $("dwgContextLabel").textContent = state.filterByNetContext ? `${state.selectedNet} • ${state.selectedFloor}` : "ALL";
-      $("dwgInfo").textContent = list.length ? "DWG" : "—";
-      list.forEach(s => { const [x, y] = state.dwgLayer === "plan" ? s.plan : s.fact; const pin = document.createElement("div"); pin.className = "pin " + state.dwgLayer; pin.style.left = x + "%"; pin.style.top = y + "%"; pin.textContent = s.title; pin.onclick = () => { $("dwgInfo").textContent = `${s.title} • ${s.axis} • ${s.dia} • ${s.elev} • Δ ${s.delta}`; }; canvas.appendChild(pin); });
+      setText("dwgContextLabel", state.filterByNetContext ? `${state.selectedNet} • ${state.selectedFloor}` : "ALL");
+      setText("dwgInfo", list.length ? "DWG" : "—");
+      list.forEach(s => { const [x, y] = state.dwgLayer === "plan" ? s.plan : s.fact; const pin = document.createElement("div"); pin.className = "pin " + state.dwgLayer; pin.style.left = x + "%"; pin.style.top = y + "%"; pin.textContent = s.title; pin.onclick = () => { setText("dwgInfo", `${s.title} • ${s.axis} • ${s.dia} • ${s.elev} • Δ ${s.delta}`); }; canvas.appendChild(pin); });
     }
 
     function renderStampsHtml(stamps) {
@@ -1110,12 +1115,12 @@
       const d = dict(), total = Math.max(1, state.journal.length);
       state.sheetIdx = Math.min(Math.max(0, state.sheetIdx), total - 1);
       const item = state.journal[state.sheetIdx];
-      $("sheetCounter").textContent = d.sheetCounter(state.sheetIdx + 1, total);
+      setText("sheetCounter", d.sheetCounter(state.sheetIdx + 1, total));
       const matLine = item && item.matName ? `<div><b>${item.matName}:</b> ${item.matQty}</div>` : "";
       const noteLine = item && item.supervisorNote ? `<div><b>${d.roleTn}:</b> ${item.supervisorNote}</div>` : "";
       $("journalSheetView").innerHTML = item ? `<h3>#${state.sheetIdx + 1}</h3><div><b>${resolveJournalTitle(item)}</b> • ${getCycleTitle(item.stageIdx ?? 0)}</div><div>${item.axes} | ${item.elevFrom}..${item.elevTo}</div><p>${item.text}</p>${matLine}${noteLine}${renderStampsHtml(item.stamps)}` : "—";
       const hasSupStamp = Boolean(item && item.stamps && item.stamps.some(s => s.roleIdx === 2));
-      $("sheetSignStatus").textContent = hasSupStamp ? d.statusUsed : (item && item.stamps && item.stamps.length ? d.confirmed : d.unsigned);
+      setText("sheetSignStatus", hasSupStamp ? d.statusUsed : (item && item.stamps && item.stamps.length ? d.confirmed : d.unsigned));
       $("sheetSignStatus").className = hasSupStamp ? "pill ok-pill" : "pill";
       $("sendToSupervisorStep").classList.toggle("hidden", !canFormatSmr());
       $("supervisorNoteInput").value = (item && item.supervisorNote) || "";
@@ -1184,7 +1189,7 @@
 
     function renderMto() {
       const d = dict();
-      $("mtoSubRolePill").textContent = d.roleMto;
+      setText("mtoSubRolePill", d.roleMto);
       const canApproveNu = isNuRole() || isDirector();
       const canTransferMto = isMtoRole();
 
@@ -1258,11 +1263,11 @@
     function renderBilling() {
       if (!canManageBilling()) return;
       const calc = calcPackageCost(state.draftSeats);
-      $("paidMonthsVal").textContent = `${state.paidMonths}`; $("consMonthsVal").textContent = `${state.frozenMonths}`;
-      $("seatsKpiVal").textContent = `${activeWorkSeatsUsed()}/${state.paidWorkSeats}`;
-      $("discountPill").textContent = `${Math.round(calc.rate * 100)}%`;
-      $("pricingCalc").textContent = `${state.draftSeats} = ${calc.total}`;
-      $("consStatusText").textContent = state.conserved ? state.frozenMonths : state.paidMonths;
+      setText("paidMonthsVal", `${state.paidMonths}`); setText("consMonthsVal", `${state.frozenMonths}`);
+      setText("seatsKpiVal", `${activeWorkSeatsUsed()}/${state.paidWorkSeats}`);
+      setText("discountPill", `${Math.round(calc.rate * 100)}%`);
+      setText("pricingCalc", `${state.draftSeats} = ${calc.total}`);
+      setText("consStatusText", state.conserved ? state.frozenMonths : state.paidMonths);
       $("openConservationBtn").classList.toggle("hidden", state.conserved); $("openActivateBtn").classList.toggle("hidden", !state.conserved);
       $("invitesList").innerHTML = state.invites.length ? state.invites.map((inv, idx) => `<div class="row" style="justify-content:space-between; margin-bottom:6px;"><span><b>${inv.code}</b> — ${inv.role}</span>${inv.active ? `<button class="bad" type="button" onclick="revokeInvite(${idx})">×</button>` : ""}</div>`).join("") : "";
     }
@@ -1273,18 +1278,18 @@
 
     function syncLocks() {
       const d = dict(), authed = Boolean(state.session), viewer = isViewer(), locked = state.conserved, gasnOk = hasGasnAccess();
-      $("roleBadge").textContent = authed ? `${d[state.session.labelKey]} (${state.session.code})` : "—";
+      setText("roleBadge", authed ? `${d[state.session.labelKey]} (${state.session.code})` : "—");
       $("logoutBtn").classList.toggle("hidden", !authed);
       $("directorWindowBtn").classList.toggle("hidden", !isDirector());
-      $("directorWindowBtn").textContent = state.directorAsViewer ? d.btnToSmr : d.btnToMonitoring;
-      $("viewerBanner").textContent = d.viewerBanner;
+      setText("directorWindowBtn", state.directorAsViewer ? d.btnToSmr : d.btnToMonitoring);
+      setText("viewerBanner", d.viewerBanner);
       $("viewerBanner").style.display = authed && viewer ? "block" : "none";
       $("dockItrBtn").classList.toggle("hidden", !authed || viewer);
       $("topSubBtn").classList.toggle("hidden", !canManageBilling());
-      $("topSubBtn").textContent = locked ? d.topSubCons : d.topSub; $("topSubBtn").classList.toggle("conserved", locked);
+      setText("topSubBtn", locked ? d.topSubCons : d.topSub); $("topSubBtn").classList.toggle("conserved", locked);
       $("conservationBanner").style.display = authed && locked ? "block" : "none";
       ["workGasnBtn", "designGasnBtn", "journalGasnBtn"].forEach(id => $(id).classList.toggle("hidden", !gasnOk));
-      $("roleWorkLockNote").textContent = isMtoRole() ? d.roleMto : "";
+      setText("roleWorkLockNote", isMtoRole() ? d.roleMto : "");
       $("roleWorkLockNote").classList.toggle("hidden", !isMtoRole());
       ["workDesc", "workMatNameInput", "workMatQtyInput", "quickAxesInput", "quickElevFrom", "quickElevTo", "newJournalNameInput", "newActNameInput", "photoInput", "axesInput", "elevFrom", "elevTo"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
       ["orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = !canManageBilling(); });
@@ -1299,79 +1304,80 @@
       const d = dict();
       document.documentElement.lang = state.lang;
       $("langSelect").value = state.lang;
-      $("toggleParticipantsBtn").textContent = d.participantsBtn;
-      $("codeInput").placeholder = d.codePh;
-      $("codeLoginBtn").textContent = d.loginBtn;
-      $("logoutBtn").textContent = d.logoutBtn;
-      $("headerMeta").textContent = state.profile.org ? `• ${state.profile.org}` : "";
-      $("conservationBanner").textContent = d.conservationBanner;
-      $("clientBadge").textContent = d.btnToMonitoring;
-      $("clientTitle").textContent = d.btnToMonitoring;
-      $("clientMatTitle").textContent = d.monitoringMatTitle;
-      $("dockItrBtn").textContent = d.dockItr;
-      $("dockAiVoiceBtn").textContent = activeRec ? d.dockVoiceStop : d.dockVoice;
-      $("voiceSaveDraftBtn").textContent = d.saveDraft;
-      $("voiceOpenFormatBtn").textContent = d.openFormat;
-      $("workMatNameInput").placeholder = d.matNamePh;
-      $("workMatQtyInput").placeholder = d.matQtyPh;
-      $("requestMatBtn").textContent = d.requestMatBtn;
-      $("supervisorNoteInput").placeholder = d.supervisorNotePh;
-      $("workGasnBtn").textContent = d.gasnBtn;
-      $("designGasnBtn").textContent = d.gasnBtn;
-      $("journalGasnBtn").textContent = d.gasnBtn;
-      $("backHomeBtn").textContent = d.backBtn;
-      $("backToStageBtn").textContent = d.backBtn;
-      $("stageJournalBtn").textContent = d.stageJournal;
-      $("stageApprovalBtn").textContent = d.stageApproval;
-      $("stageNetworksBtn").textContent = d.stageNetworks;
-      $("stageDwgBtn").textContent = d.stageDwg;
-      $("clientDwgBtn").textContent = d.stageDwg;
-      $("clientJournalBtn").textContent = d.stageJournal;
-      $("clientApprovalBtn").textContent = d.stageApproval;
-      $("cycleEditorTitle").textContent = d.cycleEditorTitle;
-      $("toggleCycleEditorBtn").textContent = d.editCycles;
-      $("saveCyclesBtn").textContent = d.applyBtn;
-      $("resetCyclesBtn").textContent = d.resetBtn;
-      $("designBadge").textContent = d.designTitle;
-      $("designModalTitle").textContent = d.designTitle;
-      $("designActsHeading").textContent = d.actsTitle;
-      $("modalActsHeading").textContent = d.actsTitle;
-      $("addJournalBtn").textContent = d.addJournal;
-      $("addCustomActBtn").textContent = d.addAct;
-      $("newJournalNameInput").placeholder = d.newJournalPh;
-      $("newActNameInput").placeholder = d.newActPh;
-      $("closeDesignModalBtn").textContent = d.closeBtn;
-      $("closeAiModalBtn").textContent = d.closeBtn;
-      $("axesAssistBtn").textContent = d.axesAssistBtn; $("axesPanelBadge").textContent = d.axesPanelBadge;
-      $("modeVoiceBtn").textContent = d.modeVoice; $("modeManualBtn").textContent = d.modeManual;
-      $("axesMicBtn").textContent = d.axesMicBtn; $("axesStopBtn").textContent = d.stopBtn; $("demoGklBtn").textContent = d.demoGklBtn;
-      $("aiTranscriptLog").textContent = state.lastParsedRaw || d.axesHintDefault;
-      $("lblAxes").textContent = d.lblAxes; $("lblElevFrom").textContent = d.lblElevFrom; $("lblElevTo").textContent = d.lblElevTo;
-      $("quickAxesInput").placeholder = d.quickAxesPh; $("quickElevFrom").placeholder = d.quickElevFromPh; $("quickElevTo").placeholder = d.quickElevToPh;
-      $("workDesc").placeholder = d.workDescPh;
-      $("prevSheetBtn").textContent = d.prevSheet; $("nextSheetBtn").textContent = d.nextSheet;
-      $("fixSheetBtn").textContent = d.fixBtn; $("confirmSheetBtn").textContent = d.confirmBtn; $("saveAndSendSupervisorBtn").textContent = d.sendSupervisor;
-      $("whItemInput").placeholder = d.whItemPh; $("whQtyInput").placeholder = d.whQtyPh; $("whTargetInput").placeholder = d.whTargetPh; $("whAddBtn").textContent = d.whAddBtn;
-      $("reqHeading").textContent = d.reqHeading; $("whHeading").textContent = d.whHeading; $("mtoIssueHeading").textContent = d.mtoIssueHeading;
-      $("itrInput").placeholder = d.itrInputPh; $("itrSendBtn").textContent = d.itrSendBtn;
-      ["subTabOverview", "subTabConservation", "subTabMembers", "subTabProfile"].forEach((id, i) => { $(id).textContent = d.billingTabs[i]; });
-      $("paidLbl").textContent = d.paidLbl; $("consLbl").textContent = d.consLbl; $("seatsLbl").textContent = d.seatsLbl;
-      $("resetSeatsBtn").textContent = d.resetBtn; $("applySeatsBtn").textContent = d.applyBtn;
-      $("openAddMemberBtn").textContent = d.addMemberBtn; $("addMemberTitle").textContent = d.addMemberBtn;
-      $("closeMemberModalBtn").textContent = d.cancelBtn; $("confirmAddMemberBtn").textContent = d.createCodeBtn;
-      $("saveProfileBtn").textContent = d.saveBtn; $("saveTokenBtn").textContent = d.saveBtn; $("saveGasnUrlBtn").textContent = d.saveBtn;
-      $("orgNameInput").placeholder = d.orgPh; $("orgInnInput").placeholder = d.innPh; $("siteNameInput").placeholder = d.sitePh;
-      $("siteAddrInput").placeholder = d.addrPh; $("clientNameInput").placeholder = d.clientPh; $("actorFioInput").placeholder = d.actorPh;
-      $("ownerTokenInput").placeholder = d.tokenPh; $("gasnUrlInput").placeholder = d.gasnUrlPh;
+      setText("toggleParticipantsBtn", d.participantsBtn);
+      setPh("codeInput", d.codePh);
+      setText("codeLoginBtn", d.loginBtn);
+      setText("logoutBtn", d.logoutBtn);
+      setText("headerMeta", state.profile.org ? `• ${state.profile.org}` : "");
+      setText("conservationBanner", d.conservationBanner);
+      setText("clientBadge", d.btnToMonitoring);
+      setText("clientTitle", d.btnToMonitoring);
+      setText("clientMatTitle", d.monitoringMatTitle);
+      setText("clientChartTitle", d.monitoringChartTitle);
+      setText("dockItrBtn", d.dockItr);
+      setText("dockAiVoiceBtn", activeRec ? d.dockVoiceStop : d.dockVoice);
+      setText("voiceSaveDraftBtn", d.saveDraft);
+      setText("voiceOpenFormatBtn", d.openFormat);
+      setPh("workMatNameInput", d.matNamePh);
+      setPh("workMatQtyInput", d.matQtyPh);
+      setText("requestMatBtn", d.requestMatBtn);
+      setPh("supervisorNoteInput", d.supervisorNotePh);
+      setText("workGasnBtn", d.gasnBtn);
+      setText("designGasnBtn", d.gasnBtn);
+      setText("journalGasnBtn", d.gasnBtn);
+      setText("backHomeBtn", d.backBtn);
+      setText("backToStageBtn", d.backBtn);
+      setText("stageJournalBtn", d.stageJournal);
+      setText("stageApprovalBtn", d.stageApproval);
+      setText("stageNetworksBtn", d.stageNetworks);
+      setText("stageDwgBtn", d.stageDwg);
+      setText("clientDwgBtn", d.stageDwg);
+      setText("clientJournalBtn", d.stageJournal);
+      setText("clientApprovalBtn", d.stageApproval);
+      setText("cycleEditorTitle", d.cycleEditorTitle);
+      setText("toggleCycleEditorBtn", d.editCycles);
+      setText("saveCyclesBtn", d.applyBtn);
+      setText("resetCyclesBtn", d.resetBtn);
+      setText("designBadge", d.designTitle);
+      setText("designModalTitle", d.designTitle);
+      setText("designActsHeading", d.actsTitle);
+      setText("modalActsHeading", d.actsTitle);
+      setText("addJournalBtn", d.addJournal);
+      setText("addCustomActBtn", d.addAct);
+      setPh("newJournalNameInput", d.newJournalPh);
+      setPh("newActNameInput", d.newActPh);
+      setText("closeDesignModalBtn", d.closeBtn);
+      setText("closeAiModalBtn", d.closeBtn);
+      setText("axesAssistBtn", d.axesAssistBtn); setText("axesPanelBadge", d.axesPanelBadge);
+      setText("modeVoiceBtn", d.modeVoice); setText("modeManualBtn", d.modeManual);
+      setText("axesMicBtn", d.axesMicBtn); setText("axesStopBtn", d.stopBtn); setText("demoGklBtn", d.demoGklBtn);
+      setText("aiTranscriptLog", state.lastParsedRaw || d.axesHintDefault);
+      setText("lblAxes", d.lblAxes); setText("lblElevFrom", d.lblElevFrom); setText("lblElevTo", d.lblElevTo);
+      setPh("quickAxesInput", d.quickAxesPh); setPh("quickElevFrom", d.quickElevFromPh); setPh("quickElevTo", d.quickElevToPh);
+      setPh("workDesc", d.workDescPh);
+      setText("prevSheetBtn", d.prevSheet); setText("nextSheetBtn", d.nextSheet);
+      setText("fixSheetBtn", d.fixBtn); setText("confirmSheetBtn", d.confirmBtn); setText("saveAndSendSupervisorBtn", d.sendSupervisor);
+      setPh("whItemInput", d.whItemPh); setPh("whQtyInput", d.whQtyPh); setPh("whTargetInput", d.whTargetPh); setText("whAddBtn", d.whAddBtn);
+      setText("reqHeading", d.reqHeading); setText("whHeading", d.whHeading); setText("mtoIssueHeading", d.mtoIssueHeading);
+      setPh("itrInput", d.itrInputPh); setText("itrSendBtn", d.itrSendBtn);
+      ["subTabOverview", "subTabConservation", "subTabMembers", "subTabProfile"].forEach((id, i) => { setText(id, d.billingTabs[i]); });
+      setText("paidLbl", d.paidLbl); setText("consLbl", d.consLbl); setText("seatsLbl", d.seatsLbl);
+      setText("resetSeatsBtn", d.resetBtn); setText("applySeatsBtn", d.applyBtn);
+      setText("openAddMemberBtn", d.addMemberBtn); setText("addMemberTitle", d.addMemberBtn);
+      setText("closeMemberModalBtn", d.cancelBtn); setText("confirmAddMemberBtn", d.createCodeBtn);
+      setText("saveProfileBtn", d.saveBtn); setText("saveTokenBtn", d.saveBtn); setText("saveGasnUrlBtn", d.saveBtn);
+      setPh("orgNameInput", d.orgPh); setPh("orgInnInput", d.innPh); setPh("siteNameInput", d.sitePh);
+      setPh("siteAddrInput", d.addrPh); setPh("clientNameInput", d.clientPh); setPh("actorFioInput", d.actorPh);
+      setPh("ownerTokenInput", d.tokenPh); setPh("gasnUrlInput", d.gasnUrlPh);
       $("newMemberRole").innerHTML = `<option value="PRORAB">${d.roleProrab}</option><option value="NU">${d.roleNu}</option><option value="MTO">${d.roleMto}</option><option value="SUPERVISOR">${d.roleTn}</option><option value="TB">${d.roleTb}</option><option value="VIEWER">${d.roleZak}</option>`;
-      $("consModalTitle").textContent = d.consTitle(state.consStep); $("consStep1Desc").textContent = d.consStep1Desc;
+      setText("consModalTitle", d.consTitle(state.consStep)); setText("consStep1Desc", d.consStep1Desc);
       $("consMonths").innerHTML = d.consMonths.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
-      $("consStep2Desc").textContent = d.consStep2Desc; $("consStep3Desc").textContent = d.consStep3Desc;
-      $("consCancelBtn").textContent = d.consCancel; $("consNextBtn").textContent = state.consStep === 3 ? d.consConfirm : d.consNext;
-      $("actModalTitle").textContent = d.actModalTitle; $("actModalDesc").textContent = d.actModalDesc; $("actModalCheckLabel").textContent = d.actModalCheckLabel;
-      $("actCancelBtn").textContent = d.actCancelBtn; $("actConfirmBtn").textContent = d.actConfirmBtn;
-      $("layerPlanBtn").textContent = "PLAN"; $("layerFactBtn").textContent = "FACT"; $("dwgSearch").placeholder = "V1, K1, E1, G1"; $("openSleevesProjBtn").textContent = d.stageDwg;
-      $("helperMicBtn").textContent = d.axesMicBtn; $("helperStopBtn").textContent = d.stopBtn;
+      setText("consStep2Desc", d.consStep2Desc); setText("consStep3Desc", d.consStep3Desc);
+      setText("consCancelBtn", d.consCancel); setText("consNextBtn", state.consStep === 3 ? d.consConfirm : d.consNext);
+      setText("actModalTitle", d.actModalTitle); setText("actModalDesc", d.actModalDesc); setText("actModalCheckLabel", d.actModalCheckLabel);
+      setText("actCancelBtn", d.actCancelBtn); setText("actConfirmBtn", d.actConfirmBtn);
+      setText("layerPlanBtn", "PLAN"); setText("layerFactBtn", "FACT"); setPh("dwgSearch", "V1, K1, E1, G1"); setText("openSleevesProjBtn", d.stageDwg);
+      setText("helperMicBtn", d.axesMicBtn); setText("helperStopBtn", d.stopBtn);
       renderDemoCodes();
     }
 
@@ -1386,14 +1392,14 @@
     function openAiHelper() {
       $("aiHelperModal").style.display = "flex";
       const d = dict();
-      if (!state.session) { $("helperReply").textContent = `${d.participantsBtn} → ${d.loginBtn}`; return; }
-      $("helperReply").textContent = `${d[state.session.labelKey]} (${state.session.code})`;
+      if (!state.session) { setText("helperReply", `${d.participantsBtn} → ${d.loginBtn}`); return; }
+      setText("helperReply", `${d[state.session.labelKey]} (${state.session.code})`);
     }
     $("dockAiVoiceBtn").onclick = openAiHelper;
     $("helperMicBtn").onclick = () => {
-      if (!SR) { $("helperLiveTranscript").textContent = "—"; return; }
+      if (!SR) { setText("helperLiveTranscript", "—"); return; }
       helperRec = new SR(); helperRec.lang = dict().speechLang; helperRec.interimResults = true;
-      helperRec.onresult = (ev) => { const txt = Array.from(ev.results).map(r => r[0].transcript).join(""); $("helperLiveTranscript").textContent = txt; if (ev.results[ev.results.length - 1].isFinal) openAiHelper(); };
+      helperRec.onresult = (ev) => { const txt = Array.from(ev.results).map(r => r[0].transcript).join(""); setText("helperLiveTranscript", txt); if (ev.results[ev.results.length - 1].isFinal) openAiHelper(); };
       helperRec.start();
     };
     $("helperStopBtn").onclick = () => { try { helperRec?.stop(); } catch {} };
@@ -1412,7 +1418,7 @@
     function toggleVoiceRecognition(targetInputId) {
       if (!canFormatSmr()) return;
       if (!SR) { const p = dict().demoPhrase; const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + p; parseVoice(p); renderSubpage(); return; }
-      try { activeRec = new SR(); activeRec.lang = dict().speechLang; activeRec.onresult = (ev) => { const txt = ev.results[ev.results.length - 1][0].transcript.trim(); const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + txt; $("aiTranscriptLog").textContent = txt; parseVoice(txt); renderSubpage(); }; activeRec.start(); } catch {}
+      try { activeRec = new SR(); activeRec.lang = dict().speechLang; activeRec.onresult = (ev) => { const txt = ev.results[ev.results.length - 1][0].transcript.trim(); const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + txt; setText("aiTranscriptLog", txt); parseVoice(txt); renderSubpage(); }; activeRec.start(); } catch {}
     }
 
     $("workGasnBtn").onclick = openGasn;
@@ -1446,7 +1452,7 @@
     $("siteAddrInput").value = state.profile.addr; $("clientNameInput").value = state.profile.client; $("actorFioInput").value = state.profile.actor;
     $("ownerTokenInput").value = state.masterToken; $("gasnUrlInput").value = state.gasnUrl;
 
-    $("saveProfileBtn").onclick = () => { if (canManageBilling()) { state.profile = { org: $("orgNameInput").value.trim(), inn: $("orgInnInput").value.trim(), site: $("siteNameInput").value.trim(), addr: $("siteAddrInput").value.trim(), client: $("clientNameInput").value.trim(), actor: $("actorFioInput").value.trim() }; $("headerMeta").textContent = state.profile.org ? `• ${state.profile.org}` : ""; $("profileSavedNote").textContent = "OK"; saveState(); } };
+    $("saveProfileBtn").onclick = () => { if (canManageBilling()) { state.profile = { org: $("orgNameInput").value.trim(), inn: $("orgInnInput").value.trim(), site: $("siteNameInput").value.trim(), addr: $("siteAddrInput").value.trim(), client: $("clientNameInput").value.trim(), actor: $("actorFioInput").value.trim() }; setText("headerMeta", state.profile.org ? `• ${state.profile.org}` : ""); setText("profileSavedNote", "OK"); saveState(); } };
     $("saveTokenBtn").onclick = () => { if (canManageBilling()) { state.masterToken = $("ownerTokenInput").value.trim(); saveState(); } };
     $("saveGasnUrlBtn").onclick = () => { if (canManageBilling()) { state.gasnUrl = $("gasnUrlInput").value.trim(); saveState(); } };
     $("extendSubBtn").onclick = () => { if (canManageBilling()) { state.paidMonths += 1; state.conserved = false; saveState(); renderBilling(); syncLocks(); } };
@@ -1454,15 +1460,15 @@
     $("openAddMemberBtn").onclick = () => {
       if (!canManageBilling() || state.conserved) return;
       $("membersFeedback").classList.add("hidden");
-      $("memberModalHint").textContent = `${activeWorkSeatsUsed()}/${state.paidWorkSeats}`;
+      setText("memberModalHint", `${activeWorkSeatsUsed()}/${state.paidWorkSeats}`);
       $("addMemberModal").style.display = "flex";
     };
     $("closeMemberModalBtn").onclick = () => { $("addMemberModal").style.display = "none"; };
     $("confirmAddMemberBtn").onclick = () => {
       if (!canManageBilling()) return;
       const role = $("newMemberRole").value;
-      if (role === "VIEWER") { if (activeViewersUsed() >= viewerLimit()) { $("membersFeedback").textContent = "LIMIT"; $("membersFeedback").classList.remove("hidden"); return; } }
-      else if (activeWorkSeatsUsed() >= state.paidWorkSeats) { $("membersFeedback").textContent = "LIMIT"; $("membersFeedback").classList.remove("hidden"); return; }
+      if (role === "VIEWER") { if (activeViewersUsed() >= viewerLimit()) { setText("membersFeedback", "LIMIT"); $("membersFeedback").classList.remove("hidden"); return; } }
+      else if (activeWorkSeatsUsed() >= state.paidWorkSeats) { setText("membersFeedback", "LIMIT"); $("membersFeedback").classList.remove("hidden"); return; }
       state.invites.unshift({ code: "STROY-" + Math.random().toString(36).slice(2, 7).toUpperCase(), role, active: true });
       $("membersFeedback").classList.add("hidden"); $("addMemberModal").style.display = "none"; saveState(); renderBilling();
     };
@@ -1480,7 +1486,7 @@
       else showView("auth");
     } catch (err) {
       $("view-auth").classList.remove("hidden");
-      $("codeAuthMsg").textContent = String(err && err.message ? err.message : err);
+      setText("codeAuthMsg", String(err && err.message ? err.message : err));
       $("codeAuthMsg").classList.remove("hidden");
     }
   </script>
