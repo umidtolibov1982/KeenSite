@@ -189,8 +189,6 @@
       </div>
       <div class="row">
         <button id="clientDwgBtn" class="gasn" type="button" onclick="openSubPage('dwg')"></button>
-        <button id="clientJournalBtn" class="primary" type="button" onclick="openSubPage('journal')"></button>
-        <button id="clientApprovalBtn" type="button" onclick="openSubPage('approval')"></button>
       </div>
     </section>
 
@@ -265,6 +263,33 @@
           <h2 id="subpageTitle"></h2>
           <span id="subpageBadge" class="pill"></span>
         </div>
+      </div>
+
+      <div id="sub-hse" class="card hidden">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <select id="hseTemplateSelect" aria-label="HSE template">
+            <option value="arrival">Прибытие / инструктаж и объяснения</option>
+            <option value="violation">Нарушение ТБ / предписание / штраф</option>
+            <option value="permit">Допуск / СИЗ (каска, жилет, пояс)</option>
+          </select>
+          <span class="pill ai-pill">ОТ и ТБ</span>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:8px;">
+          <input id="hsePersonInput" placeholder="ФИО / бригада / кто прибыл" />
+          <input id="hseAreaInput" placeholder="Участок / оси" />
+          <input id="hsePenaltyInput" placeholder="Штраф / мера (если нарушение)" />
+        </div>
+        <textarea id="hseNotesInput" rows="3" style="width:100%; margin-bottom:8px;" placeholder="Объяснения, замечания, выданные СИЗ..."></textarea>
+        <div class="row">
+          <button id="hseSaveBtn" class="primary" type="button">Оформить запись ОТ и ТБ</button>
+        </div>
+
+        <h4 style="margin:14px 0 6px;">Инструктажи, допуски и объяснения</h4>
+        <div id="hseBriefingsList"></div>
+
+        <h4 style="margin:14px 0 6px;">Нарушения, предписания и штрафы</h4>
+        <div id="hseViolationsList"></div>
       </div>
 
       <div id="sub-work" class="card hidden">
@@ -543,7 +568,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_v30";
+    const STORAGE_KEY = "stroy_ai_pro_v31";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     const CODE_USERS = {
@@ -565,7 +590,7 @@
         participantsBtn: "Участники", codePh: "Пароль / код", loginBtn: "Войти", logoutBtn: "Сменить роль",
         invalidCode: "Неверный код.",
         btnToMonitoring: "Мониторинг", btnToSmr: "СМР", topSub: "Подписка", topSubCons: "Подписка (Архив)",
-        conservationBanner: "Режим консервации.", viewerBanner: "Мониторинг: склад, расход и акты.",
+        conservationBanner: "Режим консервации.", viewerBanner: "Мониторинг: статус и DWG.",
         dockVoice: "AI голос", dockVoiceStop: "Стоп", dockItr: "Чат ИТР",
         saveDraft: "Черновик", openFormat: "Оформить", gasnBtn: "GASN", gasnMissing: "GASN URL не задан.",
         journals: ["Общий журнал работ", "Журнал бетонных работ", "Журнал сварочных работ", "Журнал ОТ и ТБ", "Журнал входного контроля"],
@@ -614,7 +639,7 @@
         participantsBtn: "Ishtirokchilar", codePh: "Parol / kod", loginBtn: "Kirish", logoutBtn: "Rolni almashtirish",
         invalidCode: "Kod noto'g'ri.",
         btnToMonitoring: "Monitoring", btnToSmr: "SMR", topSub: "Obuna", topSubCons: "Obuna (Arxiv)",
-        conservationBanner: "Konservatsiya rejimi.", viewerBanner: "Monitoring: ombor, chiqim va dalolatnomalar.",
+        conservationBanner: "Konservatsiya rejimi.", viewerBanner: "Monitoring: holat va DWG.",
         dockVoice: "AI ovoz", dockVoiceStop: "To'xtatish", dockItr: "ITR chati",
         saveDraft: "Qoralama", openFormat: "Rasmiylashtirish", gasnBtn: "GASN", gasnMissing: "GASN URL yo'q.",
         journals: ["Umumiy ishlar jurnali", "Beton ishlari jurnali", "Payvandlash ishlari jurnali", "MH va TX jurnali", "Kirish nazorati jurnali"],
@@ -663,7 +688,7 @@
         participantsBtn: "Participants", codePh: "Password / code", loginBtn: "Sign in", logoutBtn: "Switch role",
         invalidCode: "Invalid code.",
         btnToMonitoring: "Monitoring", btnToSmr: "SMR", topSub: "Subscription", topSubCons: "Subscription (Archive)",
-        conservationBanner: "Conservation mode.", viewerBanner: "Monitoring: stock, usage and acts.",
+        conservationBanner: "Conservation mode.", viewerBanner: "Monitoring: status and DWG.",
         dockVoice: "AI Voice", dockVoiceStop: "Stop", dockItr: "Eng Chat",
         saveDraft: "Draft", openFormat: "Format", gasnBtn: "GASN", gasnMissing: "GASN URL is not set.",
         journals: ["General work log", "Concrete log", "Welding log", "HSE log", "Inspection log"],
@@ -751,6 +776,7 @@
         cycles: BASE_STAGES.map(s => ({ title: s.title, uzTitle: s.uzTitle, enTitle: s.enTitle, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays })),
         journal: [{ ownerCode: "PR-01", stageIdx: 0, contourId: "earth", journalKey: 0, axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "A1-A4", matName: "", matQty: 0, supervisorNote: "", stamps: [], sentToSupervisor: false, std: STANDARD_VERSION }],
         customJournals: [], archivedJournals: [], customActs: [], voiceDrafts: [],
+        hseBriefings: [], hseViolations: [],
         warehouse: [], requests: [], inUseLog: [], usedLog: [],
         sheetIdx: 0, approvals: [], itrChat: [{ roleIdx: 3, code: "DIR-01", text: "OK" }]
       };
@@ -771,6 +797,8 @@
           archivedJournals: Array.isArray(p.archivedJournals) ? p.archivedJournals : [],
           customActs: Array.isArray(p.customActs) ? p.customActs : [],
           voiceDrafts: Array.isArray(p.voiceDrafts) ? p.voiceDrafts : [],
+          hseBriefings: Array.isArray(p.hseBriefings) ? p.hseBriefings : [],
+          hseViolations: Array.isArray(p.hseViolations) ? p.hseViolations : [],
           warehouse: Array.isArray(p.warehouse) ? p.warehouse : [],
           requests: Array.isArray(p.requests) ? p.requests : [],
           inUseLog: Array.isArray(p.inUseLog) ? p.inUseLog : [],
@@ -815,10 +843,11 @@
     function isDirector() { return Boolean(state.session && state.session.roleIdx === 3 && !state.session.viewer); }
     function isViewer() { return Boolean(state.session && state.session.viewer); }
     function isMtoRole() { return Boolean(state.session && state.session.roleIdx === 1); }
+    function isHseRole() { return Boolean(state.session && state.session.roleIdx === 5); }
     function isNuRole() { return Boolean(state.session && state.session.roleIdx === 4); }
     function isSupervisorRole() { return Boolean(state.session && state.session.roleIdx === 2); }
     function hasGasnAccess() { return Boolean(state.session && !isViewer() && [0, 2].includes(state.session.roleIdx)); }
-    function canFormatSmr() { return Boolean(state.session && !isViewer() && !state.conserved && !isMtoRole()); }
+    function canFormatSmr() { return Boolean(state.session && !isViewer() && !state.conserved && !isMtoRole() && !isHseRole()); }
     function canStampDocs() { return Boolean(state.session && !isViewer() && !state.conserved && [0, 2, 4].includes(state.session.roleIdx)); }
     function canManageBilling() { return Boolean(state.session && !isViewer() && state.session.roleIdx === 3); }
 
@@ -851,8 +880,9 @@
 
     function showView(v) {
       if (!state.session) v = "auth";
-      if (isViewer() && v !== "client-forecast" && !["dwg", "journal", "approval", "itr"].includes(v)) v = "client-forecast";
-      if (v === "subpage" && state.subpage === "billing" && !canManageBilling()) state.subpage = isMtoRole() ? "mto" : "journal";
+      if (isViewer() && v !== "client-forecast" && !["dwg", "itr"].includes(v)) v = "client-forecast";
+      if (isHseRole() && v !== "subpage") { v = "subpage"; state.subpage = "hse"; }
+      if (v === "subpage" && state.subpage === "billing" && !canManageBilling()) state.subpage = isMtoRole() ? "mto" : (isHseRole() ? "hse" : "journal");
       state.view = v;
       const viewer = isViewer();
       $("view-auth").classList.toggle("hidden", v !== "auth");
@@ -886,6 +916,7 @@
       applyI18n();
       if (user.viewer) showView("client-forecast");
       else if (user.roleIdx === 1) { state.subpage = "mto"; showView("subpage"); }
+      else if (user.roleIdx === 5) { state.subpage = "hse"; showView("subpage"); }
       else showView("home");
     }
 
@@ -972,6 +1003,33 @@
     $("modalActsList").addEventListener("click", handleDocListClick);
     $("designJournalsList").addEventListener("click", handleDocListClick);
     $("designActsList").addEventListener("click", handleDocListClick);
+
+    $("hseSaveBtn").onclick = () => {
+      if (!isHseRole() || state.conserved) return;
+      const tpl = $("hseTemplateSelect").value;
+      const person = $("hsePersonInput").value.trim() || "—";
+      const area = $("hseAreaInput").value.trim() || "—";
+      const penalty = $("hsePenaltyInput").value.trim();
+      const notes = $("hseNotesInput").value.trim() || "—";
+      const entry = { tpl, person, area, penalty, notes, by: state.session.code, at: nowStamp() };
+      if (tpl === "violation") state.hseViolations.unshift(entry);
+      else state.hseBriefings.unshift(entry);
+      $("hsePersonInput").value = "";
+      $("hsePenaltyInput").value = "";
+      $("hseNotesInput").value = "";
+      saveState();
+      renderHse();
+    };
+
+    function renderHse() {
+      const tplNames = { arrival: "Инструктаж / объяснения", permit: "Допуск / СИЗ", violation: "Нарушение ТБ" };
+      $("hseBriefingsList").innerHTML = state.hseBriefings.length
+        ? state.hseBriefings.map(x => `<div class="msg"><b>${tplNames[x.tpl] || x.tpl}</b> • ${x.person} (${x.area})<div style="font-size:13px; color:var(--muted);">${x.notes}</div><div style="font-size:12px;">${x.by}, ${x.at}</div></div>`).join("")
+        : `<div style="color:var(--muted);">${dict().mtoEmpty}</div>`;
+      $("hseViolationsList").innerHTML = state.hseViolations.length
+        ? state.hseViolations.map(x => `<div class="msg"><b>${x.person}</b> (${x.area}) ${x.penalty ? `<span class="pill bad-pill">${x.penalty}</span>` : ""}<div style="font-size:13px; color:var(--muted);">${x.notes}</div><div style="font-size:12px;">${x.by}, ${x.at}</div></div>`).join("")
+        : `<div style="color:var(--muted);">${dict().mtoEmpty}</div>`;
+    }
 
     $("requestMatBtn").onclick = () => {
       if (!canFormatSmr() || !state.session) return;
@@ -1068,7 +1126,8 @@
 
     window.openSubPage = (page) => {
       if (!state.session) return showView("auth");
-      if (isViewer() && !["dwg", "journal", "approval", "itr"].includes(page)) return;
+      if (isViewer() && !["dwg", "itr"].includes(page)) return;
+      if (isHseRole() && page !== "hse" && page !== "itr") return;
       if (page === "billing" && !canManageBilling()) return;
       state.subpage = page;
       showView("subpage");
@@ -1123,10 +1182,11 @@
 
     function renderSubpage() {
       const p = state.subpage, d = dict();
-      ["work", "design", "networks", "dwg", "journal", "approval", "mto", "itr", "billing"].forEach(k => $("sub-" + k).classList.toggle("hidden", k !== p));
-      const titles = { work: d.openFormat, design: d.designTitle, networks: d.stageNetworks, dwg: d.stageDwg, journal: d.stageJournal, approval: d.stageApproval, mto: d.roleMto, itr: d.itrTitle, billing: d.topSub };
+      ["hse", "work", "design", "networks", "dwg", "journal", "approval", "mto", "itr", "billing"].forEach(k => $("sub-" + k).classList.toggle("hidden", k !== p));
+      const titles = { hse: d.roleTb, work: d.openFormat, design: d.designTitle, networks: d.stageNetworks, dwg: d.stageDwg, journal: d.stageJournal, approval: d.stageApproval, mto: d.roleMto, itr: d.itrTitle, billing: d.topSub };
       setText("subpageTitle", titles[p] || p);
-      setText("subpageBadge", isViewer() ? d.btnToMonitoring : (p === "billing" ? (state.conserved ? d.topSubCons : d.topSub) : `0${state.stageIdx + 1}`));
+      setText("subpageBadge", isViewer() ? d.btnToMonitoring : (p === "billing" ? (state.conserved ? d.topSubCons : d.topSub) : (isHseRole() ? d.roleTb : `0${state.stageIdx + 1}`)));
+      if (p === "hse") renderHse();
       if (p === "work") { const meta = getStageMeta(state.stageIdx); const c = meta.contours.find(x => x.id === state.contour) || meta.contours[0]; setText("contourHeading", `${meta.title} — ${c.label}`); syncGeoInputs(false); renderDrafts(); }
       if (p === "design") renderDesignPage();
       if (p === "networks") renderNetworks();
@@ -1395,6 +1455,7 @@
       setText("roleWorkLockNote", isMtoRole() ? d.roleMto : "");
       $("roleWorkLockNote").classList.toggle("hidden", !isMtoRole());
       ["workDesc", "workMatNameInput", "workMatQtyInput", "quickAxesInput", "quickElevFrom", "quickElevTo", "newJournalNameInput", "newActNameInput", "photoInput", "axesInput", "elevFrom", "elevTo"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
+      ["hsePersonInput", "hseAreaInput", "hsePenaltyInput", "hseNotesInput", "hseSaveBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !isHseRole() || locked; });
       ["orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = !canManageBilling(); });
       ["voiceSaveDraftBtn", "voiceOpenFormatBtn", "requestMatBtn", "axesMicBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
       $("axesStopBtn").disabled = !activeRec;
@@ -1438,8 +1499,6 @@
       setText("stageNetworksBtn", d.stageNetworks);
       setText("stageDwgBtn", d.stageDwg);
       setText("clientDwgBtn", d.stageDwg);
-      setText("clientJournalBtn", d.stageJournal);
-      setText("clientApprovalBtn", d.stageApproval);
       setText("cycleEditorTitle", d.cycleEditorTitle);
       setText("toggleCycleEditorBtn", d.editCycles);
       setText("saveCyclesBtn", d.applyBtn);
@@ -1561,7 +1620,7 @@
     $("journalGasnBtn").onclick = openGasn;
     $("directorWindowBtn").onclick = () => { if (!isDirector()) return; state.directorAsViewer = !state.directorAsViewer; saveState(); showView(state.directorAsViewer ? "client-forecast" : "home"); };
     $("backHomeBtn").onclick = () => showView(isViewer() ? "client-forecast" : "home");
-    $("backToStageBtn").onclick = () => showView(isViewer() ? "client-forecast" : (isMtoRole() ? "subpage" : "stage"));
+    $("backToStageBtn").onclick = () => showView(isViewer() ? "client-forecast" : ((isMtoRole() || isHseRole()) ? "subpage" : "stage"));
     $("topSubBtn").onclick = () => { if (canManageBilling()) openSubPage("billing"); };
     $("dockItrBtn").onclick = () => openSubPage("itr");
     $("axesMicBtn").onclick = () => toggleVoiceRecognition("workDesc");
