@@ -130,7 +130,6 @@
       border: 1px solid rgba(147, 197, 253, 0.45); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
     .dock-btn { padding: 7px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
-    .dock-btn.listening { background: var(--bad); border-color: #fca5a5; color: #fff; }
   </style>
 </head>
 <body>
@@ -178,6 +177,10 @@
         <h2 id="clientTitle" style="margin:0 0 6px;"></h2>
       </div>
       <div class="grid-3" id="clientKpis" style="margin-bottom:14px;"></div>
+      <div class="card">
+        <h3 id="clientMatTitle" style="margin:0 0 10px;"></h3>
+        <div id="monitoringMaterialsList"></div>
+      </div>
       <div class="card">
         <h3 id="clientChartTitle" style="margin:0 0 10px;"></h3>
         <div id="chartStages" class="chart-locked" style="margin-bottom:10px;"></div>
@@ -274,6 +277,11 @@
           <input id="quickElevTo" />
         </div>
         <textarea id="workDesc" rows="4" style="width:100%;"></textarea>
+        <div class="row" style="margin-top:8px;">
+          <input id="workMatNameInput" style="flex:1; min-width:190px;" />
+          <input id="workMatQtyInput" type="number" min="1" style="width:130px;" />
+          <button id="requestMatBtn" class="warn" type="button"></button>
+        </div>
         <div id="photoThumbs" class="photo-thumbs"></div>
         <div id="roleWorkLockNote" class="req-hint hidden"></div>
         <div class="two-btn-row">
@@ -341,7 +349,9 @@
           <button id="nextSheetBtn" type="button"></button>
         </div>
         <div id="journalSheetView" class="mono-doc"></div>
-        <div id="roleStampLockNote" class="req-hint hidden"></div>
+        <div class="row" style="margin-top:10px;">
+          <input id="supervisorNoteInput" style="flex:1; min-width:220px;" />
+        </div>
         <div class="row" style="margin-top:12px;">
           <button id="fixSheetBtn" type="button"></button>
           <button id="confirmSheetBtn" class="ok" type="button"></button>
@@ -365,22 +375,16 @@
         </div>
 
         <div class="row" style="margin-bottom:8px;">
-          <input id="whItemInput" style="flex:1; min-width:200px;" />
-          <input id="whTargetInput" style="width:210px;" />
+          <input id="whItemInput" style="flex:1; min-width:190px;" />
+          <input id="whQtyInput" type="number" min="1" style="width:110px;" />
+          <input id="whTargetInput" style="width:190px;" />
           <button id="whAddBtn" class="ok" type="button"></button>
         </div>
 
-        <div id="mtoBlankCard" class="mono-doc hidden" style="margin-bottom:12px;">
-          <h3 id="mtoBlankTitle"></h3>
-          <div id="mtoBlankMeta" style="font-size:13px; margin-bottom:8px;"></div>
-          <div class="row" style="margin-top:8px;">
-            <button id="mtoConfirmBtn" class="ok" type="button"></button>
-            <button id="mtoEditBtn" type="button"></button>
-            <button id="mtoResetBtn" class="warn" type="button"></button>
-          </div>
-        </div>
+        <h4 id="reqHeading" style="margin:12px 0 6px;"></h4>
+        <div id="mtoRequestsList"></div>
 
-        <h4 id="whHeading" style="margin:10px 0 6px;"></h4>
+        <h4 id="whHeading" style="margin:14px 0 6px;"></h4>
         <div id="whList"></div>
 
         <h4 id="mtoIssueHeading" style="margin:14px 0 6px;"></h4>
@@ -525,14 +529,13 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_v24";
+    const STORAGE_KEY = "stroy_ai_pro_v25";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     const CODE_USERS = {
       "PR-01": { code: "PR-01", roleIdx: 0, labelKey: "roleProrab" },
       "NU-01": { code: "NU-01", roleIdx: 4, labelKey: "roleNu" },
-      "MTO-01": { code: "MTO-01", roleIdx: 1, subRole: "HEAD", labelKey: "roleMto" },
-      "SKL-01": { code: "SKL-01", roleIdx: 1, subRole: "WAREHOUSE", labelKey: "roleSkl" },
+      "MTO-01": { code: "MTO-01", roleIdx: 1, labelKey: "roleMto" },
       "TN-01": { code: "TN-01", roleIdx: 2, labelKey: "roleTn" },
       "TB-01": { code: "TB-01", roleIdx: 5, labelKey: "roleTb" },
       "DIR-01": { code: "DIR-01", roleIdx: 3, labelKey: "roleDir" },
@@ -543,14 +546,12 @@
       ru: {
         speechLang: "ru-RU",
         roles: ["Прораб", "МТО", "Технадзор", "Директор", "Начальник участка", "ОТ и ТБ"],
-        roleProrab: "Прораб", roleNu: "Начальник участка", roleMto: "МТО", roleSkl: "Кладовщик",
+        roleProrab: "Прораб", roleNu: "Начальник участка", roleMto: "МТО",
         roleTn: "Технадзор", roleTb: "ОТ и ТБ", roleDir: "Директор", roleZak: "Заказчик",
-        directorRoleIdx: 3,
         participantsBtn: "Участники", codePh: "Пароль / код", loginBtn: "Войти", logoutBtn: "Сменить роль",
         invalidCode: "Неверный код.",
         btnToMonitoring: "Мониторинг", btnToSmr: "СМР", topSub: "Подписка", topSubCons: "Подписка (Архив)",
-        conservationBanner: "Режим консервации.",
-        viewerBanner: "Мониторинг: факты по журналам и актам.",
+        conservationBanner: "Режим консервации.", viewerBanner: "Мониторинг: склад, расход и акты.",
         dockVoice: "AI голос", dockVoiceStop: "Стоп", dockItr: "Чат ИТР",
         saveDraft: "Черновик", openFormat: "Оформить", gasnBtn: "GASN", gasnMissing: "GASN URL не задан.",
         journals: ["Общий журнал работ", "Журнал бетонных работ", "Журнал сварочных работ", "Журнал ОТ и ТБ", "Журнал входного контроля"],
@@ -560,7 +561,9 @@
         lblAxes: "Оси", lblElevFrom: "От", lblElevTo: "До",
         quickAxesPh: "Оси", quickElevFromPh: "От", quickElevToPh: "До",
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Нет осей", geoLockHint: "Укажите оси.",
-        statusInWork: "В работе", statusClosed: "Завершён", workDescPh: "Описание...",
+        statusInWork: "В работе", statusClosed: "Завершён", workDescPh: "Работы и расход материалов...",
+        matNamePh: "Материал (например: кирпич)", matQtyPh: "Кол-во", requestMatBtn: "Заявка НУ",
+        supervisorNotePh: "Замечания Технадзора...",
         backBtn: "← Назад", prevSheet: "← Лист", nextSheet: "Лист →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Не подтверждён", confirmed: "ПОДТВЕРЖДЕНО", noApprovals: "Нет.",
         confirmBtn: "Подтвердить", rejectBtn: "Отклонить", fixBtn: "Исправить", sendSupervisor: "Передать Технадзору",
@@ -569,9 +572,12 @@
         cycleEditorTitle: "Циклы", editCycles: "Изменить", applyBtn: "Применить", resetBtn: "Сброс",
         designTitle: "Оформление", actsTitle: "Акты", addJournal: "+ Журнал", addAct: "+ Акт",
         newJournalPh: "Название журнала", newActPh: "Название акта", closeBtn: "Закрыть", openBtn: "Открыть",
-        whItemPh: "Материал / количество", whTargetPh: "Участок / этап", whAddBtn: "Принять на склад",
-        whHeading: "Приход", mtoIssueHeading: "Расход на производство", mtoEmpty: "Пусто.",
-        mtoConfirm: "Подтвердить", mtoEdit: "Изменить", mtoReset: "Сбросить",
+        whItemPh: "Материал", whQtyPh: "Кол-во", whTargetPh: "Участок / этап", whAddBtn: "Принять на склад",
+        reqHeading: "Заявки на материалы", whHeading: "На складе (приход)", mtoIssueHeading: "В процессе использования",
+        mtoEmpty: "Пусто.", transferBtn: "Передать на производство", approveReqBtn: "Согласовать НУ",
+        statusReqNu: "На согласовании НУ", statusReqMto: "Готово к выдаче МТО",
+        statusInUse: "В процессе использования", statusUsed: "Использовано",
+        monitoringMatTitle: "Материалы: склад / в работе / использовано",
         billingTabs: ["Тариф и слоты", "Консервация", "Участники", "Профиль"],
         paidLbl: "Оплачено", consLbl: "Консервация", seatsLbl: "Слоты",
         addMemberBtn: "+ Участник", createCodeBtn: "Создать код", cancelBtn: "Отмена", saveBtn: "Сохранить",
@@ -585,16 +591,14 @@
       uz: {
         speechLang: "uz-UZ",
         roles: ["Prorab", "MTO", "Texnazorat", "Rahbar", "Uçastka boşligʻi", "MH va TX"],
-        roleProrab: "Prorab", roleNu: "Uçastka boşligʻi", roleMto: "MTO", roleSkl: "Omborçi",
+        roleProrab: "Prorab", roleNu: "Uçastka boşligʻi", roleMto: "MTO",
         roleTn: "Texnazorat", roleTb: "MH va TX", roleDir: "Rahbar", roleZak: "Buyurtmaçi",
-        directorRoleIdx: 3,
         participantsBtn: "İştrokçilar", codePh: "Parol / kod", loginBtn: "Kiriş", logoutBtn: "Rollarni almaştiriş",
         invalidCode: "Kod nötoʻgʻri.",
         btnToMonitoring: "Monitoring", btnToSmr: "SMR", topSub: "Obuna", topSubCons: "Obuna (Arxiv)",
-        conservationBanner: "Konservatsiya rejimi.",
-        viewerBanner: "Monitoring: jurnallar va dalolatnomalar.",
+        conservationBanner: "Konservatsiya rejimi.", viewerBanner: "Monitoring: ombor, çiqim va dalolatnomalar.",
         dockVoice: "AI ovoz", dockVoiceStop: "Töxtatiş", dockItr: "ITR çati",
-        saveDraft: "Qoralama", openFormat: "RaSMIYLASHTIRIŞ", gasnBtn: "GASN", gasnMissing: "GASN URL yöq.",
+        saveDraft: "Qoralama", openFormat: "Rasmiylaştiriş", gasnBtn: "GASN", gasnMissing: "GASN URL yöq.",
         journals: ["Umumiy işlar jurnali", "Beton işlari jurnali", "Payvandlaş işlari jurnali", "MH va TX jurnali", "Kiriş nazorati jurnali"],
         actHidden: "Yashirin ishlar dalolatnomasi", actDone: "Bajarilgan ishlar dalolatnomasi", actDefect: "Nuqsonlar dalolatnomasi",
         axesAssistBtn: "Öqlar", axesPanelBadge: "Öqlar", modeVoice: "Ovoz", modeManual: "Qölda",
@@ -602,7 +606,9 @@
         lblAxes: "Öqlar", lblElevFrom: "Dan", lblElevTo: "Gaça",
         quickAxesPh: "Öqlar", quickElevFromPh: "Dan", quickElevToPh: "Gaça",
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Öqlar yöq", geoLockHint: "Öqlarni kiriting.",
-        statusInWork: "Jarayonda", statusClosed: "Yakunlandi", workDescPh: "Tavsif...",
+        statusInWork: "Jarayonda", statusClosed: "Yakunlandi", workDescPh: "İşlar va material sarfi...",
+        matNamePh: "Material (masalan: gʻisht)", matQtyPh: "Soni", requestMatBtn: "UBga buyurtma",
+        supervisorNotePh: "Texnazorat izohlari...",
         backBtn: "← Ortga", prevSheet: "← Varaq", nextSheet: "Varaq →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Tasdiqlanmagan", confirmed: "TASDIQLANDI", noApprovals: "Yöq.",
         confirmBtn: "Tasdiqlaş", rejectBtn: "Rad", fixBtn: "Tuzatiş", sendSupervisor: "Texnazoratga yuboriş",
@@ -611,9 +617,12 @@
         cycleEditorTitle: "Sikllar", editCycles: "Özgarti̇riş", applyBtn: "Qöllaş", resetBtn: "Tiklaş",
         designTitle: "Rasmiylaştiriş", actsTitle: "Dalolatnomalar", addJournal: "+ Jurnal", addAct: "+ Dalolatnoma",
         newJournalPh: "Jurnal nomi", newActPh: "Dalolatnoma nomi", closeBtn: "Yopiş", openBtn: "Oçiş",
-        whItemPh: "Material / miqdor", whTargetPh: "Uçastka / sikl", whAddBtn: "Omborga qabul",
-        whHeading: "Kirim", mtoIssueHeading: "İşlab çiqarişga çiqim", mtoEmpty: "Böş.",
-        mtoConfirm: "Tasdiqlaş", mtoEdit: "Özgarti̇riş", mtoReset: "Tozalaş",
+        whItemPh: "Material", whQtyPh: "Soni", whTargetPh: "Uçastka / sikl", whAddBtn: "Omborga qabul",
+        reqHeading: "Material buyurtmalari", whHeading: "Omborda (kirim)", mtoIssueHeading: "Foydalanish jarayonida",
+        mtoEmpty: "Böş.", transferBtn: "İşlab çiqarişga beriş", approveReqBtn: "UB tasdiği",
+        statusReqNu: "UB tasdiğida", statusReqMto: "MTO berişga tayyor",
+        statusInUse: "Foydalanish jarayonida", statusUsed: "İşlatildi",
+        monitoringMatTitle: "Materiallar: ombor / jarayonda / işlatildi",
         billingTabs: ["Tarif", "Konservatsiya", "İştrokçilar", "Profil"],
         paidLbl: "Tölangan", consLbl: "Konservatsiya", seatsLbl: "Örinlar",
         addMemberBtn: "+ İştrokçi", createCodeBtn: "Kod yaratış", cancelBtn: "Bekor", saveBtn: "Saqlaş",
@@ -627,14 +636,12 @@
       en: {
         speechLang: "en-US",
         roles: ["Foreman", "MTO", "Supervisor", "Director", "Site Mgr", "HSE"],
-        roleProrab: "Foreman", roleNu: "Site Mgr", roleMto: "MTO", roleSkl: "Storekeeper",
+        roleProrab: "Foreman", roleNu: "Site Mgr", roleMto: "MTO",
         roleTn: "Supervisor", roleTb: "HSE", roleDir: "Director", roleZak: "Client",
-        directorRoleIdx: 3,
         participantsBtn: "Participants", codePh: "Password / code", loginBtn: "Sign in", logoutBtn: "Switch role",
         invalidCode: "Invalid code.",
         btnToMonitoring: "Monitoring", btnToSmr: "SMR", topSub: "Subscription", topSubCons: "Subscription (Archive)",
-        conservationBanner: "Conservation mode.",
-        viewerBanner: "Monitoring: logs and acts.",
+        conservationBanner: "Conservation mode.", viewerBanner: "Monitoring: stock, usage and acts.",
         dockVoice: "AI Voice", dockVoiceStop: "Stop", dockItr: "Eng Chat",
         saveDraft: "Draft", openFormat: "Format", gasnBtn: "GASN", gasnMissing: "GASN URL is not set.",
         journals: ["General work log", "Concrete log", "Welding log", "HSE log", "Inspection log"],
@@ -644,7 +651,9 @@
         lblAxes: "Axes", lblElevFrom: "From", lblElevTo: "To",
         quickAxesPh: "Axes", quickElevFromPh: "From", quickElevToPh: "To",
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "No axes", geoLockHint: "Enter axes.",
-        statusInWork: "In progress", statusClosed: "Closed", workDescPh: "Description...",
+        statusInWork: "In progress", statusClosed: "Closed", workDescPh: "Works and material usage...",
+        matNamePh: "Material (e.g. brick)", matQtyPh: "Qty", requestMatBtn: "Request SM",
+        supervisorNotePh: "Supervisor notes...",
         backBtn: "← Back", prevSheet: "← Sheet", nextSheet: "Sheet →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Unconfirmed", confirmed: "CONFIRMED", noApprovals: "None.",
         confirmBtn: "Confirm", rejectBtn: "Reject", fixBtn: "Fix", sendSupervisor: "Send to Supervisor",
@@ -653,9 +662,12 @@
         cycleEditorTitle: "Cycles", editCycles: "Edit", applyBtn: "Apply", resetBtn: "Reset",
         designTitle: "Formatting", actsTitle: "Acts", addJournal: "+ Journal", addAct: "+ Act",
         newJournalPh: "Journal name", newActPh: "Act name", closeBtn: "Close", openBtn: "Open",
-        whItemPh: "Material / qty", whTargetPh: "Section / cycle", whAddBtn: "Receive",
-        whHeading: "Inbound", mtoIssueHeading: "Issued to production", mtoEmpty: "Empty.",
-        mtoConfirm: "Confirm", mtoEdit: "Edit", mtoReset: "Reset",
+        whItemPh: "Material", whQtyPh: "Qty", whTargetPh: "Section / cycle", whAddBtn: "Receive to stock",
+        reqHeading: "Material requests", whHeading: "Warehouse stock", mtoIssueHeading: "In use",
+        mtoEmpty: "Empty.", transferBtn: "Transfer to production", approveReqBtn: "Approve SM",
+        statusReqNu: "Pending SM", statusReqMto: "Ready for MTO",
+        statusInUse: "In use", statusUsed: "Used",
+        monitoringMatTitle: "Materials: stock / in use / used",
         billingTabs: ["Plan & seats", "Conservation", "Members", "Profile"],
         paidLbl: "Paid", consLbl: "Frozen", seatsLbl: "Seats",
         addMemberBtn: "+ Member", createCodeBtn: "Create code", cancelBtn: "Cancel", saveBtn: "Save",
@@ -710,9 +722,9 @@
         profile: { org: "", inn: "", site: "", addr: "", client: "", actor: "" },
         invites: [],
         cycles: BASE_STAGES.map(s => ({ title: s.title, uzTitle: s.uzTitle, enTitle: s.enTitle, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays })),
-        journal: [{ ownerCode: "PR-01", stageIdx: 0, contourId: "earth", journalKey: 0, axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "A1-A4", stamps: [], sentToSupervisor: false, std: STANDARD_VERSION }],
+        journal: [{ ownerCode: "PR-01", stageIdx: 0, contourId: "earth", journalKey: 0, axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "A1-A4", matName: "", matQty: 0, supervisorNote: "", stamps: [], sentToSupervisor: false, std: STANDARD_VERSION }],
         customJournals: [], archivedJournals: [], customActs: [], voiceDrafts: [],
-        warehouse: [], issueLog: [], pendingBlank: null,
+        warehouse: [], requests: [], inUseLog: [], usedLog: [],
         sheetIdx: 0, approvals: [], itrChat: [{ roleIdx: 3, code: "DIR-01", text: "OK" }]
       };
     }
@@ -732,7 +744,9 @@
           customActs: Array.isArray(p.customActs) ? p.customActs : [],
           voiceDrafts: Array.isArray(p.voiceDrafts) ? p.voiceDrafts : [],
           warehouse: Array.isArray(p.warehouse) ? p.warehouse : [],
-          issueLog: Array.isArray(p.issueLog) ? p.issueLog : [],
+          requests: Array.isArray(p.requests) ? p.requests : [],
+          inUseLog: Array.isArray(p.inUseLog) ? p.inUseLog : [],
+          usedLog: Array.isArray(p.usedLog) ? p.usedLog : [],
           approvals: Array.isArray(p.approvals) ? p.approvals : [],
           itrChat: Array.isArray(p.itrChat) && p.itrChat.length ? p.itrChat : base.itrChat
         });
@@ -769,9 +783,11 @@
     function isDirector() { return Boolean(state.session && state.session.roleIdx === 3 && !state.session.viewer); }
     function isViewer() { return Boolean(state.session && state.session.viewer); }
     function isMtoRole() { return Boolean(state.session && state.session.roleIdx === 1); }
+    function isNuRole() { return Boolean(state.session && state.session.roleIdx === 4); }
+    function isSupervisorRole() { return Boolean(state.session && state.session.roleIdx === 2); }
     function hasGasnAccess() { return Boolean(state.session && !isViewer() && [0, 2].includes(state.session.roleIdx)); }
     function canFormatSmr() { return Boolean(state.session && !isViewer() && !state.conserved && !isMtoRole()); }
-    function canStampDocs() { return Boolean(state.session && !isViewer() && !state.conserved && [2, 3, 4].includes(state.session.roleIdx)); }
+    function canStampDocs() { return Boolean(state.session && !isViewer() && !state.conserved && [0, 2, 4].includes(state.session.roleIdx)); }
     function canManageBilling() { return Boolean(state.session && !isViewer() && state.session.roleIdx === 3); }
 
     function getStandardActs() {
@@ -874,6 +890,27 @@
     function activeViewersUsed() { return state.invites.filter(i => i && i.role === "VIEWER" && i.active).length; }
     function viewerLimit() { return (state.paidWorkSeats + activeWorkSeatsUsed()) >= 4 ? 2 : 1; }
 
+    $("requestMatBtn").onclick = () => {
+      if (!canFormatSmr() || !state.session) return;
+      const item = $("workMatNameInput").value.trim();
+      const qty = Math.max(1, Number($("workMatQtyInput").value || 1));
+      if (!item) return;
+      state.requests.unshift({
+        id: "REQ-" + Date.now(),
+        item,
+        qty,
+        stageIdx: state.stageIdx,
+        target: getCycleTitle(state.stageIdx),
+        by: state.session.code,
+        at: nowStamp(),
+        status: "NU_PENDING"
+      });
+      $("workMatNameInput").value = "";
+      $("workMatQtyInput").value = "";
+      saveState();
+      renderDrafts();
+    };
+
     $("voiceSaveDraftBtn").onclick = () => {
       if (!canFormatSmr()) return;
       syncGeoInputs(true);
@@ -889,6 +926,8 @@
       if (!canFormatSmr()) return;
       syncGeoInputs(true);
       const text = $("workDesc").value.trim() || docTitle;
+      const matName = $("workMatNameInput").value.trim();
+      const matQty = Math.max(0, Number($("workMatQtyInput").value || 0));
       state.journal.push({
         ownerCode: state.session.code,
         stageIdx: state.stageIdx,
@@ -899,6 +938,9 @@
         elevFrom: $("quickElevFrom").value.trim() || "—",
         elevTo: $("quickElevTo").value.trim() || "—",
         text,
+        matName,
+        matQty,
+        supervisorNote: "",
         stamps: [],
         sentToSupervisor: false,
         std: STANDARD_VERSION
@@ -956,11 +998,18 @@
     }
 
     function renderClientForecast() {
+      const d = dict();
       const metas = BASE_STAGES.map((_, i) => getStageMeta(i));
       const avgFact = Math.round(metas.reduce((a, s) => a + s.factVol, 0) / metas.length);
-      $("clientKpis").innerHTML = `<div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div class="kpi">${avgFact}%</div></div><div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div class="kpi">${state.journal.length}</div></div><div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div class="kpi">${state.issueLog.length}</div></div>`;
+      $("clientKpis").innerHTML = `<div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">${d.whHeading}</div><div class="kpi">${state.warehouse.length}</div></div><div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">${d.statusInUse}</div><div class="kpi">${state.inUseLog.length}</div></div><div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">${d.statusUsed}</div><div class="kpi">${state.usedLog.length}</div></div>`;
+      const matRows = [
+        ...state.warehouse.map(w => `<div class="msg row" style="justify-content:space-between;"><span><b>${w.item}</b> (${w.qty}) • ${w.by} ${w.at}</span><span class="pill">${d.whHeading}</span></div>`),
+        ...state.inUseLog.map(x => `<div class="msg row" style="justify-content:space-between;"><span><b>${x.item}</b> (${x.qty}) → ${x.target} • ${x.by} ${x.at}</span><span class="pill warn-pill">${d.statusInUse}</span></div>`),
+        ...state.usedLog.map(x => `<div class="msg row" style="justify-content:space-between;"><span><b>${x.item}</b> (${x.qty}) → ${x.target} • ${x.by} ${x.at}</span><span class="pill ok-pill">${d.statusUsed}</span></div>`)
+      ];
+      $("monitoringMaterialsList").innerHTML = matRows.length ? matRows.join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
       renderCharts();
-      $("clientStageRatings").innerHTML = metas.map((st, i) => `<div style="margin-bottom:10px; padding:10px; border-radius:10px; background:var(--panel-2);"><div class="row" style="justify-content:space-between;"><b>0${i + 1}. ${st.title}</b><span class="pill">${st.factVol}%</span></div><div class="bar-wrap"><div class="bar-fill" style="width:${st.factVol}%;"></div></div></div>`).join("");
+      $("clientStageRatings").innerHTML = metas.map((st, i) => `<div style="margin-bottom:10px; padding:10px; border-radius:10px; background:var(--panel-2);"><div class="row" style="justify-content:space-between;"><b>0${i + 1}. ${st.title}</b><span class="pill">${avgFact}%</span></div><div class="bar-wrap"><div class="bar-fill" style="width:${st.factVol}%;"></div></div></div>`).join("");
     }
 
     window.openSubPage = (page) => {
@@ -1067,60 +1116,149 @@
       state.sheetIdx = Math.min(Math.max(0, state.sheetIdx), total - 1);
       const item = state.journal[state.sheetIdx];
       $("sheetCounter").textContent = d.sheetCounter(state.sheetIdx + 1, total);
-      $("journalSheetView").innerHTML = item ? `<h3>#${state.sheetIdx + 1}</h3><div><b>${resolveJournalTitle(item)}</b> • ${getCycleTitle(item.stageIdx ?? 0)}</div><div>${item.axes} | ${item.elevFrom}..${item.elevTo}</div><p>${item.text}</p>${renderStampsHtml(item.stamps)}` : "—";
-      const hasStamp = Boolean(item && item.stamps && item.stamps.length);
-      $("sheetSignStatus").textContent = hasStamp ? d.confirmed : d.unsigned;
-      $("sendToSupervisorStep").classList.toggle("hidden", !hasStamp || !canFormatSmr());
-      $("roleStampLockNote").textContent = canStampDocs() ? "" : d.roleMto;
-      $("roleStampLockNote").classList.toggle("hidden", canStampDocs());
+      const matLine = item && item.matName ? `<div><b>${item.matName}:</b> ${item.matQty}</div>` : "";
+      const noteLine = item && item.supervisorNote ? `<div><b>${d.roleTn}:</b> ${item.supervisorNote}</div>` : "";
+      $("journalSheetView").innerHTML = item ? `<h3>#${state.sheetIdx + 1}</h3><div><b>${resolveJournalTitle(item)}</b> • ${getCycleTitle(item.stageIdx ?? 0)}</div><div>${item.axes} | ${item.elevFrom}..${item.elevTo}</div><p>${item.text}</p>${matLine}${noteLine}${renderStampsHtml(item.stamps)}` : "—";
+      const hasSupStamp = Boolean(item && item.stamps && item.stamps.some(s => s.roleIdx === 2));
+      $("sheetSignStatus").textContent = hasSupStamp ? d.statusUsed : (item && item.stamps && item.stamps.length ? d.confirmed : d.unsigned);
+      $("sheetSignStatus").className = hasSupStamp ? "pill ok-pill" : "pill";
+      $("sendToSupervisorStep").classList.toggle("hidden", !canFormatSmr());
+      $("supervisorNoteInput").value = (item && item.supervisorNote) || "";
       syncLocks();
     }
 
-    $("fixSheetBtn").onclick = () => { if (!canFormatSmr()) return; const item = state.journal[state.sheetIdx]; if (!item) return; $("workDesc").value = item.text || ""; openSubPage("work"); };
-    $("confirmSheetBtn").onclick = () => { if (!canStampDocs()) return; const item = state.journal[state.sheetIdx]; if (!item) return; item.stamps = item.stamps || []; item.stamps.push({ role: dict().roles[state.session.roleIdx], code: state.session.code, at: nowStamp() }); saveState(); renderJournal(); };
-    $("saveAndSendSupervisorBtn").onclick = () => { if (!canFormatSmr()) return; const item = state.journal[state.sheetIdx]; if (!item) return; item.sentToSupervisor = true; state.approvals.unshift({ title: resolveJournalTitle(item), text: `${item.axes} | ${item.elevFrom}..${item.elevTo} — ${item.text}`, stamps: item.stamps || [], status: dict().statusPending }); saveState(); openSubPage("approval"); };
+    $("fixSheetBtn").onclick = () => {
+      if (!canFormatSmr()) return;
+      const item = state.journal[state.sheetIdx]; if (!item) return;
+      $("workDesc").value = item.text || "";
+      if (item.matName) $("workMatNameInput").value = item.matName;
+      if (item.matQty) $("workMatQtyInput").value = item.matQty;
+      openSubPage("work");
+    };
+
+    $("confirmSheetBtn").onclick = () => {
+      if (!canStampDocs() || !state.session) return;
+      const item = state.journal[state.sheetIdx]; if (!item) return;
+      const at = nowStamp();
+      const note = $("supervisorNoteInput").value.trim();
+      if (note) item.supervisorNote = note;
+      item.stamps = item.stamps || [];
+      item.stamps.push({ roleIdx: state.session.roleIdx, role: dict().roles[state.session.roleIdx], code: state.session.code, at });
+      if (isSupervisorRole() && item.matName && item.matQty > 0) {
+        const idx = state.inUseLog.findIndex(x => x.item === item.matName);
+        const movedQty = idx >= 0 ? Math.min(state.inUseLog[idx].qty, item.matQty) : item.matQty;
+        if (idx >= 0) {
+          state.inUseLog[idx].qty -= movedQty;
+          if (state.inUseLog[idx].qty <= 0) state.inUseLog.splice(idx, 1);
+        }
+        state.usedLog.unshift({ item: item.matName, qty: movedQty, target: getCycleTitle(item.stageIdx ?? 0), by: state.session.code, at });
+      }
+      saveState();
+      renderJournal();
+    };
+
+    $("saveAndSendSupervisorBtn").onclick = () => {
+      if (!canFormatSmr()) return;
+      const item = state.journal[state.sheetIdx]; if (!item) return;
+      item.sentToSupervisor = true;
+      state.approvals.unshift({ title: resolveJournalTitle(item), text: `${item.axes} | ${item.elevFrom}..${item.elevTo} — ${item.text}`, matName: item.matName || "", matQty: item.matQty || 0, stamps: item.stamps || [], status: dict().statusPending });
+      saveState();
+      openSubPage("approval");
+    };
 
     function renderApprovals() {
-      const d = dict(), canDecide = canStampDocs();
+      const d = dict(), canDecide = isSupervisorRole() || isNuRole();
       $("approvalList").innerHTML = state.approvals.length ? state.approvals.map((doc, i) => `<div class="card"><b>${doc.title}</b> <span class="pill">${doc.status}</span><p>${doc.text}</p>${renderStampsHtml(doc.stamps)}<div class="row" style="margin-top:8px;"><button class="ok" type="button" ${!canDecide ? "disabled" : ""} onclick="decideDoc(${i},'confirmed')">${d.confirmBtn}</button><button class="bad" type="button" ${!canDecide ? "disabled" : ""} onclick="decideDoc(${i},'rejected')">${d.rejectBtn}</button></div></div>`).join("") : `<p style="color:var(--muted);">${d.noApprovals}</p>`;
     }
-    window.decideDoc = (i, s) => { if (!canStampDocs()) return; const doc = state.approvals[i]; if (s === "confirmed") { doc.stamps = doc.stamps || []; doc.stamps.push({ role: dict().roles[state.session.roleIdx], code: state.session.code, at: nowStamp() }); doc.status = dict().confirmed; } else { doc.status = d.rejectBtn; } renderApprovals(); saveState(); };
+    window.decideDoc = (i, s) => {
+      if (!state.session || state.conserved) return;
+      const doc = state.approvals[i]; if (!doc) return;
+      const at = nowStamp();
+      if (s === "confirmed") {
+        doc.stamps = doc.stamps || [];
+        doc.stamps.push({ roleIdx: state.session.roleIdx, role: dict().roles[state.session.roleIdx], code: state.session.code, at });
+        doc.status = isSupervisorRole() ? dict().statusUsed : dict().confirmed;
+        if (isSupervisorRole() && doc.matName && doc.matQty > 0) {
+          state.usedLog.unshift({ item: doc.matName, qty: doc.matQty, target: getCycleTitle(state.stageIdx), by: state.session.code, at });
+        }
+      } else {
+        doc.status = dict().rejectBtn;
+      }
+      renderApprovals(); saveState();
+    };
 
     function renderMto() {
       const d = dict();
-      $("mtoSubRolePill").textContent = state.session && state.session.subRole === "WAREHOUSE" ? d.roleSkl : d.roleMto;
-      const b = state.pendingBlank;
-      $("mtoBlankCard").classList.toggle("hidden", !b);
-      if (b) {
-        $("mtoBlankTitle").textContent = `${b.form} — ${b.confirmed ? d.confirmed : d.saveDraft}`;
-        $("mtoBlankMeta").innerHTML = `<b>${b.item}</b><br>${b.target} • ${b.at}`;
-      }
-      $("whList").innerHTML = state.warehouse.length ? state.warehouse.map(w => `<div class="msg"><b>${w.item}</b> • ${w.by} (${w.at})</div>`).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
-      $("mtoIssueList").innerHTML = state.issueLog.length ? state.issueLog.map(x => `<div class="msg"><b>${x.form}</b>: ${x.item} → <b>${x.target}</b> <span class="pill ok-pill">${d.confirmed}</span> (${x.by}, ${x.at})</div>`).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
+      $("mtoSubRolePill").textContent = d.roleMto;
+      const canApproveNu = isNuRole() || isDirector();
+      const canTransferMto = isMtoRole();
+
+      $("mtoRequestsList").innerHTML = state.requests.length ? state.requests.map((r, i) => {
+        const stLabel = r.status === "NU_PENDING" ? d.statusReqNu : (r.status === "MTO_READY" ? d.statusReqMto : d.statusInUse);
+        const btnNu = (r.status === "NU_PENDING" && canApproveNu) ? `<button class="ok" type="button" onclick="approveReqByNu(${i})">${d.approveReqBtn}</button>` : "";
+        const btnMto = (r.status === "MTO_READY" && canTransferMto) ? `<button class="primary" type="button" onclick="transferReqToProd(${i})">${d.transferBtn}</button>` : "";
+        return `<div class="msg row" style="justify-content:space-between;"><span><b>${r.item}</b> (${r.qty}) → ${r.target} <span class="pill">${stLabel}</span></span><div class="row">${btnNu}${btnMto}</div></div>`;
+      }).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
+
+      $("whList").innerHTML = state.warehouse.length ? state.warehouse.map((w, i) => {
+        const trBtn = canTransferMto && w.qty > 0 ? `<button class="primary" type="button" onclick="transferStockToProd(${i})">${d.transferBtn}</button>` : "";
+        return `<div class="msg row" style="justify-content:space-between;"><span><b>${w.item}</b> • ${w.qty} • <span class="pill ok-pill">${d.confirmed} ${w.by}</span> (${w.at})</span>${trBtn}</div>`;
+      }).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
+
+      $("mtoIssueList").innerHTML = state.inUseLog.length ? state.inUseLog.map(x => `<div class="msg"><b>${x.form || "M-11"}</b>: ${x.item} (${x.qty}) → <b>${x.target}</b> <span class="pill warn-pill">${d.statusInUse}</span> (${x.by}, ${x.at})</div>`).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
     }
 
     $("whAddBtn").onclick = () => {
+      if (!isMtoRole() || state.conserved) return;
       const item = $("whItemInput").value.trim();
-      if (!item || !state.session || state.conserved) return;
+      const qty = Math.max(1, Number($("whQtyInput").value || 1));
+      if (!item) return;
       const target = ($("whTargetInput").value || "").trim() || getCycleTitle(state.stageIdx);
-      const form = $("mtoFormSelect").value || "M-11";
       const at = nowStamp();
-      state.warehouse.unshift({ item, by: state.session.code, at });
-      state.pendingBlank = { form, item, target, by: state.session.code, at, confirmed: false };
-      saveState(); renderMto();
+      const existing = state.warehouse.find(w => w.item.toLowerCase() === item.toLowerCase());
+      if (existing) { existing.qty += qty; existing.at = at; existing.by = state.session.code; }
+      else state.warehouse.unshift({ item, qty, target, by: state.session.code, at });
+      $("whItemInput").value = "";
+      $("whQtyInput").value = "";
+      saveState();
+      renderMto();
     };
-    $("mtoConfirmBtn").onclick = () => {
-      const b = state.pendingBlank;
-      if (!b || !state.session || state.conserved) return;
-      b.confirmed = true;
+
+    window.approveReqByNu = (idx) => {
+      if (!(isNuRole() || isDirector()) || state.conserved) return;
+      const r = state.requests[idx]; if (!r) return;
+      r.status = "MTO_READY";
+      r.nuBy = state.session.code;
+      saveState();
+      renderMto();
+    };
+
+    function issueMaterialToProduction(itemName, qty, target, form) {
+      const stock = state.warehouse.find(w => w.item.toLowerCase() === itemName.toLowerCase());
+      if (!stock || stock.qty < qty) { alert("Недостаточно остатка на складе."); return false; }
+      stock.qty -= qty;
+      if (stock.qty <= 0) state.warehouse = state.warehouse.filter(w => w !== stock);
       const at = nowStamp();
-      state.issueLog.unshift({ form: b.form, item: b.item, target: b.target, status: "CONFIRMED", by: state.session.code, at });
-      state.journal.push({ ownerCode: state.session.code, stageIdx: state.stageIdx, contourId: "nets", journalName: b.form, axes: "MTO", elevFrom: b.target, elevTo: b.form, text: `${b.item} (${b.target})`, stamps: [{ role: dict().roles[state.session.roleIdx], code: state.session.code, at }], sentToSupervisor: false, std: STANDARD_VERSION });
-      state.pendingBlank = null;
-      saveState(); renderMto();
+      state.inUseLog.unshift({ form: form || ($("mtoFormSelect").value || "M-11"), item: stock.item, qty, target, by: state.session.code, at });
+      saveState();
+      return true;
+    }
+
+    window.transferStockToProd = (idx) => {
+      if (!isMtoRole() || state.conserved) return;
+      const stock = state.warehouse[idx]; if (!stock) return;
+      const target = ($("whTargetInput").value || "").trim() || stock.target || getCycleTitle(state.stageIdx);
+      if (issueMaterialToProduction(stock.item, stock.qty, target, $("mtoFormSelect").value)) renderMto();
     };
-    $("mtoEditBtn").onclick = () => { const b = state.pendingBlank; if (!b) return; $("whItemInput").value = b.item; $("whTargetInput").value = b.target; $("mtoFormSelect").value = b.form; $("whItemInput").focus(); };
-    $("mtoResetBtn").onclick = () => { state.pendingBlank = null; $("whItemInput").value = ""; $("whTargetInput").value = ""; saveState(); renderMto(); };
+
+    window.transferReqToProd = (idx) => {
+      if (!isMtoRole() || state.conserved) return;
+      const r = state.requests[idx]; if (!r) return;
+      if (issueMaterialToProduction(r.item, r.qty, r.target, $("mtoFormSelect").value)) {
+        r.status = "IN_USE";
+        renderMto();
+      }
+    };
 
     function renderBilling() {
       if (!canManageBilling()) return;
@@ -1153,11 +1291,13 @@
       ["workGasnBtn", "designGasnBtn", "journalGasnBtn"].forEach(id => $(id).classList.toggle("hidden", !gasnOk));
       $("roleWorkLockNote").textContent = isMtoRole() ? d.roleMto : "";
       $("roleWorkLockNote").classList.toggle("hidden", !isMtoRole());
-      ["workDesc", "quickAxesInput", "quickElevFrom", "quickElevTo", "newJournalNameInput", "newActNameInput", "photoInput", "axesInput", "elevFrom", "elevTo"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
+      ["workDesc", "workMatNameInput", "workMatQtyInput", "quickAxesInput", "quickElevFrom", "quickElevTo", "newJournalNameInput", "newActNameInput", "photoInput", "axesInput", "elevFrom", "elevTo"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
       ["orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = !canManageBilling(); });
-      ["voiceSaveDraftBtn", "voiceOpenFormatBtn", "axesMicBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
+      ["voiceSaveDraftBtn", "voiceOpenFormatBtn", "requestMatBtn", "axesMicBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
       $("confirmSheetBtn").disabled = !canStampDocs();
-      ["addJournalBtn", "addCustomActBtn", "fixSheetBtn", "saveAndSendSupervisorBtn", "itrSendBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn", "saveCyclesBtn", "resetCyclesBtn", "whAddBtn", "mtoConfirmBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !authed || viewer || locked; });
+      $("supervisorNoteInput").disabled = !isSupervisorRole() || locked;
+      $("whAddBtn").disabled = !isMtoRole() || locked;
+      ["addJournalBtn", "addCustomActBtn", "fixSheetBtn", "saveAndSendSupervisorBtn", "itrSendBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn", "saveCyclesBtn", "resetCyclesBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !authed || viewer || locked; });
     }
 
     function applyI18n() {
@@ -1171,10 +1311,17 @@
       $("logoutBtn").textContent = d.logoutBtn;
       $("headerMeta").textContent = state.profile.org ? `• ${state.profile.org}` : "";
       $("conservationBanner").textContent = d.conservationBanner;
+      $("clientBadge").textContent = d.btnToMonitoring;
+      $("clientTitle").textContent = d.btnToMonitoring;
+      $("clientMatTitle").textContent = d.monitoringMatTitle;
       $("dockItrBtn").textContent = d.dockItr;
       $("dockAiVoiceBtn").textContent = activeRec ? d.dockVoiceStop : d.dockVoice;
       $("voiceSaveDraftBtn").textContent = d.saveDraft;
       $("voiceOpenFormatBtn").textContent = d.openFormat;
+      $("workMatNameInput").placeholder = d.matNamePh;
+      $("workMatQtyInput").placeholder = d.matQtyPh;
+      $("requestMatBtn").textContent = d.requestMatBtn;
+      $("supervisorNoteInput").placeholder = d.supervisorNotePh;
       $("workGasnBtn").textContent = d.gasnBtn;
       $("designGasnBtn").textContent = d.gasnBtn;
       $("journalGasnBtn").textContent = d.gasnBtn;
@@ -1203,17 +1350,15 @@
       $("closeAiModalBtn").textContent = d.closeBtn;
       $("axesAssistBtn").textContent = d.axesAssistBtn; $("axesPanelBadge").textContent = d.axesPanelBadge;
       $("modeVoiceBtn").textContent = d.modeVoice; $("modeManualBtn").textContent = d.modeManual;
-      $("axesMicBtn").textContent = d.axesMicBtn; $("axesStopBtn").textContent = d.stopBtn; $("demoGklPhraseBtn").textContent = d.demoGklBtn;
+      $("axesMicBtn").textContent = d.axesMicBtn; $("axesStopBtn").textContent = d.stopBtn; $("demoGklBtn").textContent = d.demoGklBtn;
       $("aiTranscriptLog").textContent = state.lastParsedRaw || d.axesHintDefault;
       $("lblAxes").textContent = d.lblAxes; $("lblElevFrom").textContent = d.lblElevFrom; $("lblElevTo").textContent = d.lblElevTo;
       $("quickAxesInput").placeholder = d.quickAxesPh; $("quickElevFrom").placeholder = d.quickElevFromPh; $("quickElevTo").placeholder = d.quickElevToPh;
       $("workDesc").placeholder = d.workDescPh;
       $("prevSheetBtn").textContent = d.prevSheet; $("nextSheetBtn").textContent = d.nextSheet;
       $("fixSheetBtn").textContent = d.fixBtn; $("confirmSheetBtn").textContent = d.confirmBtn; $("saveAndSendSupervisorBtn").textContent = d.sendSupervisor;
-      $("whItemPh") && ($("whItemInput").placeholder = d.whItemPh);
-      $("whTargetInput").placeholder = d.whTargetPh; $("whAddBtn").textContent = d.whAddBtn;
-      $("whHeading").textContent = d.whHeading; $("mtoIssueHeading").textContent = d.mtoIssueHeading;
-      $("mtoConfirmBtn").textContent = d.mtoConfirm; $("mtoEditBtn").textContent = d.mtoEdit; $("mtoResetBtn").textContent = d.mtoReset;
+      $("whItemInput").placeholder = d.whItemPh; $("whQtyInput").placeholder = d.whQtyPh; $("whTargetInput").placeholder = d.whTargetPh; $("whAddBtn").textContent = d.whAddBtn;
+      $("reqHeading").textContent = d.reqHeading; $("whHeading").textContent = d.whHeading; $("mtoIssueHeading").textContent = d.mtoIssueHeading;
       $("itrInput").placeholder = d.itrInputPh; $("itrSendBtn").textContent = d.itrSendBtn;
       ["subTabOverview", "subTabConservation", "subTabMembers", "subTabProfile"].forEach((id, i) => { $(id).textContent = d.billingTabs[i]; });
       $("paidLbl").textContent = d.paidLbl; $("consLbl").textContent = d.consLbl; $("seatsLbl").textContent = d.seatsLbl;
