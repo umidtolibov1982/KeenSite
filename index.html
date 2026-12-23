@@ -513,9 +513,14 @@
       </div>
       <div class="row" style="margin-bottom:8px;">
         <button id="helperMicBtn" class="ok" type="button"></button>
+        <button id="helperPauseBtn" type="button"></button>
         <button id="helperStopBtn" class="warn" type="button"></button>
+        <button id="helperClearBtn" class="bad" type="button"></button>
       </div>
-      <div id="helperLiveTranscript" class="msg" style="min-height:48px;">...</div>
+      <textarea id="helperDraftInput" rows="3" style="width:100%; margin-bottom:8px;"></textarea>
+      <div class="row" style="margin-bottom:8px;">
+        <button id="helperApplyBtn" class="primary" type="button"></button>
+      </div>
       <div id="helperReply" class="msg" style="border-color:#60a5fa;"></div>
     </div>
   </div>
@@ -570,7 +575,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_v32";
+    const STORAGE_KEY = "stroy_ai_pro_v33";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     const CODE_USERS = {
@@ -581,6 +586,17 @@
       "TB-01": { code: "TB-01", roleIdx: 5, labelKey: "roleTb" },
       "DIR-01": { code: "DIR-01", roleIdx: 3, labelKey: "roleDir" },
       "ZAK-01": { code: "ZAK-01", roleIdx: 3, viewer: true, labelKey: "roleZak" }
+    };
+
+    const CONTOUR_LABELS = {
+      earth: { ru: "Земляные работы", uz: "Yer işlari", en: "Earthworks" },
+      construct: { ru: "Конструктив", uz: "Konstruktiv", en: "Structure" },
+      install: { ru: "Монтаж", uz: "Montaj", en: "Installation" },
+      finish: { ru: "Отделка", uz: "Pardozlaş", en: "Finishing" },
+      roof: { ru: "Кровля", uz: "Tom yopma", en: "Roof" },
+      nets: { ru: "Вводы и стояки", uz: "Kiriş va tik tarmoqlar", en: "Entries & risers" },
+      facade: { ru: "Облицовка", uz: "Qoplama", en: "Cladding" },
+      site: { ru: "Покрытия", uz: "Qoplamalar", en: "Surfaces" }
     };
 
     const I18N = {
@@ -598,7 +614,8 @@
         journals: ["Общий журнал работ", "Журнал бетонных работ", "Журнал сварочных работ", "Журнал ОТ и ТБ", "Журнал входного контроля"],
         actHidden: "Акт скрытых работ", actDone: "Акт выполненных работ", actDefect: "Акт дефекта",
         axesAssistBtn: "Оси и отметки", axesPanelBadge: "Оси", modeVoice: "Голос", modeManual: "Вручную",
-        axesMicBtn: "Микрофон", stopBtn: "Стоп", demoGklBtn: "Тест", axesHintDefault: "Оси и отметки.",
+        axesMicBtn: "Микрофон", pauseBtn: "Пауза", resumeBtn: "Продолжить", clearBtn: "Сбросить", applyTextBtn: "Применить",
+        stopBtn: "Стоп", demoGklBtn: "Тест", axesHintDefault: "Оси и отметки.",
         lblAxes: "Оси", lblElevFrom: "От", lblElevTo: "До",
         quickAxesPh: "Оси", quickElevFromPh: "От", quickElevToPh: "До",
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Нет осей", geoLockHint: "Укажите оси.",
@@ -652,7 +669,8 @@
         journals: ["Umumiy işlar jurnali", "Beton işlari jurnali", "Payvandlaş işlari jurnali", "MH va TX jurnali", "Kiriş nazorati jurnali"],
         actHidden: "Yaşirin işlar dalolatnomasi", actDone: "Bajarilgan işlar dalolatnomasi", actDefect: "Nuqsonlar dalolatnomasi",
         axesAssistBtn: "Oʻqlar", axesPanelBadge: "Oʻqlar", modeVoice: "Ovoz", modeManual: "Qoʻlda",
-        axesMicBtn: "Mikrofon", stopBtn: "Toʻxtatiş", demoGklBtn: "Test", axesHintDefault: "Oʻqlar.",
+        axesMicBtn: "Mikrofon", pauseBtn: "Pauza", resumeBtn: "Davom ettiş", clearBtn: "Tozalash", applyTextBtn: "Qoʻllaş",
+        stopBtn: "Toʻxtatiş", demoGklBtn: "Test", axesHintDefault: "Oʻqlar.",
         lblAxes: "Oʻqlar", lblElevFrom: "Dan", lblElevTo: "Gaça",
         quickAxesPh: "Oʻqlar", quickElevFromPh: "Dan", quickElevToPh: "Gaça",
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Oʻqlar yoʻq", geoLockHint: "Oʻqlarni kiriting.",
@@ -662,10 +680,10 @@
         supervisorNotePh: "Texnazorat izohlari...",
         backBtn: "← Ortga", prevSheet: "← Varaq", nextSheet: "Varaq →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Tasdiqlanmagan", confirmed: "TASDİQLANDİ", noApprovals: "Yoʻq.",
-        confirmBtn: "Tasdiqlaș", rejectBtn: "Rad", fixBtn: "Tuzatiș", sendSupervisor: "Texnazoratga yuboriș",
-        statusPending: "Tekşiruvda", itrTitle: "İTR çati", itrInputPh: "Xabar / buyruq...", itrSendBtn: "Yuboriș",
+        confirmBtn: "Tasdiqlaş", rejectBtn: "Rad", fixBtn: "Tuzatiş", sendSupervisor: "Texnazoratga yuboriş",
+        statusPending: "Tekşiruvda", itrTitle: "İTR çati", itrInputPh: "Xabar / buyruq...", itrSendBtn: "Yuboriş",
         stageJournal: "Jurnallar", stageApproval: "Tekşiruvda", stageNetworks: "Muhandislik", stageDwg: "DWG",
-        cycleEditorTitle: "Sikllar", editCycles: "Oʻzgartiș", applyBtn: "Qoʻllaș", resetBtn: "Tiklaș",
+        cycleEditorTitle: "Sikllar", editCycles: "Oʻzgartiș", applyBtn: "Qoʻllaş", resetBtn: "Tiklaş",
         newCyclePh: "Yangi sikl", addCycleBtn: "+ Sikl", dirTasksTitle: "Loyiha boʻyiça vazifalar (DWG)",
         dwgTaskPh: "Loyiha boʻyiça vazifa...", dwgTaskSaveBtn: "Vazifa beriş",
         designTitle: "Rasmiylaştiriş", actsTitle: "Dalolatnomalar", addJournal: "+ Jurnal", addAct: "+ Dalolatnoma",
@@ -681,11 +699,11 @@
         monitoringChartTitle: "Bosqiçlar dinamikasi",
         billingTabs: ["Tarif", "Konservatsiya", "İştirokçilar", "Profil"],
         paidLbl: "Toʻlangan", consLbl: "Konservatsiya", seatsLbl: "Oʻrinlar",
-        addMemberBtn: "+ İştirokçi", createCodeBtn: "Kod yaratiş", cancelBtn: "Bekor", saveBtn: "Saqlaș",
+        addMemberBtn: "+ İştirokçi", createCodeBtn: "Kod yaratiş", cancelBtn: "Bekor", saveBtn: "Saqlaş",
         orgPh: "Kompaniya", innPh: "STİR", sitePh: "Obyekt", addrPh: "Manzil", clientPh: "Buyurtmaçi", actorPh: "F.İ.Ş.",
         tokenPh: "Token", gasnUrlPh: "GASN URL",
         consTitle: (s) => `Konservatsiya ${s}/3`, consStep1Desc: "Muddat:", consMonths: ["1 oy", "2 oy", "3 oy"],
-        consStep2Desc: "Toʻxtatiş.", consStep3Desc: "Tasdiqlayman.", consCancel: "Bekor", consNext: "Keyingi", consConfirm: "Tasdiqlaș",
+        consStep2Desc: "Toʻxtatiş.", consStep3Desc: "Tasdiqlayman.", consCancel: "Bekor", consNext: "Keyingi", consConfirm: "Tasdiqlaş",
         actModalTitle: "Faollaştiriş", actModalDesc: "Faol.", actModalCheckLabel: "Tasdiqlayman.", actCancelBtn: "Bekor", actConfirmBtn: "Faollaştiriş",
         demoPhrase: "A1-A2, 0.000..+3.800.", alertCheckCons: "Tasdiqlań.",
         hseTplArrival: "Keliş / yoʻriqnoma va tushuntiriş", hseTplViolation: "TX buzilişi / koʻrsatma / jarima", hseTplPermit: "Ruxsat / ŞHVK (kaska, jilet, kamar)",
@@ -706,7 +724,8 @@
         journals: ["General work log", "Concrete log", "Welding log", "HSE log", "Inspection log"],
         actHidden: "Concealed works act", actDone: "Completed works act", actDefect: "Defect act",
         axesAssistBtn: "Axes", axesPanelBadge: "Axes", modeVoice: "Voice", modeManual: "Manual",
-        axesMicBtn: "Mic", stopBtn: "Stop", demoGklBtn: "Test", axesHintDefault: "Axes.",
+        axesMicBtn: "Mic", pauseBtn: "Pause", resumeBtn: "Resume", clearBtn: "Clear", applyTextBtn: "Apply",
+        stopBtn: "Stop", demoGklBtn: "Test", axesHintDefault: "Axes.",
         lblAxes: "Axes", lblElevFrom: "From", lblElevTo: "To",
         quickAxesPh: "Axes", quickElevFromPh: "From", quickElevToPh: "To",
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "No axes", geoLockHint: "Enter axes.",
@@ -842,6 +861,13 @@
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let activeRec = null;
     let helperRec = null;
+    let helperPaused = false;
+
+    function getContourLabel(c) {
+      const m = CONTOUR_LABELS[c.id];
+      if (!m) return c.label;
+      return m[state.lang] || m.ru || c.label;
+    }
 
     function getCycleTitle(idx) {
       const c = state.cycles[idx] || {};
@@ -1232,7 +1258,7 @@
       $("axesAssistantPanel").classList.toggle("hidden", !state.axesOpen);
       $("axesVoiceBox").classList.toggle("hidden", state.axesMode !== "voice");
       $("axesManualBox").classList.toggle("hidden", state.axesMode !== "manual");
-      $("stageContours").innerHTML = st.contours.map(c => `<div class="row" style="gap:8px; margin-bottom:8px;"><button type="button" class="sub-card" style="margin:0; flex:1;" onclick="state.contour='${c.id}';openSubPage('work');"><span>${c.label}</span><span class="pill">→</span></button></div>`).join("");
+      $("stageContours").innerHTML = st.contours.map(c => `<div class="row" style="gap:8px; margin-bottom:8px;"><button type="button" class="sub-card" style="margin:0; flex:1;" onclick="state.contour='${c.id}';openSubPage('work');"><span>${getContourLabel(c)}</span><span class="pill">→</span></button></div>`).join("");
       syncLocks();
     }
 
@@ -1243,7 +1269,7 @@
       setText("subpageTitle", titles[p] || p);
       setText("subpageBadge", isMonitoringScreen() ? d.btnToMonitoring : (p === "billing" ? (state.conserved ? d.topSubCons : d.topSub) : (isHseRole() ? d.roleTb : String(state.stageIdx + 1).padStart(2, "0"))));
       if (p === "hse") renderHse();
-      if (p === "work") { const meta = getStageMeta(state.stageIdx); const c = meta.contours.find(x => x.id === state.contour) || meta.contours[0]; setText("contourHeading", `${meta.title} — ${c.label}`); syncGeoInputs(false); renderDrafts(); }
+      if (p === "work") { const meta = getStageMeta(state.stageIdx); const c = meta.contours.find(x => x.id === state.contour) || meta.contours[0]; setText("contourHeading", `${meta.title} — ${getContourLabel(c)}`); syncGeoInputs(false); renderDrafts(); }
       if (p === "design") renderDesignPage();
       if (p === "networks") renderNetworks();
       if (p === "dwg") renderDwg();
@@ -1381,7 +1407,6 @@
 
     function openIssueForm(preselectItem, preselectQty, preselectTarget) {
       if (!isMtoRole() || state.conserved) return;
-      if (!state.warehouse.length) return;
       $("mtoIssueFormCard").classList.remove("hidden");
       syncIssueFormOptions(preselectItem, preselectQty, preselectTarget);
     }
@@ -1407,22 +1432,42 @@
 
     $("whAddBtn").onclick = () => {
       if (!isMtoRole() || state.conserved) return;
-      const item = $("whItemInput").value.trim(); const qty = Math.max(1, Number($("whQtyInput").value || 1)); if (!item) return;
+      const item = $("whItemInput").value.trim(); const qty = Math.max(1, Number($("whQtyInput").value || 1));
       const target = ($("whTargetInput").value || "").trim() || getCycleTitle(state.stageIdx); const at = nowStamp();
+      if (!item) {
+        $("issueQtyInput").value = String(qty);
+        $("issueTargetInput").value = target;
+        setText("issueFormDocPill", $("mtoFormSelect").value || "M-11");
+        $("mtoIssueFormCard").classList.remove("hidden");
+        return;
+      }
       const existing = state.warehouse.find(w => w.item.toLowerCase() === item.toLowerCase());
-      if (existing) { existing.qty += qty; existing.at = at; existing.by = state.session.code; }
+      if (existing) { existing.qty += qty; existing.at = at; existing.by = state.session.code; existing.target = target; }
       else state.warehouse.unshift({ item, qty, target, by: state.session.code, at });
       $("whItemInput").value = ""; $("whQtyInput").value = ""; saveState(); renderMto();
     };
-    $("toggleIssueFormBtn").onclick = () => { if (!$("mtoIssueFormCard").classList.contains("hidden")) $("mtoIssueFormCard").classList.add("hidden"); else openIssueForm(); };
+    $("toggleIssueFormBtn").onclick = () => {
+      if (!$("mtoIssueFormCard").classList.contains("hidden")) { $("mtoIssueFormCard").classList.add("hidden"); return; }
+      const item = $("whItemInput").value.trim();
+      const qty = Math.max(1, Number($("whQtyInput").value || 1));
+      const target = ($("whTargetInput").value || "").trim() || getCycleTitle(state.stageIdx);
+      openIssueForm(item || null, qty, target);
+    };
     $("issueCancelBtn").onclick = () => $("mtoIssueFormCard").classList.add("hidden");
     $("mtoFormSelect").onchange = () => setText("issueFormDocPill", $("mtoFormSelect").value || "M-11");
     $("issueConfirmBtn").onclick = () => {
       if (!isMtoRole() || state.conserved) return;
-      const stock = state.warehouse[Number($("issueStockSelect").value)]; if (!stock) return;
+      const stock = state.warehouse[Number($("issueStockSelect").value)];
       const qty = Math.max(1, Number($("issueQtyInput").value || 1));
-      const target = ($("issueTargetInput").value || "").trim() || stock.target || getCycleTitle(state.stageIdx);
-      if (issueMaterialToProduction(stock.item, qty, target, $("mtoFormSelect").value)) { $("issueQtyInput").value = ""; $("mtoIssueFormCard").classList.add("hidden"); renderMto(); }
+      const target = ($("issueTargetInput").value || "").trim() || (stock && stock.target) || getCycleTitle(state.stageIdx);
+      const form = $("mtoFormSelect").value || "M-11";
+      if (stock) {
+        if (issueMaterialToProduction(stock.item, qty, target, form)) { $("issueQtyInput").value = ""; $("mtoIssueFormCard").classList.add("hidden"); renderMto(); }
+      } else {
+        const item = $("whItemInput").value.trim() || form;
+        state.inUseLog.unshift({ form, item, qty, target, by: state.session.code, at: nowStamp() });
+        saveState(); $("mtoIssueFormCard").classList.add("hidden"); renderMto();
+      }
     };
     window.approveReqByNu = (idx) => { if (!(isNuRole() || isDirector()) || state.conserved) return; const r = state.requests[idx]; if (!r) return; r.status = "MTO_READY"; r.nuBy = state.session.code; saveState(); renderMto(); };
     function issueMaterialToProduction(itemName, qty, target, form) {
@@ -1523,7 +1568,11 @@
       setText("closeDesignModalBtn", d.closeBtn); setText("closeAiModalBtn", d.closeBtn);
       setText("axesAssistBtn", d.axesAssistBtn); setText("axesPanelBadge", d.axesPanelBadge);
       setText("modeVoiceBtn", d.modeVoice); setText("modeManualBtn", d.modeManual);
-      setText("axesMicBtn", d.axesMicBtn); setText("axesStopBtn", d.stopBtn); setText("demoGklBtn", d.demoGklBtn);
+      setText("axesMicBtn", d.axesMicBtn); setText("helperMicBtn", d.axesMicBtn);
+      setText("helperPauseBtn", helperPaused ? d.resumeBtn : d.pauseBtn);
+      setText("helperStopBtn", d.stopBtn); setText("helperClearBtn", d.clearBtn);
+      setText("helperApplyBtn", d.applyTextBtn); setPh("helperDraftInput", d.itrInputPh);
+      setText("demoGklBtn", d.demoGklBtn);
       setText("aiTranscriptLog", state.lastParsedRaw || d.axesHintDefault);
       setText("lblAxes", d.lblAxes); setText("lblElevFrom", d.lblElevFrom); setText("lblElevTo", d.lblElevTo);
       setPh("quickAxesInput", d.quickAxesPh); setPh("quickElevFrom", d.quickElevFromPh); setPh("quickElevTo", d.quickElevToPh);
@@ -1553,7 +1602,7 @@
       setText("actModalTitle", d.actModalTitle); setText("actModalDesc", d.actModalDesc); setText("actModalCheckLabel", d.actModalCheckLabel);
       setText("actCancelBtn", d.actCancelBtn); setText("actConfirmBtn", d.actConfirmBtn);
       setText("layerPlanBtn", "PLAN"); setText("layerFactBtn", "FACT"); setPh("dwgSearch", "V1, K1, E1, G1"); setText("openSleevesProjBtn", d.stageDwg);
-      setText("helperMicBtn", d.axesMicBtn); setText("helperStopBtn", d.stopBtn);
+      setText("helperStopBtn", d.stopBtn);
       renderDemoCodes();
     }
 
@@ -1570,14 +1619,42 @@
     }
     $("dockAiVoiceBtn").onclick = openAiHelper;
     $("helperMicBtn").onclick = () => {
-      if (!SR) { setText("helperLiveTranscript", "—"); return; }
+      helperPaused = false;
+      setText("helperPauseBtn", dict().pauseBtn);
+      if (!SR) { $("helperDraftInput").value += ($("helperDraftInput").value ? " " : "") + dict().demoPhrase; return; }
       try { helperRec?.stop(); } catch {}
       helperRec = new SR(); helperRec.lang = dict().speechLang; helperRec.interimResults = true;
-      helperRec.onresult = (ev) => { const txt = Array.from(ev.results).map(r => r[0].transcript).join(""); setText("helperLiveTranscript", txt); if (ev.results[ev.results.length - 1].isFinal) openAiHelper(); };
-      helperRec.onerror = () => { setText("helperLiveTranscript", "—"); };
+      helperRec.onresult = (ev) => {
+        if (helperPaused) return;
+        const txt = Array.from(ev.results).map(r => r[0].transcript).join("").trim();
+        if (txt) $("helperDraftInput").value = txt;
+      };
+      helperRec.onerror = () => {};
       try { helperRec.start(); } catch {}
     };
-    $("helperStopBtn").onclick = () => { try { helperRec?.stop(); } catch {} };
+    $("helperPauseBtn").onclick = () => {
+      helperPaused = !helperPaused;
+      setText("helperPauseBtn", helperPaused ? dict().resumeBtn : dict().pauseBtn);
+    };
+    $("helperStopBtn").onclick = () => { helperPaused = false; setText("helperPauseBtn", dict().pauseBtn); try { helperRec?.stop(); } catch {} };
+    $("helperClearBtn").onclick = () => { $("helperDraftInput").value = ""; setText("helperReply", ""); };
+    $("helperApplyBtn").onclick = () => {
+      const txt = $("helperDraftInput").value.trim();
+      if (!txt || !state.session || isViewer() || state.conserved) return;
+      if (state.view === "subpage" && state.subpage === "itr") {
+        state.itrChat.push({ roleIdx: state.session.roleIdx, code: state.session.code, text: txt });
+        saveState(); renderSubpage();
+      } else if (state.view === "subpage" && state.subpage === "work") {
+        $("workDesc").value = txt;
+        parseVoice(txt);
+      } else if (state.view === "subpage" && state.subpage === "mto") {
+        $("whItemInput").value = txt;
+      } else {
+        state.itrChat.push({ roleIdx: state.session.roleIdx, code: state.session.code, text: txt });
+        saveState();
+      }
+      setText("helperReply", dict().confirmed);
+    };
 
     function parseVoice(phrase) {
       if (!canFormatSmr()) return;
