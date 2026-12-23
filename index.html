@@ -216,6 +216,7 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 10px;
+      overflow-x: auto;
     }
     .sticky-dock {
       position: fixed;
@@ -240,7 +241,7 @@
 </head>
 <body>
   <div id="conservationBanner" class="banner"></div>
-  <div id="viewerBanner" class="viewer-banner">СМР-мониторинг (факт, без правки): графики прихода/расхода, остатков, задержек доставки и темпа этапов строятся только по реальным данным.</div>
+  <div id="viewerBanner" class="viewer-banner">СМР-мониторинг (факт, без правки): графики прихода/расхода, остатков, задержек доставки и темпа циклов строятся только по реальным данным.</div>
 
   <header>
     <div class="brand">Stroy AI Pro <span id="headerMeta"></span></div>
@@ -265,30 +266,30 @@
           <span class="pill ok-pill">Источник: Склад + Расход + Доставки + КС-2/КС-3</span>
         </div>
         <h2 style="margin:0 0 6px;">СМР-мониторинг: приход, расход, остатки и задержки</h2>
-        <div style="color:var(--muted); font-size:13px;">Графики заблокированы от ручного изменения и отражают реальный ход работ, остатки на складе и задержки поставок без бухгалтерии.</div>
+        <div style="color:var(--muted); font-size:13px;">Графики заблокированы от ручного изменения и отражают все позиции, которые вносит МТО, плюс актуальные названия циклов.</div>
       </div>
 
       <div class="grid-3" id="clientKpis" style="margin-bottom:14px;"></div>
 
       <div class="grid-2" style="margin-bottom:14px;">
         <div class="card" style="margin:0;">
-          <h3 style="margin:0 0 8px;">Приход / Расход / Остатки (склад и лимиты)</h3>
+          <h3 style="margin:0 0 8px;">Приход / Расход / Остатки по позициям МТО</h3>
           <div id="chartStockFlow" class="chart-locked"></div>
         </div>
         <div class="card" style="margin:0;">
-          <h3 style="margin:0 0 8px;">Задержки доставки материалов (дни)</h3>
+          <h3 style="margin:0 0 8px;">Задержки доставки по поставкам (дни)</h3>
           <div id="chartDelays" class="chart-locked"></div>
         </div>
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 10px;">Темп этапов и прогноз готовности (КС-2 / КС-3)</h3>
+        <h3 style="margin:0 0 10px;">Темп циклов и прогноз готовности (КС-2 / КС-3)</h3>
         <div id="chartStages" class="chart-locked" style="margin-bottom:10px;"></div>
         <div id="clientStageRatings"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 10px;">Остатки на складе, лимиты по этапам и поставки</h3>
+        <h3 style="margin:0 0 10px;">Склад, расход по позициям и лимиты циклов</h3>
         <div id="clientMtoForecast"></div>
       </div>
 
@@ -301,6 +302,20 @@
 
     <section id="view-home">
       <div id="stageList" class="stages-grid"></div>
+
+      <div class="card" id="cycleEditorCard" style="margin-top:14px;">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <h3 style="margin:0;">Настройка циклов проекта (автообновление везде)</h3>
+          <button id="toggleCycleEditorBtn" type="button">Изменить циклы</button>
+        </div>
+        <div id="cycleEditorBody" class="hidden">
+          <div id="cycleEditorList"></div>
+          <div class="row" style="margin-top:10px;">
+            <button id="saveCyclesBtn" class="ok" type="button">Применить названия циклов</button>
+            <button id="resetCyclesBtn" type="button">Сброс к базовым</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="view-stage" class="hidden">
@@ -422,7 +437,7 @@
       <div id="sub-ks" class="card hidden">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <span class="pill ok-pill">КС-2 / КС-3 (объёмный контур, без бухгалтерии)</span>
-          <button id="addKsFromStageBtn" class="primary" type="button">+ Сформировать КС-2/КС-3 по этапу</button>
+          <button id="addKsFromStageBtn" class="primary" type="button">+ Сформировать КС-2/КС-3 по циклу</button>
         </div>
         <div id="ksDocView" class="mono-doc"></div>
       </div>
@@ -431,8 +446,8 @@
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <div class="row">
             <button id="mtoTabStock" class="mto-tab active" type="button" onclick="setMtoTab('stock')">1. Приход и доставки</button>
-            <button id="mtoTabIssue" class="mto-tab" type="button" onclick="setMtoTab('issue')">2. Расход / выдача под этап</button>
-            <button id="mtoTabLimits" class="mto-tab" type="button" onclick="setMtoTab('limits')">3. Лимиты этапов</button>
+            <button id="mtoTabIssue" class="mto-tab" type="button" onclick="setMtoTab('issue')">2. Расход / выдача</button>
+            <button id="mtoTabLimits" class="mto-tab" type="button" onclick="setMtoTab('limits')">3. Лимиты циклов</button>
             <button id="mtoTabDocs" class="mto-tab" type="button" onclick="setMtoTab('docs')">4. Накладные</button>
           </div>
           <span id="mtoContextPill" class="pill mto-pill"></span>
@@ -440,10 +455,10 @@
 
         <div id="mtoPane-stock">
           <div class="grid-2" style="margin-bottom:10px;">
-            <input id="stockName" placeholder="Наименование / размер (например: Арматура Ø12)" />
+            <input id="stockName" placeholder="Любое наименование (бетон, опалубка, анкер...)" />
             <div class="row">
-              <input id="stockQty" type="number" step="0.1" placeholder="Кол-во" style="width:105px;" />
-              <input id="stockUnit" value="т" placeholder="Ед." style="width:70px;" />
+              <input id="stockQty" type="number" step="0.01" placeholder="Кол-во" style="width:105px;" />
+              <input id="stockUnit" placeholder="Ед. (т, м³, шт)" style="width:100px;" />
               <select id="stockSource">
                 <option value="давальческое">Давальческое</option>
                 <option value="закуп">Закуп</option>
@@ -456,7 +471,7 @@
           </div>
           <div class="row" style="margin-bottom:12px;">
             <button id="addStockBtn" class="ok" type="button">+ Оприходовать на склад</button>
-            <span class="pill">Приход общий — задержка считается автоматически</span>
+            <span class="pill">Свободный ввод — сразу в графиках</span>
           </div>
           <div id="stockList"></div>
           <h3 style="margin:12px 0 8px;">Журнал доставок и задержек</h3>
@@ -469,8 +484,8 @@
             <select id="issueStockSelect"></select>
           </div>
           <div class="grid-2" style="margin-bottom:10px;">
-            <input id="issueQty" type="number" step="0.1" placeholder="Кол-во к выдаче" />
-            <input id="issueNote" placeholder="Узел / оси / примечание (например: оси А1–А4)" />
+            <input id="issueQty" type="number" step="0.01" placeholder="Кол-во к выдаче" />
+            <input id="issueNote" placeholder="Узел / оси / примечание" />
           </div>
           <div class="row" style="margin-bottom:12px;">
             <button id="createIssueBtn" class="primary" type="button">Выдать со склада (ждёт «Принял прораб»)</button>
@@ -478,16 +493,18 @@
           </div>
           <h3 style="margin:0 0 8px;">Выдачи на проверке / приёмке прораба</h3>
           <div id="issuePendingList"></div>
+          <h3 style="margin:14px 0 8px;">Фактический расход по позициям</h3>
+          <div id="issueFactSummary"></div>
         </div>
 
         <div id="mtoPane-limits" class="hidden">
           <div class="grid-2" style="margin-bottom:10px;">
             <select id="limitStageSelect"></select>
-            <input id="limitMatName" placeholder="Материал / размер (например: Арматура Ø12)" />
+            <input id="limitMatName" placeholder="Любой материал (вводится вручную)" />
           </div>
           <div class="row" style="margin-bottom:12px;">
-            <input id="limitQty" type="number" step="0.1" placeholder="Лимит по проекту" style="width:160px;" />
-            <input id="limitUnit" value="т" style="width:80px;" />
+            <input id="limitQty" type="number" step="0.01" placeholder="Лимит по циклу" style="width:160px;" />
+            <input id="limitUnit" placeholder="Ед." style="width:90px;" />
             <button id="saveLimitBtn" class="primary" type="button">Задать / обновить лимит</button>
           </div>
           <div id="limitsList"></div>
@@ -668,7 +685,7 @@
         <option value="PRORAB">Прораб / ИТР (рабочий слот)</option>
         <option value="MTO">МТО (рабочий слот)</option>
         <option value="SUPERVISOR">Технадзор (рабочий слот)</option>
-        <option value="VIEWER">Заказчик / СМР-мониторинг (1 в базе, 2 с 4+)</option>
+        <option value="VIEWER">СМР-мониторинг (1 в базе, 2 с 4+)</option>
       </select>
       <div id="memberModalHint" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></div>
       <div class="row" style="justify-content:flex-end;">
@@ -679,7 +696,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_8stages_mto_uz_v12";
+    const STORAGE_KEY = "stroy_ai_pro_8stages_mto_uz_v13";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     function toNewUzLatin(str) {
@@ -777,15 +794,15 @@
       }
     };
 
-    const STAGES_DATA = [
-      { elevFrom: "-3.200", elevTo: "0.000", defaultContour: "earth", factVol: 95, planDays: 25, factDays: 25, labels: { ru: "Нулевой цикл (ниже нуля)", uz: "Nolinçi sikl", en: "Zero Cycle" }, contours: [{ id: "earth", label: "1. Земляные работы" }, { id: "construct", label: "2. Конструктив подземных уровней" }] },
-      { elevFrom: "-1.200", elevTo: "0.000", defaultContour: "construct", factVol: 82, planDays: 20, factDays: 22, labels: { ru: "Цоколь", uz: "Sokol", en: "Basement" }, contours: [{ id: "construct", label: "Конструктив и перекрытия" }, { id: "install", label: "Монтаж дверей" }, { id: "finish", label: "Отделка и укладка" }] },
-      { elevFrom: "0.000", elevTo: "12.600", defaultContour: "finish", factVol: 58, planDays: 45, factDays: 50, labels: { ru: "Типовые этажи", uz: "Tipoviy qavatlar", en: "Typical Floors" }, contours: [{ id: "finish", label: "Отделка / ГКЛ / плитка" }, { id: "install", label: "Монтаж проёмов" }, { id: "construct", label: "Конструктив" }] },
-      { elevFrom: "12.600", elevTo: "16.200", defaultContour: "finish", factVol: 25, planDays: 20, factDays: 20, labels: { ru: "Мансарда / Верх", uz: "Mansarda", en: "Attic" }, contours: [{ id: "finish", label: "Отделка" }, { id: "install", label: "Монтаж" }] },
-      { elevFrom: "15.800", elevTo: "18.500", defaultContour: "roof", factVol: 40, planDays: 18, factDays: 21, labels: { ru: "Кровля", uz: "Tom yopiş", en: "Roofing" }, contours: [{ id: "roof", label: "Кровельный контур" }, { id: "install", label: "Люки и доборы" }] },
-      { elevFrom: "-2.800", elevTo: "16.000", defaultContour: "nets", factVol: 65, planDays: 30, factDays: 33, labels: { ru: "Инженерные сети", uz: "Muhandislik tarmoqlari", en: "MEP Networks" }, contours: [{ id: "nets", label: "Вводы и стояки" }] },
-      { elevFrom: "0.000", elevTo: "17.400", defaultContour: "facade", factVol: 30, planDays: 35, factDays: 35, labels: { ru: "Фасады", uz: "Fasadlar", en: "Facades" }, contours: [{ id: "facade", label: "Облицовка и узлы" }] },
-      { elevFrom: "-0.600", elevTo: "0.400", defaultContour: "site", factVol: 15, planDays: 20, factDays: 20, labels: { ru: "Благоустройство", uz: "Obodonlaştiriş", en: "Site Works" }, contours: [{ id: "site", label: "Покрытия и дренаж" }] }
+    const BASE_STAGES = [
+      { elevFrom: "-3.200", elevTo: "0.000", defaultContour: "earth", factVol: 95, planDays: 25, factDays: 25, title: "Нулевой цикл (ниже нуля)", contours: [{ id: "earth", label: "1. Земляные работы" }, { id: "construct", label: "2. Конструктив подземных уровней" }] },
+      { elevFrom: "-1.200", elevTo: "0.000", defaultContour: "construct", factVol: 82, planDays: 20, factDays: 22, title: "Цоколь", contours: [{ id: "construct", label: "Конструктив и перекрытия" }, { id: "install", label: "Монтаж дверей" }, { id: "finish", label: "Отделка и укладка" }] },
+      { elevFrom: "0.000", elevTo: "12.600", defaultContour: "finish", factVol: 58, planDays: 45, factDays: 50, title: "Типовые этажи", contours: [{ id: "finish", label: "Отделка / ГКЛ / плитка" }, { id: "install", label: "Монтаж проёмов" }, { id: "construct", label: "Конструктив" }] },
+      { elevFrom: "12.600", elevTo: "16.200", defaultContour: "finish", factVol: 25, planDays: 20, factDays: 20, title: "Мансарда / Верх", contours: [{ id: "finish", label: "Отделка" }, { id: "install", label: "Монтаж" }] },
+      { elevFrom: "15.800", elevTo: "18.500", defaultContour: "roof", factVol: 40, planDays: 18, factDays: 21, title: "Кровля", contours: [{ id: "roof", label: "Кровельный контур" }, { id: "install", label: "Люки и доборы" }] },
+      { elevFrom: "-2.800", elevTo: "16.000", defaultContour: "nets", factVol: 65, planDays: 30, factDays: 33, title: "Инженерные сети", contours: [{ id: "nets", label: "Вводы и стояки" }] },
+      { elevFrom: "0.000", elevTo: "17.400", defaultContour: "facade", factVol: 30, planDays: 35, factDays: 35, title: "Фасады", contours: [{ id: "facade", label: "Облицовка и узлы" }] },
+      { elevFrom: "-0.600", elevTo: "0.400", defaultContour: "site", factVol: 15, planDays: 20, factDays: 20, title: "Благоустройство", contours: [{ id: "site", label: "Покрытия и дренаж" }] }
     ];
 
     const NETWORKS = [
@@ -817,27 +834,19 @@
         stageClosed: false, dwgLayer: "plan", consStep: 1, lastParsedRaw: "", masterToken: "", gasnUrl: "",
         profile: { org: "", inn: "", site: "", addr: "", client: "", actor: "" },
         invites: [],
+        cycles: BASE_STAGES.map(s => ({ title: s.title, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays })),
         journal: [{ stageIdx: 0, contourId: "earth", axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "Проверка осей.", signed: false, std: STANDARD_VERSION }],
         ksRecords: [
-          { doc: "КС-2 / КС-3 №1", stage: "Нулевой цикл (ниже нуля)", volPct: 95, status: "Принято по объёму" },
-          { doc: "КС-2 / КС-3 №2", stage: "Цоколь", volPct: 82, status: "В работе" }
+          { doc: "КС-2 / КС-3 №1", stageIdx: 0, volPct: 95, status: "Принято по объёму" },
+          { doc: "КС-2 / КС-3 №2", stageIdx: 1, volPct: 82, status: "В работе" }
         ],
-        stock: [
-          { id: "s-arm12", name: "Арматура Ø12", qty: 24, unit: "т", source: "давальческое" },
-          { id: "s-wire", name: "Проволока вязальная", qty: 400, unit: "кг", source: "закуп" }
-        ],
-        deliveries: [
-          { name: "Арматура Ø12", qty: 24, unit: "т", source: "давальческое", planDate: "2026-12-10", factDate: "2026-12-13", delayDays: 3 },
-          { name: "Проволока вязальная", qty: 400, unit: "кг", source: "закуп", planDate: "2026-12-15", factDate: "2026-12-15", delayDays: 0 }
-        ],
-        stageLimits: [
-          { stageIdx: 0, name: "Арматура Ø12", limit: 20, issued: 12, unit: "т" },
-          { stageIdx: 0, name: "Проволока вязальная", limit: 300, issued: 260, unit: "кг" }
-        ],
+        stock: [],
+        deliveries: [],
+        stageLimits: [],
         issuePending: [],
         mtoDocs: [],
         sheetIdx: 0, approvals: [],
-        itrChat: [{ roleIdx: 3, text: "Контур готов. Приход/расход МТО по лимитам этапов." }],
+        itrChat: [{ roleIdx: 3, text: "Контур готов. МТО вносит любые позиции без ограничений." }],
         aiMemoryNotes: []
       };
     }
@@ -850,11 +859,12 @@
         const merged = Object.assign(base, p, {
           profile: Object.assign(base.profile, p.profile || {}),
           invites: Array.isArray(p.invites) ? p.invites : [],
+          cycles: Array.isArray(p.cycles) && p.cycles.length === 8 ? p.cycles : base.cycles,
           journal: Array.isArray(p.journal) && p.journal.length ? p.journal : base.journal,
           ksRecords: Array.isArray(p.ksRecords) && p.ksRecords.length ? p.ksRecords : base.ksRecords,
-          stock: Array.isArray(p.stock) ? p.stock : base.stock,
-          deliveries: Array.isArray(p.deliveries) ? p.deliveries : base.deliveries,
-          stageLimits: Array.isArray(p.stageLimits) ? p.stageLimits : base.stageLimits,
+          stock: Array.isArray(p.stock) ? p.stock : [],
+          deliveries: Array.isArray(p.deliveries) ? p.deliveries : [],
+          stageLimits: Array.isArray(p.stageLimits) ? p.stageLimits : [],
           issuePending: Array.isArray(p.issuePending) ? p.issuePending : [],
           mtoDocs: Array.isArray(p.mtoDocs) ? p.mtoDocs : [],
           approvals: Array.isArray(p.approvals) ? p.approvals : [],
@@ -875,6 +885,28 @@
     const dict = () => I18N[state.lang] || I18N.ru;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let activeRec = null;
+
+    function getCycleTitle(idx) {
+      const c = state.cycles[idx];
+      const base = BASE_STAGES[idx]?.title || `Цикл ${idx + 1}`;
+      const raw = (c && c.title) ? c.title : base;
+      return state.lang === "uz" ? toNewUzLatin(raw) : raw;
+    }
+
+    function getStageMeta(idx) {
+      const b = BASE_STAGES[idx] || BASE_STAGES[0];
+      const c = state.cycles[idx] || {};
+      return {
+        title: getCycleTitle(idx),
+        elevFrom: c.elevFrom || b.elevFrom,
+        elevTo: c.elevTo || b.elevTo,
+        defaultContour: b.defaultContour,
+        factVol: Number(c.factVol ?? b.factVol),
+        planDays: Number(c.planDays ?? b.planDays),
+        factDays: Number(c.factDays ?? b.factDays),
+        contours: b.contours
+      };
+    }
 
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
     function getGeoBinding() {
@@ -913,45 +945,65 @@
       $("view-subpage").classList.toggle("hidden", v !== "subpage");
       saveState();
       if (viewer && v === "client-forecast") renderClientForecast();
+      if (!viewer && v === "home") renderHome();
       if (!viewer && v === "stage") renderStage();
       if (v === "subpage") renderSubpage();
     }
 
     function renderCharts() {
-      const stockTotal = state.stock.reduce((a, s) => a + Number(s.qty || 0), 0);
-      const issuedTotal = state.stageLimits.reduce((a, l) => a + Number(l.issued || 0), 0);
-      const reservedTotal = state.issuePending.reduce((a, x) => a + Number(x.qty || 0), 0);
-      const maxFlow = Math.max(1, stockTotal, issuedTotal, reservedTotal);
-      const bars = [
-        { label: "Приход/Склад", val: stockTotal, color: "#16a34a" },
-        { label: "Расход (факт)", val: issuedTotal, color: "#3b82f6" },
-        { label: "Резерв", val: reservedTotal, color: "#eab308" }
-      ];
-      $("chartStockFlow").innerHTML = `<svg viewBox="0 0 360 140" width="100%" height="140">` +
-        bars.map((b, i) => {
-          const h = Math.round((b.val / maxFlow) * 85);
-          const x = 35 + i * 105;
-          const y = 105 - h;
-          return `<rect x="${x}" y="${y}" width="64" height="${h}" rx="6" fill="${b.color}" />
-            <text x="${x + 32}" y="124" fill="#cbd5e1" font-size="11" text-anchor="middle">${b.label}</text>
-            <text x="${x + 32}" y="${Math.max(14, y - 5)}" fill="#fff" font-size="11" text-anchor="middle">${b.val}</text>`;
-        }).join("") + `</svg>`;
+      const stockMap = new Map();
+      state.stock.forEach(s => {
+        const key = s.name.trim();
+        const cur = stockMap.get(key) || { name: key, stock: 0, issued: 0, reserved: 0, unit: s.unit || "" };
+        cur.stock = +(cur.stock + Number(s.qty || 0)).toFixed(2);
+        cur.reserved = +(cur.reserved + reservedByStockId(s.id)).toFixed(2);
+        stockMap.set(key, cur);
+      });
+      state.stageLimits.forEach(l => {
+        const key = l.name.trim();
+        const cur = stockMap.get(key) || { name: key, stock: 0, issued: 0, reserved: 0, unit: l.unit || "" };
+        cur.issued = +(cur.issued + Number(l.issued || 0)).toFixed(2);
+        stockMap.set(key, cur);
+      });
+      const items = Array.from(stockMap.values());
+      if (!items.length) {
+        $("chartStockFlow").innerHTML = `<div style="color:var(--muted); font-size:13px; padding:12px;">МТО ещё не внёс позиции на склад/лимиты.</div>`;
+      } else {
+        const maxVal = Math.max(1, ...items.map(it => Math.max(it.stock, it.issued, it.reserved)));
+        const w = Math.max(360, items.length * 92 + 40);
+        $("chartStockFlow").innerHTML = `<svg viewBox="0 0 ${w} 150" width="${w}" height="150">` +
+          items.map((it, i) => {
+            const x = 24 + i * 92;
+            const hS = Math.round((it.stock / maxVal) * 85);
+            const hI = Math.round((it.issued / maxVal) * 85);
+            return `<rect x="${x}" y="${110 - hS}" width="28" height="${hS}" rx="4" fill="#16a34a" />
+              <rect x="${x + 32}" y="${110 - hI}" width="28" height="${hI}" rx="4" fill="#3b82f6" />
+              <text x="${x + 30}" y="128" fill="#cbd5e1" font-size="10" text-anchor="middle">${it.name.slice(0, 11)}</text>
+              <text x="${x + 30}" y="142" fill="#9fb0c5" font-size="9" text-anchor="middle">С:${it.stock} Р:${it.issued}</text>`;
+          }).join("") + `</svg>`;
+      }
 
-      const dels = state.deliveries.slice(0, 5);
-      const maxDel = Math.max(1, ...dels.map(d => Number(d.delayDays || 0)));
-      $("chartDelays").innerHTML = `<svg viewBox="0 0 360 140" width="100%" height="140">` +
-        dels.map((d, i) => {
-          const h = Math.max(6, Math.round((Number(d.delayDays || 0) / maxDel) * 80));
-          const x = 22 + i * 66;
-          const y = 105 - h;
-          const col = d.delayDays > 0 ? "#dc2626" : "#16a34a";
-          return `<rect x="${x}" y="${y}" width="42" height="${h}" rx="5" fill="${col}" />
-            <text x="${x + 21}" y="124" fill="#9fb0c5" font-size="10" text-anchor="middle">${(d.name || "").slice(0, 7)}</text>
-            <text x="${x + 21}" y="${Math.max(14, y - 5)}" fill="#fff" font-size="11" text-anchor="middle">+${d.delayDays || 0}д</text>`;
-        }).join("") + `</svg>`;
+      const dels = state.deliveries;
+      if (!dels.length) {
+        $("chartDelays").innerHTML = `<div style="color:var(--muted); font-size:13px; padding:12px;">Поставок пока нет.</div>`;
+      } else {
+        const maxDel = Math.max(1, ...dels.map(d => Number(d.delayDays || 0)));
+        const w = Math.max(360, dels.length * 76 + 30);
+        $("chartDelays").innerHTML = `<svg viewBox="0 0 ${w} 145" width="${w}" height="145">` +
+          dels.map((d, i) => {
+            const h = Math.max(6, Math.round((Number(d.delayDays || 0) / maxDel) * 80));
+            const x = 22 + i * 76;
+            const y = 105 - h;
+            const col = d.delayDays > 0 ? "#dc2626" : "#16a34a";
+            return `<rect x="${x}" y="${y}" width="44" height="${h}" rx="5" fill="${col}" />
+              <text x="${x + 22}" y="124" fill="#9fb0c5" font-size="10" text-anchor="middle">${(d.name || "").slice(0, 9)}</text>
+              <text x="${x + 22}" y="${Math.max(14, y - 5)}" fill="#fff" font-size="11" text-anchor="middle">+${d.delayDays || 0}д</text>`;
+          }).join("") + `</svg>`;
+      }
 
-      const pts = STAGES_DATA.map((st, i) => {
-        const x = 28 + i * 96;
+      const pts = BASE_STAGES.map((_, i) => {
+        const st = getStageMeta(i);
+        const x = 35 + i * 96;
         const yFact = 115 - Math.round((st.factVol / 100) * 88);
         const yFore = 115 - Math.round((Math.min(100, st.factVol + 15) / 100) * 88);
         return { x, yFact, yFore, label: `0${i + 1}`, delay: Math.max(0, st.factDays - st.planDays) };
@@ -968,7 +1020,8 @@
     }
 
     function renderClientForecast() {
-      const avgFact = Math.round(STAGES_DATA.reduce((a, s) => a + s.factVol, 0) / STAGES_DATA.length);
+      const metas = BASE_STAGES.map((_, i) => getStageMeta(i));
+      const avgFact = Math.round(metas.reduce((a, s) => a + s.factVol, 0) / metas.length);
       const overLimits = state.stageLimits.filter(l => l.issued > l.limit).length;
       const maxDelay = Math.max(0, ...state.deliveries.map(d => Number(d.delayDays || 0)));
       const paceLabel = avgFact >= 50 ? "Стабильный (A-)" : "Умеренный (B)";
@@ -993,13 +1046,13 @@
 
       renderCharts();
 
-      $("clientStageRatings").innerHTML = STAGES_DATA.map((st, i) => {
+      $("clientStageRatings").innerHTML = metas.map((st, i) => {
         const forecastDelta = Math.min(100, st.factVol + 15);
         const lag = Math.max(0, st.factDays - st.planDays);
         return `
           <div style="margin-bottom:10px; padding:10px; border-radius:10px; background:var(--panel-2);">
             <div class="row" style="justify-content:space-between;">
-              <b>0${i + 1}. ${st.labels.ru}</b>
+              <b>0${i + 1}. ${st.title}</b>
               <span class="pill">Факт: ${st.factVol}% → Прогноз: ${forecastDelta}% ${lag ? "• +" + lag + " дн." : "• в срок"}</span>
             </div>
             <div class="bar-wrap"><div class="bar-fill" style="width:${st.factVol}%;"></div></div>
@@ -1007,14 +1060,15 @@
         `;
       }).join("");
 
-      $("clientMtoForecast").innerHTML =
-        state.stock.map(s => `<div class="msg"><b>Склад:</b> ${s.name} — <b>${s.qty} ${s.unit}</b> (${s.source}, резерв: ${reservedByStockId(s.id)})</div>`).join("") +
-        state.stageLimits.map(l => {
-          const rem = +(l.limit - l.issued).toFixed(2);
-          const cls = rem < 0 ? "bad-pill" : (rem / Math.max(1, l.limit) <= 0.2 ? "warn-pill" : "ok-pill");
-          const stName = STAGES_DATA[l.stageIdx]?.labels.ru || `Этап ${l.stageIdx + 1}`;
-          return `<div class="row msg" style="justify-content:space-between;"><span><b>${stName}:</b> ${l.name} — выдано ${l.issued} / лимит ${l.limit} ${l.unit}</span><span class="pill ${cls}">Остаток: ${rem} ${l.unit}</span></div>`;
-        }).join("");
+      const stockHtml = state.stock.length
+        ? state.stock.map(s => `<div class="msg"><b>Склад:</b> ${s.name} — <b>${s.qty} ${s.unit}</b> (${s.source}, резерв: ${reservedByStockId(s.id)})</div>`).join("")
+        : `<div class="msg" style="color:var(--muted);">Склад пуст — позиции добавляет МТО.</div>`;
+      const limitsHtml = state.stageLimits.map(l => {
+        const rem = +(l.limit - l.issued).toFixed(2);
+        const cls = rem < 0 ? "bad-pill" : (rem / Math.max(1, l.limit) <= 0.2 ? "warn-pill" : "ok-pill");
+        return `<div class="row msg" style="justify-content:space-between;"><span><b>${getCycleTitle(l.stageIdx)}:</b> ${l.name} — выдано ${l.issued} / лимит ${l.limit} ${l.unit}</span><span class="pill ${cls}">Остаток: ${rem} ${l.unit}</span></div>`;
+      }).join("");
+      $("clientMtoForecast").innerHTML = stockHtml + limitsHtml;
     }
 
     window.openSubPage = (page) => {
@@ -1046,9 +1100,10 @@
 
     function renderHome() {
       const box = $("stageList"); box.innerHTML = "";
-      STAGES_DATA.forEach((st, idx) => {
+      BASE_STAGES.forEach((_, idx) => {
+        const st = getStageMeta(idx);
         const b = document.createElement("button"); b.type = "button"; b.className = "stage-card";
-        b.innerHTML = `<span>${st.labels[state.lang] || st.labels.ru}</span><span class="stage-num">0${idx + 1}</span>`;
+        b.innerHTML = `<span>${st.title}</span><span class="stage-num">0${idx + 1}</span>`;
         b.onclick = () => {
           state.stageIdx = idx; state.contour = st.defaultContour; state.stageClosed = false;
           $("elevFrom").value = st.elevFrom; $("elevTo").value = st.elevTo;
@@ -1058,11 +1113,38 @@
         };
         box.appendChild(b);
       });
+
+      $("cycleEditorCard").classList.toggle("hidden", !isDirector() || state.conserved);
+      $("cycleEditorList").innerHTML = state.cycles.map((c, i) => `
+        <div class="row" style="margin-bottom:8px;">
+          <span class="pill">0${i + 1}</span>
+          <input class="cycle-title-input" data-idx="${i}" value="${(c.title || "").replace(/"/g, "&quot;")}" style="flex:1; min-width:220px;" />
+        </div>
+      `).join("");
     }
 
+    $("toggleCycleEditorBtn").onclick = () => {
+      if (!isDirector() || state.conserved) return;
+      $("cycleEditorBody").classList.toggle("hidden");
+    };
+    $("saveCyclesBtn").onclick = () => {
+      if (!isDirector() || state.conserved) return;
+      document.querySelectorAll(".cycle-title-input").forEach(inp => {
+        const i = Number(inp.dataset.idx);
+        const v = inp.value.trim();
+        if (v && state.cycles[i]) state.cycles[i].title = v;
+      });
+      saveState(); renderHome(); renderStage(); renderSubpage();
+    };
+    $("resetCyclesBtn").onclick = () => {
+      if (!isDirector() || state.conserved) return;
+      state.cycles = BASE_STAGES.map(s => ({ title: s.title, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays }));
+      saveState(); renderHome(); renderStage(); renderSubpage();
+    };
+
     function renderStage() {
-      const d = dict(), st = STAGES_DATA[state.stageIdx] || STAGES_DATA[0], geo = getGeoBinding();
-      $("stageTitle").textContent = `${state.stageIdx + 1}. ${st.labels[state.lang] || st.labels.ru}`;
+      const d = dict(), st = getStageMeta(state.stageIdx), geo = getGeoBinding();
+      $("stageTitle").textContent = `${state.stageIdx + 1}. ${st.title}`;
       $("stageStatusPill").textContent = state.stageClosed ? d.statusClosed : d.statusInWork;
       $("geoStatusPill").textContent = geo.valid ? d.geoOk(geo.axes, geo.elevFrom, geo.elevTo) : d.geoMissing;
       $("geoStatusPill").className = geo.valid ? "pill ok-pill" : "pill warn-pill";
@@ -1073,7 +1155,7 @@
       $("stageContours").innerHTML = st.contours.map(c =>
         `<div class="row" style="gap:8px; margin-bottom:8px;">
           <button type="button" class="sub-card" style="margin:0; flex:1;" onclick="state.contour='${c.id}';openSubPage('work');"><span>${c.label}</span><span class="pill">→</span></button>
-          <button type="button" class="mto" onclick="state.stageIdx=${state.stageIdx};state.mtoTab='issue';openSubPage('mto');">Расход этапа</button>
+          <button type="button" class="mto" onclick="state.stageIdx=${state.stageIdx};state.mtoTab='issue';openSubPage('mto');">Расход цикла</button>
         </div>`
       ).join("");
       syncLocks();
@@ -1082,12 +1164,13 @@
     function renderSubpage() {
       const p = state.subpage, d = dict();
       ["work", "ks", "mto", "networks", "dwg", "journal", "approval", "itr", "billing"].forEach(k => $("sub-" + k).classList.toggle("hidden", k !== p));
-      const titles = { work: "Редактор и акты", ks: "КС-2 / КС-3", mto: "МТО — Склад, лимиты и выдача", networks: "Инженерные сети", dwg: "Проект / Факт (DWG)", journal: "Журнал и листы", approval: "На проверке", itr: d.itrTitle, billing: "Подписка" };
+      const titles = { work: "Редактор и акты", ks: "КС-2 / КС-3", mto: "МТО — Склад, расход и лимиты", networks: "Инженерные сети", dwg: "Проект / Факт (DWG)", journal: "Журнал и листы", approval: "На проверке", itr: d.itrTitle, billing: "Подписка" };
       $("subpageTitle").textContent = titles[p] || p;
       $("subpageBadge").textContent = isViewer() ? "СМР-мониторинг" : (p === "billing" ? (state.conserved ? "Архив" : "Активна") : `0${state.stageIdx + 1}`);
       if (p === "work") {
-        const c = STAGES_DATA[state.stageIdx].contours.find(x => x.id === state.contour) || STAGES_DATA[state.stageIdx].contours[0];
-        $("contourHeading").textContent = c.label; $("closeStageBox").classList.toggle("hidden", !state.stageClosed);
+        const meta = getStageMeta(state.stageIdx);
+        const c = meta.contours.find(x => x.id === state.contour) || meta.contours[0];
+        $("contourHeading").textContent = `${meta.title} — ${c.label}`; $("closeStageBox").classList.toggle("hidden", !state.stageClosed);
         $("aiMemoryCount").textContent = `Память: ${state.aiMemoryNotes.length} • Склад: ${state.stock.length}`;
       }
       if (p === "ks") renderKs();
@@ -1107,40 +1190,45 @@
       $("stockList").innerHTML = state.stock.length ? state.stock.map(s => {
         const res = reservedByStockId(s.id);
         return `<div class="msg row" style="justify-content:space-between;"><div><b>${s.name}</b> <span class="pill">${s.source}</span></div><div>Остаток: <b>${s.qty} ${s.unit}</b> (резерв: ${res}, свободно: <b>${+(s.qty - res).toFixed(2)} ${s.unit}</b>)</div></div>`;
-      }).join("") : `<div style="color:var(--muted);">Склад пуст.</div>`;
+      }).join("") : `<div style="color:var(--muted);">Склад пуст — внесите первую позицию выше.</div>`;
 
       $("deliveriesList").innerHTML = state.deliveries.length ? state.deliveries.map(d => {
         const pillCls = d.delayDays > 0 ? "bad-pill" : "ok-pill";
         return `<div class="msg row" style="justify-content:space-between;"><div><b>${d.name}</b> — ${d.qty} ${d.unit} (план: ${d.planDate || "—"}, факт: ${d.factDate || "—"})</div><span class="pill ${pillCls}">${d.delayDays > 0 ? "Задержка +" + d.delayDays + " дн." : "В срок"}</span></div>`;
       }).join("") : `<div style="color:var(--muted);">Записей о доставках нет.</div>`;
 
-      const stageOpts = STAGES_DATA.map((st, i) => `<option value="${i}" ${i === state.stageIdx ? "selected" : ""}>0${i + 1}. ${st.labels.ru}</option>`).join("");
+      const stageOpts = BASE_STAGES.map((_, i) => `<option value="${i}" ${i === state.stageIdx ? "selected" : ""}>0${i + 1}. ${getCycleTitle(i)}</option>`).join("");
       $("issueStageSelect").innerHTML = stageOpts; $("limitStageSelect").innerHTML = stageOpts;
-      $("issueStockSelect").innerHTML = state.stock.map(s => `<option value="${s.id}">${s.name} (свободно ${+(s.qty - reservedByStockId(s.id)).toFixed(2)} ${s.unit})</option>`).join("");
+      $("issueStockSelect").innerHTML = state.stock.length
+        ? state.stock.map(s => `<option value="${s.id}">${s.name} (свободно ${+(s.qty - reservedByStockId(s.id)).toFixed(2)} ${s.unit})</option>`).join("")
+        : `<option value="">Склад пуст</option>`;
       const stIdx = Number($("issueStageSelect").value || 0);
       const stObj = state.stock.find(s => s.id === $("issueStockSelect").value) || state.stock[0];
       const lim = stObj ? findStageLimit(stIdx, stObj.name) : null;
-      $("issueLimitPreview").textContent = lim ? `Лимит этапа: ${lim.issued}/${lim.limit} ${lim.unit} (ост. ${(lim.limit - lim.issued).toFixed(2)})` : "Лимит этапа не задан";
+      $("issueLimitPreview").textContent = lim ? `Лимит цикла: ${lim.issued}/${lim.limit} ${lim.unit} (ост. ${(lim.limit - lim.issued).toFixed(2)})` : "Лимит цикла не задан";
 
       $("issuePendingList").innerHTML = state.issuePending.length ? state.issuePending.map((it, idx) => {
-        const stName = STAGES_DATA[it.stageIdx]?.labels.ru || `Этап ${it.stageIdx + 1}`;
         return `<div class="card" style="background:var(--panel-2);">
           <div class="row" style="justify-content:space-between;"><b>${it.name} — ${it.qty} ${it.unit}</b><span class="pill ${it.overLimit ? "bad-pill" : "warn-pill"}">${it.overLimit ? "СВЕРХ ЛИМИТА" : "Ждёт «Принял прораб»"}</span></div>
-          <div style="font-size:13px; color:var(--muted); margin:6px 0;">Этап: ${stName} • ${it.note || "без примечания"}</div>
+          <div style="font-size:13px; color:var(--muted); margin:6px 0;">Цикл: ${getCycleTitle(it.stageIdx)} • ${it.note || "без примечания"}</div>
           <div class="row"><button class="ok" type="button" ${!canAcceptAsProrab() ? "disabled" : ""} onclick="acceptIssueByProrab(${idx})">Принял прораб (подписать и списать)</button><button class="bad" type="button" ${viewer || state.conserved ? "disabled" : ""} onclick="cancelIssue(${idx})">Отменить</button></div>
         </div>`;
       }).join("") : `<div style="color:var(--muted);">Нет выдач на приёмке.</div>`;
 
+      $("issueFactSummary").innerHTML = state.stageLimits.length
+        ? state.stageLimits.map(l => `<div class="msg row" style="justify-content:space-between;"><span><b>${getCycleTitle(l.stageIdx)}:</b> ${l.name}</span><span>Выдано: <b>${l.issued} / ${l.limit} ${l.unit}</b></span></div>`).join("")
+        : `<div style="color:var(--muted);">Расход появится после приёмки прорабом.</div>`;
+
       $("limitsList").innerHTML = state.stageLimits.length ? state.stageLimits.map(l => {
         const rem = +(l.limit - l.issued).toFixed(2);
         const cls = rem < 0 ? "bad-pill" : (rem / Math.max(1, l.limit) <= 0.2 ? "warn-pill" : "ok-pill");
-        return `<div class="msg row" style="justify-content:space-between;"><div><b>${STAGES_DATA[l.stageIdx]?.labels.ru}:</b> ${l.name} — выдано <b>${l.issued}</b> из <b>${l.limit} ${l.unit}</b></div><span class="pill ${cls}">Остаток: ${rem} ${l.unit}</span></div>`;
+        return `<div class="msg row" style="justify-content:space-between;"><div><b>${getCycleTitle(l.stageIdx)}:</b> ${l.name} — выдано <b>${l.issued}</b> из <b>${l.limit} ${l.unit}</b></div><span class="pill ${cls}">Остаток: ${rem} ${l.unit}</span></div>`;
       }).join("") : `<div style="color:var(--muted);">Лимитов нет.</div>`;
 
       $("mtoDocsList").innerHTML = state.mtoDocs.length ? state.mtoDocs.map(doc => `
         <div class="mono-doc" style="margin-bottom:10px;">
           <h3>Накладная приёма-передачи ${doc.code}</h3>
-          <div><b>Этап:</b> ${doc.stage} | <b>Материал:</b> ${doc.name} (${doc.qty} ${doc.unit})</div>
+          <div><b>Цикл:</b> ${getCycleTitle(doc.stageIdx ?? 0)} | <b>Материал:</b> ${doc.name} (${doc.qty} ${doc.unit})</div>
           <div><b>Остаток лимита:</b> ${doc.remLimit} ${doc.unit} ${doc.overLimit ? "(СВЕРХ ЛИМИТА)" : ""} • <b>Принял:</b> ${doc.acceptedBy} • ${doc.date}</div>
         </div>
       `).join("") : `<div style="color:var(--muted);">Накладных пока нет.</div>`;
@@ -1148,7 +1236,7 @@
 
     $("addStockBtn").onclick = () => {
       if (isViewer() || state.conserved) return;
-      const name = $("stockName").value.trim(), qty = Number($("stockQty").value), unit = ($("stockUnit").value || "шт").trim(), source = $("stockSource").value;
+      const name = $("stockName").value.trim(), qty = Number($("stockQty").value), unit = ($("stockUnit").value || "ед.").trim(), source = $("stockSource").value;
       if (!name || !qty || qty <= 0) return alert("Укажите наименование и количество.");
       const ex = state.stock.find(s => s.name.toLowerCase() === name.toLowerCase() && s.source === source);
       if (ex) ex.qty = +(ex.qty + qty).toFixed(2);
@@ -1163,7 +1251,7 @@
     $("createIssueBtn").onclick = () => {
       if (isViewer() || state.conserved) return;
       const stageIdx = Number($("issueStageSelect").value || 0), stObj = state.stock.find(s => s.id === $("issueStockSelect").value), qty = Number($("issueQty").value);
-      if (!stObj || !qty || qty <= 0) return alert("Выберите материал и количество.");
+      if (!stObj || !qty || qty <= 0) return alert("Выберите материал со склада и количество.");
       const free = +(stObj.qty - reservedByStockId(stObj.id)).toFixed(2);
       if (qty > free) return alert(`Недостаточно свободного остатка (${free} ${stObj.unit}).`);
       const lim = findStageLimit(stageIdx, stObj.name);
@@ -1182,8 +1270,7 @@
       lim.issued = +(lim.issued + it.qty).toFixed(2);
       state.mtoDocs.unshift({
         code: "M11-" + Math.floor(1000 + Math.random() * 9000),
-        stage: STAGES_DATA[it.stageIdx]?.labels.ru || `Этап ${it.stageIdx + 1}`,
-        name: it.name, qty: it.qty, unit: it.unit, source: it.source,
+        stageIdx: it.stageIdx, name: it.name, qty: it.qty, unit: it.unit, source: it.source,
         remLimit: +(lim.limit - lim.issued).toFixed(2), overLimit: lim.issued > lim.limit,
         acceptedBy: state.profile.actor || dict().roles[state.roleIdx], date: new Date().toISOString().slice(0, 16).replace("T", " ")
       });
@@ -1193,7 +1280,7 @@
 
     $("saveLimitBtn").onclick = () => {
       if (isViewer() || state.conserved) return;
-      const stageIdx = Number($("limitStageSelect").value || 0), name = $("limitMatName").value.trim(), limit = Number($("limitQty").value), unit = ($("limitUnit").value || "шт").trim();
+      const stageIdx = Number($("limitStageSelect").value || 0), name = $("limitMatName").value.trim(), limit = Number($("limitQty").value), unit = ($("limitUnit").value || "ед.").trim();
       if (!name || !limit || limit <= 0) return alert("Укажите материал и лимит.");
       const ex = findStageLimit(stageIdx, name);
       if (ex) { ex.limit = limit; ex.unit = unit; } else state.stageLimits.push({ stageIdx, name, limit, issued: 0, unit });
@@ -1201,10 +1288,10 @@
     };
 
     function renderKs() {
-      const rows = state.ksRecords.map((r, i) => `<tr><td>${i + 1}</td><td>${r.doc}</td><td>${r.stage}</td><td>${r.volPct}%</td><td>${r.status}</td></tr>`).join("");
-      $("ksDocView").innerHTML = `<h3>Свод объёмов КС-2 / КС-3 (без бухгалтерии)</h3><div><b>Объект:</b> ${state.profile.site || "—"} • <b>Организация:</b> ${state.profile.org || "—"}</div><table><thead><tr><th>№</th><th>Документ</th><th>Этап</th><th>Готовность</th><th>Статус</th></tr></thead><tbody>${rows}</tbody></table>`;
+      const rows = state.ksRecords.map((r, i) => `<tr><td>${i + 1}</td><td>${r.doc}</td><td>${getCycleTitle(r.stageIdx ?? 0)}</td><td>${r.volPct}%</td><td>${r.status}</td></tr>`).join("");
+      $("ksDocView").innerHTML = `<h3>Свод объёмов КС-2 / КС-3 (без бухгалтерии)</h3><div><b>Объект:</b> ${state.profile.site || "—"} • <b>Организация:</b> ${state.profile.org || "—"}</div><table><thead><tr><th>№</th><th>Документ</th><th>Цикл</th><th>Готовность</th><th>Статус</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
-    $("addKsFromStageBtn").onclick = () => { if (!isViewer() && !state.conserved) { const st = STAGES_DATA[state.stageIdx] || STAGES_DATA[0]; state.ksRecords.unshift({ doc: `КС-2 / КС-3 №${state.ksRecords.length + 1}`, stage: st.labels.ru, volPct: st.factVol, status: "Сформировано по журналу" }); saveState(); renderKs(); } };
+    $("addKsFromStageBtn").onclick = () => { if (!isViewer() && !state.conserved) { const st = getStageMeta(state.stageIdx); state.ksRecords.unshift({ doc: `КС-2 / КС-3 №${state.ksRecords.length + 1}`, stageIdx: state.stageIdx, volPct: st.factVol, status: "Сформировано по журналу" }); saveState(); renderKs(); } };
 
     function renderNetworks() {
       const net = NETWORKS.find(n => n.id === state.selectedNet) || NETWORKS[0], fl = FLOORS.find(f => f.id === state.selectedFloor) || FLOORS[0];
@@ -1228,7 +1315,7 @@
     function renderJournal() {
       const d = dict(), total = Math.max(1, state.journal.length); state.sheetIdx = Math.min(state.sheetIdx, total - 1); const item = state.journal[state.sheetIdx];
       $("sheetCounter").textContent = d.sheetCounter(state.sheetIdx + 1, total);
-      $("journalSheetView").innerHTML = item ? `<h3>#${state.sheetIdx + 1} (${item.std || STANDARD_VERSION})</h3><div><b>${state.profile.org || "—"}</b> • ${state.profile.site || "—"}</div><div>${item.axes} | ${item.elevFrom}..${item.elevTo}</div><p>${item.text}</p>` : "—";
+      $("journalSheetView").innerHTML = item ? `<h3>#${state.sheetIdx + 1} (${item.std || STANDARD_VERSION})</h3><div><b>${state.profile.org || "—"}</b> • ${getCycleTitle(item.stageIdx ?? 0)}</div><div>${item.axes} | ${item.elevFrom}..${item.elevTo}</div><p>${item.text}</p>` : "—";
       $("sheetSignStatus").textContent = item && item.signed ? d.signed : d.unsigned; syncLocks();
     }
 
@@ -1269,7 +1356,7 @@
       $("topSubBtn").textContent = locked ? d.topSubCons : d.topSub; $("topSubBtn").classList.toggle("conserved", locked);
       $("conservationBanner").style.display = locked ? "block" : "none";
       ["workDesc", "photoInput", "axesInput", "elevFrom", "elevTo", "stockName", "stockQty", "stockUnit", "stockSource", "planDeliveryDate", "factDeliveryDate", "issueQty", "issueNote", "limitMatName", "limitQty", "limitUnit", "orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = viewer || (id === "workDesc" && locked); });
-      ["addStockBtn", "createIssueBtn", "saveLimitBtn", "addKsFromStageBtn", "makeHiddenActBtn", "makeDoneActBtn", "reworkActBtn", "sendToSupervisorBtn", "signSheetBtn", "itrSendBtn", "axesMicBtn", "voiceAttachActBtn", "aiSaveMemoryBtn", "aiAttachMtoBtn", "aiBuildMtoReqBtn", "aiBuildHiddenActBtn", "aiBuildDoneActBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn"].forEach(id => { const el = $(id); if (el) el.disabled = viewer || locked; });
+      ["addStockBtn", "createIssueBtn", "saveLimitBtn", "addKsFromStageBtn", "makeHiddenActBtn", "makeDoneActBtn", "reworkActBtn", "sendToSupervisorBtn", "signSheetBtn", "itrSendBtn", "axesMicBtn", "voiceAttachActBtn", "aiSaveMemoryBtn", "aiAttachMtoBtn", "aiBuildMtoReqBtn", "aiBuildHiddenActBtn", "aiBuildDoneActBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn", "saveCyclesBtn", "resetCyclesBtn"].forEach(id => { const el = $(id); if (el) el.disabled = viewer || locked; });
       $("addToJournalBtn").disabled = locked || viewer || !geo.valid;
       $("finishStageBtn").disabled = locked || viewer || !geo.valid;
     }
@@ -1319,12 +1406,12 @@
     function buildAct(type, customText) {
       if (isViewer() || state.conserved) return;
       const d = dict(), geo = getGeoBinding(); if (!geo.valid) return alert(d.alertNeedGeo);
-      const st = STAGES_DATA[state.stageIdx], rawText = (customText || $("workDesc").value).trim() || st.labels[state.lang];
+      const st = getStageMeta(state.stageIdx), rawText = (customText || $("workDesc").value).trim() || st.title;
       const text = state.lang === "uz" ? toNewUzLatin(rawText) : rawText;
       const qr = "ACT-" + Math.floor(1000 + Math.random() * 9000);
       draftAct = { kind: "act", title: type === "hidden" ? d.makeHiddenActBtn : d.makeDoneActBtn, axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, qr, status: d.statusPending };
       $("actQrPill").textContent = "QR: " + qr;
-      $("actDocBody").innerHTML = `<h3>${draftAct.title} • ${STANDARD_VERSION}</h3><div>${state.profile.org || "—"} • ${state.profile.site || st.labels[state.lang]}</div><div>${geo.axes} | ${geo.elevFrom}..${geo.elevTo}</div><hr style="border-color:#111;" /><p>${text}</p>`;
+      $("actDocBody").innerHTML = `<h3>${draftAct.title} • ${STANDARD_VERSION}</h3><div>${state.profile.org || "—"} • ${st.title}</div><div>${geo.axes} | ${geo.elevFrom}..${geo.elevTo}</div><hr style="border-color:#111;" /><p>${text}</p>`;
       $("actPreviewCard").classList.remove("hidden");
     }
 
