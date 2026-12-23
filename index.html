@@ -270,21 +270,23 @@
   </header>
 
   <main>
-    <!-- Вход по коду / витрина ролей (если не вошёл) -->
     <section id="view-auth" class="hidden">
       <div class="card">
-        <h2 style="margin:0 0 6px;">Участники объекта — вход по подписке и коду</h2>
-        <div style="color:var(--muted); font-size:13px;">
+        <h2 id="authTitle" style="margin:0 0 6px;">Участники объекта — вход по подписке и коду</h2>
+        <div id="authDesc" style="color:var(--muted); font-size:13px;">
           Витрина ролей показана для обзора. Открывается строго роль, оформленная по вашему коду.
         </div>
         <div class="row" style="margin-top:12px;">
-          <input id="codeInput" placeholder="Код (PR-01, NU-01, TN-01, PTO-01, MTO-01, SKL-01, TB-01, DIR-01, ZAK-01)" style="flex:1; min-width:240px;" />
+          <input id="codeInput" placeholder="Код (PR-01, NU-01, TN-01, MTO-01, SKL-01, TB-01, DIR-01, ZAK-01)" style="flex:1; min-width:240px;" />
           <button id="codeLoginBtn" class="ok" type="button">Войти</button>
         </div>
         <div id="codeAuthMsg" class="req-hint hidden"></div>
+        <button id="authAiHelperBtn" class="primary" type="button" style="margin-top:10px; width:100%;">
+          AI-помощник (голос и подсказка)
+        </button>
       </div>
       <div class="card">
-        <h3 style="margin:0 0 8px;">Роли в системе (быстрый тест-код)</h3>
+        <h3 id="demoCodesTitle" style="margin:0 0 8px;">Роли в системе (быстрый тест-код)</h3>
         <div class="row" id="demoCodeButtons"></div>
       </div>
     </section>
@@ -298,15 +300,12 @@
         <h2 style="margin:0 0 6px;">Мониторинг: темп циклов и готовность</h2>
         <div style="color:var(--muted); font-size:13px;">Графики заблокированы от ручного изменения и отражают актуальные названия циклов.</div>
       </div>
-
       <div class="grid-3" id="clientKpis" style="margin-bottom:14px;"></div>
-
       <div class="card">
         <h3 style="margin:0 0 10px;">Темп циклов и прогноз готовности</h3>
         <div id="chartStages" class="chart-locked" style="margin-bottom:10px;"></div>
         <div id="clientStageRatings"></div>
       </div>
-
       <div class="row">
         <button class="gasn" type="button" onclick="openSubPage('dwg')">Проект / Факт (DWG)</button>
         <button class="primary" type="button" onclick="openSubPage('journal')">Журналы и листы</button>
@@ -316,7 +315,6 @@
 
     <section id="view-home" class="hidden">
       <div id="stageList" class="stages-grid"></div>
-
       <div class="card" id="cycleEditorCard" style="margin-top:14px;">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
           <h3 style="margin:0;">Настройка циклов проекта (автообновление везде)</h3>
@@ -343,7 +341,6 @@
           <button id="axesAssistBtn" class="primary" type="button"></button>
           <span id="geoStatusPill" class="pill ok-pill"></span>
         </div>
-
         <div id="axesAssistantPanel" class="ai-box hidden">
           <div class="row" style="justify-content:space-between; margin-bottom:8px;">
             <span id="axesPanelBadge" class="pill ai-pill"></span>
@@ -402,12 +399,11 @@
         <textarea id="workDesc" rows="4" style="width:100%;"></textarea>
         <div id="voiceStatusLine" style="font-size:12px; color:var(--muted); margin-top:4px;"></div>
         <div id="photoThumbs" class="photo-thumbs"></div>
-
+        <div id="roleWorkLockNote" class="req-hint hidden"></div>
         <div class="two-btn-row">
           <button id="voiceSaveDraftBtn" class="primary" type="button">Черновик</button>
           <button id="voiceOpenFormatBtn" class="ok" type="button">Оформление</button>
         </div>
-
         <div id="draftsListWrap" style="margin-top:14px;"></div>
       </div>
 
@@ -466,6 +462,7 @@
           <button id="nextSheetBtn" type="button"></button>
         </div>
         <div id="journalSheetView" class="mono-doc"></div>
+        <div id="roleStampLockNote" class="req-hint hidden"></div>
         <div class="row" style="margin-top:12px;">
           <button id="fixSheetBtn" type="button">Исправить</button>
           <button id="confirmSheetBtn" class="ok" type="button">Подтвердить</button>
@@ -508,22 +505,11 @@
           <button id="subTabMembers" class="sub-menu-btn" type="button" onclick="setSubMenu('members')">Участники и коды</button>
           <button id="subTabProfile" class="sub-menu-btn" type="button" onclick="setSubMenu('profile')">Профиль и GASN</button>
         </div>
-
         <div class="grid-3" style="margin-bottom:12px;">
-          <div class="card" style="margin:0; padding:10px; background:var(--panel-2);">
-            <div style="font-size:12px; color:var(--muted);">Оплачено мес.</div>
-            <div id="paidMonthsVal" class="kpi"></div>
-          </div>
-          <div class="card" style="margin:0; padding:10px; background:var(--panel-2);">
-            <div style="font-size:12px; color:var(--muted);">Консервация</div>
-            <div id="consMonthsVal" class="kpi"></div>
-          </div>
-          <div class="card" style="margin:0; padding:10px; background:var(--panel-2);">
-            <div style="font-size:12px; color:var(--muted);">Слоты / Зрители</div>
-            <div id="seatsKpiVal" class="kpi"></div>
-          </div>
+          <div class="card" style="margin:0; padding:10px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">Оплачено мес.</div><div id="paidMonthsVal" class="kpi"></div></div>
+          <div class="card" style="margin:0; padding:10px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">Консервация</div><div id="consMonthsVal" class="kpi"></div></div>
+          <div class="card" style="margin:0; padding:10px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">Слоты / Зрители</div><div id="seatsKpiVal" class="kpi"></div></div>
         </div>
-
         <div id="subMenu-overview">
           <div class="row" style="margin-bottom:10px;">
             <button id="extendSubBtn" class="ok" type="button">+1 мес.</button>
@@ -537,22 +523,21 @@
           </div>
           <div id="pricingCalc" style="font-size:13px; color:var(--muted);"></div>
         </div>
-
         <div id="subMenu-conservation" class="hidden">
           <p id="consStatusText" style="margin-top:0;"></p>
           <div class="row">
             <button id="openConservationBtn" class="warn" type="button">Консервация (архив)</button>
             <button id="openActivateBtn" class="ok hidden" type="button">Снять консервацию / Активировать</button>
           </div>
+          <div id="consFeedback" class="req-hint hidden"></div>
         </div>
-
         <div id="subMenu-members" class="hidden">
           <div class="row" style="margin-bottom:10px;">
             <button id="openAddMemberBtn" class="primary" type="button">+ Добавить участника</button>
           </div>
+          <div id="membersFeedback" class="req-hint hidden"></div>
           <div id="invitesList"></div>
         </div>
-
         <div id="subMenu-profile" class="hidden">
           <div class="grid-2" style="margin-bottom:10px;">
             <input id="orgNameInput" placeholder="Название компании" />
@@ -583,6 +568,21 @@
     <button id="dockItrBtn" class="dock-btn" type="button">Чат ИТР</button>
     <button id="dockAiVoiceBtn" class="dock-btn ok" type="button">AI голос</button>
     <button id="dockEditorBtn" class="dock-btn primary" type="button">Редактор</button>
+  </div>
+
+  <div id="aiHelperModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <h3 style="margin:0;">AI-помощник (навигатор)</h3>
+        <button type="button" onclick="$('aiHelperModal').style.display='none'">Закрыть</button>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <button id="helperMicBtn" class="ok" type="button">Микрофон</button>
+        <button id="helperStopBtn" class="warn" type="button">Стоп</button>
+      </div>
+      <div id="helperLiveTranscript" class="msg" style="min-height:48px;">Говорите или напишите задачу...</div>
+      <div id="helperReply" class="msg" style="border-color:#60a5fa;">Подсказка появится здесь.</div>
+    </div>
   </div>
 
   <div id="designModal" class="modal-backdrop">
@@ -643,7 +643,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_8stages_uz_v19";
+    const STORAGE_KEY = "stroy_ai_pro_8stages_uz_v20";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     const BASE_JOURNALS = [
@@ -680,6 +680,10 @@
         speechLang: "ru-RU",
         roles: ["Прораб", "МТО", "Технадзор", "Директор", "Нач. участка", "ОТ и ТБ"],
         directorRoleIdx: 3,
+        authTitle: "Участники объекта — вход по подписке и коду",
+        authDesc: "Витрина ролей показана для обзора. Открывается строго роль, оформленная по вашему коду.",
+        demoCodesTitle: "Роли в системе (быстрый тест-код)",
+        codeLoginBtn: "Войти", logoutBtn: "Сменить код",
         btnToMonitoring: "Мониторинг", btnToSmr: "СМР",
         topSub: "Подписка", topSubCons: "Подписка (Архив)",
         conservationBanner: "РЕЖИМ КОНСЕРВАЦИИ (архив). Откройте «Подписка → Консервация» для активации.",
@@ -711,6 +715,10 @@
         speechLang: "uz-UZ",
         roles: ["Prorab", "MTT", "Texnazorat", "Rahbar", "Uçastka boshligʻi", "MH va TX"],
         directorRoleIdx: 3,
+        authTitle: "Obyekt iştrokçilari — obuna va kod orqali kiriş",
+        authDesc: "Rollar vitrinasi faqat tanİŞuv uçun. Faqat kodingizga biriktirilgan rol oçiladi.",
+        demoCodesTitle: "Tizimdagi rollar (tezkor test-kod)",
+        codeLoginBtn: "Kiriş", logoutBtn: "Kodni almişti̇ri̇ş",
         btnToMonitoring: "Monitoring", btnToSmr: "SMR",
         topSub: "Obuna", topSubCons: "Obuna (Arxiv)", conservationBanner: "KONSERVATSIYA REJIMI.",
         dockVoice: "AI ovoz", dockVoiceStop: "Töxtatiş", dockEditor: "Muharrir", dockItr: "ITR çati",
@@ -735,6 +743,10 @@
         speechLang: "en-US",
         roles: ["Foreman", "MTO", "Supervisor", "Director", "Site Mgr", "HSE"],
         directorRoleIdx: 3,
+        authTitle: "Project Members — Subscription & Code Login",
+        authDesc: "Role showcase is read-only. Only the role bound to your code opens.",
+        demoCodesTitle: "Roles (quick test codes)",
+        codeLoginBtn: "Sign in", logoutBtn: "Switch code",
         btnToMonitoring: "Monitoring", btnToSmr: "SMR",
         topSub: "Subscription", topSubCons: "Subscription (Archive)", conservationBanner: "CONSERVATION MODE.",
         dockVoice: "AI Voice", dockVoiceStop: "Stop", dockEditor: "Editor", dockItr: "Eng Chat",
@@ -795,7 +807,7 @@
         view: "auth", subpage: "work", subMenu: "overview",
         stageIdx: 0, contour: "earth", axesOpen: false, axesMode: "voice",
         selectedNet: "sewer", entryMode: "external", selectedFloor: "zero", filterByNetContext: false,
-        conserved: false, frozenMonths: 0, paidMonths: 3, paidWorkSeats: 2, draftSeats: 2, baseSeatPrice: 15,
+        conserved: false, frozenMonths: 0, paidMonths: 3, paidWorkSeats: 6, draftSeats: 6, baseSeatPrice: 15,
         stageClosed: false, dwgLayer: "plan", consStep: 1, lastParsedRaw: "", masterToken: "", gasnUrl: "",
         profile: { org: "", inn: "", site: "", addr: "", client: "", actor: "" },
         invites: [],
@@ -816,7 +828,7 @@
       try {
         const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (!p) return base;
-        const merged = Object.assign(base, p, {
+        return Object.assign(base, p, {
           profile: Object.assign(base.profile, p.profile || {}),
           invites: Array.isArray(p.invites) ? p.invites : [],
           cycles: Array.isArray(p.cycles) && p.cycles.length === 9 ? p.cycles : base.cycles,
@@ -829,7 +841,6 @@
           approvals: Array.isArray(p.approvals) ? p.approvals : [],
           itrChat: Array.isArray(p.itrChat) && p.itrChat.length ? p.itrChat : base.itrChat
         });
-        return merged;
       } catch { return base; }
     }
 
@@ -839,6 +850,7 @@
     const dict = () => I18N[state.lang] || I18N.ru;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let activeRec = null;
+    let helperRec = null;
 
     function getCycleTitle(idx) {
       const c = state.cycles[idx];
@@ -861,8 +873,10 @@
     function nowStamp() { return new Date().toISOString().slice(0, 16).replace("T", " "); }
     function isDirector() { return Boolean(state.session && state.session.roleIdx === dict().directorRoleIdx && !state.session.viewer); }
     function isViewer() { return Boolean(state.session && state.session.viewer); }
+    function isMtoRole() { return Boolean(state.session && state.session.roleIdx === 1); }
+    function canFormatSmr() { return Boolean(state.session && !isViewer() && !state.conserved && !isMtoRole()); }
+    function canStampDocs() { return Boolean(state.session && !isViewer() && !state.conserved && [2, 3, 4].includes(state.session.roleIdx)); }
     function canManageBilling() { return !isViewer() && state.session && (state.session.roleIdx === 3 || state.session.roleIdx === 0); }
-    function canApproveDocs() { return !isViewer() && !state.conserved && state.session; }
 
     function showView(v) {
       state.view = v;
@@ -893,7 +907,8 @@
       $("codeAuthMsg").classList.add("hidden");
       saveState();
       applyI18n();
-      showView(user.viewer ? "client-forecast" : "home");
+      showView(user.viewer ? "client-forecast" : (user.roleIdx === 1 ? "subpage" : "home"));
+      if (user.roleIdx === 1 && !user.viewer) { state.subpage = "mto"; renderSubpage(); }
       syncLocks();
     }
 
@@ -930,33 +945,25 @@
     }
 
     $("voiceSaveDraftBtn").onclick = () => {
-      if (isViewer() || state.conserved || !state.session) return;
+      if (!canFormatSmr()) return;
       syncGeoInputs(true);
       const text = guardNewUzText($("workDesc").value.trim());
       if (!text) return;
-      state.voiceDrafts.unshift({
-        ownerCode: state.session.code,
-        text,
-        axes: $("quickAxesInput").value.trim() || "—",
-        elevFrom: $("quickElevFrom").value.trim() || "—",
-        elevTo: $("quickElevTo").value.trim() || "—",
-        date: nowStamp()
-      });
+      state.voiceDrafts.unshift({ ownerCode: state.session.code, text, axes: $("quickAxesInput").value.trim() || "—", elevFrom: $("quickElevFrom").value.trim() || "—", elevTo: $("quickElevTo").value.trim() || "—", date: nowStamp() });
       saveState(); renderDrafts();
     };
-
     $("voiceOpenFormatBtn").onclick = () => {
-      if (isViewer() || !state.session) return;
+      if (!canFormatSmr()) return;
       syncGeoInputs(true); renderDesignModal(); $("designModal").style.display = "flex";
     };
     $("closeDesignModalBtn").onclick = () => { $("designModal").style.display = "none"; };
 
     window.assignVoiceToJournal = (journalTitle) => {
+      if (!canFormatSmr()) return;
       syncGeoInputs(true);
       const text = guardNewUzText($("workDesc").value.trim()) || journalTitle;
       state.journal.push({
-        ownerCode: state.session ? state.session.code : "PR-01",
-        stageIdx: state.stageIdx, contourId: state.contour, journalName: journalTitle,
+        ownerCode: state.session.code, stageIdx: state.stageIdx, contourId: state.contour, journalName: journalTitle,
         axes: $("quickAxesInput").value.trim() || "—", elevFrom: $("quickElevFrom").value.trim() || "—", elevTo: $("quickElevTo").value.trim() || "—",
         text, stamps: [], sentToSupervisor: false, std: STANDARD_VERSION
       });
@@ -985,31 +992,31 @@
         return `<div class="msg row" style="justify-content:space-between; opacity:${arch ? 0.55 : 1};">
           <span><b>${j.title}</b> <span class="pill">${j.kind === "base" ? "базовый" : "директора"}</span> ${arch ? '<span class="pill warn-pill">в архиве</span>' : ""}</span>
           <div class="row">
-            <button type="button" onclick="assignVoiceToJournal('${j.title.replace(/'/g, "\\'")}')">Оформить</button>
-            <button type="button" ${isViewer() || state.conserved ? "disabled" : ""} onclick="toggleArchiveJournal('${j.id}')">${arch ? "Вернуть" : "В архив"}</button>
+            <button type="button" ${!canFormatSmr() ? "disabled" : ""} onclick="assignVoiceToJournal('${j.title.replace(/'/g, "\\'")}')">Оформить</button>
+            <button type="button" ${!isDirector() || state.conserved ? "disabled" : ""} onclick="toggleArchiveJournal('${j.id}')">${arch ? "Вернуть" : "В архив"}</button>
           </div>
         </div>`;
       }).join("");
       const actsBox = $("designActsList"); actsBox.innerHTML = "";
       ["Акт скрытых работ", "Акт выполненных работ", ...state.customActs.map(a => a.title)].forEach(title => {
-        const b = document.createElement("button"); b.type = "button"; b.className = "primary"; b.textContent = title;
+        const b = document.createElement("button"); b.type = "button"; b.className = "primary"; b.disabled = !canFormatSmr(); b.textContent = title;
         b.onclick = () => assignVoiceToAct(title); actsBox.appendChild(b);
       });
     }
 
     window.toggleArchiveJournal = (id) => {
-      if (isViewer() || state.conserved) return;
+      if (!isDirector() || state.conserved) return;
       const idx = state.archivedJournals.indexOf(id);
       if (idx >= 0) state.archivedJournals.splice(idx, 1); else state.archivedJournals.push(id);
       saveState(); renderDesignPage();
     };
-    $("addJournalBtn").onclick = () => { if (!isViewer() && !state.conserved) { const t = guardNewUzText($("newJournalNameInput").value.trim()); if (!t) return; state.customJournals.push({ id: "j-" + Date.now(), title: t }); $("newJournalNameInput").value = ""; saveState(); renderDesignPage(); } };
-    $("addCustomActBtn").onclick = () => { if (!isViewer() && !state.conserved) { const t = guardNewUzText($("newActNameInput").value.trim()); if (!t) return; state.customActs.push({ id: "a-" + Date.now(), title: t }); $("newActNameInput").value = ""; saveState(); renderDesignPage(); } };
+    $("addJournalBtn").onclick = () => { if (isDirector() && !state.conserved) { const t = guardNewUzText($("newJournalNameInput").value.trim()); if (!t) return; state.customJournals.push({ id: "j-" + Date.now(), title: t }); $("newJournalNameInput").value = ""; saveState(); renderDesignPage(); } };
+    $("addCustomActBtn").onclick = () => { if (isDirector() && !state.conserved) { const t = guardNewUzText($("newActNameInput").value.trim()); if (!t) return; state.customActs.push({ id: "a-" + Date.now(), title: t }); $("newActNameInput").value = ""; saveState(); renderDesignPage(); } };
 
     function renderDrafts() {
       const box = $("draftsListWrap"); if (!box) return;
       const code = state.session ? state.session.code : "";
-      const mine = state.voiceDrafts.filter(d => !d.ownerCode || d.ownerCode === code || state.roleIdx === 3);
+      const mine = state.voiceDrafts.filter(d => !d.ownerCode || d.ownerCode === code || isDirector());
       if (!mine.length) { box.innerHTML = ""; return; }
       box.innerHTML = `<h4 style="margin:0 0 6px;">Черновики (${code})</h4>` + mine.slice(0, 5).map((d) => {
         const realIdx = state.voiceDrafts.indexOf(d);
@@ -1027,7 +1034,7 @@
     function renderCharts() {
       const pts = BASE_STAGES.map((_, i) => {
         const st = getStageMeta(i);
-        const x = 35 + i * 86;
+        const x = 35 + i * 82;
         const yFact = 115 - Math.round((st.factVol / 100) * 88);
         const yFore = 115 - Math.round((Math.min(100, st.factVol + 15) / 100) * 88);
         return { x, yFact, yFore, label: `0${i + 1}`, delay: Math.max(0, st.factDays - st.planDays) };
@@ -1038,8 +1045,7 @@
         <line x1="20" y1="115" x2="780" y2="115" stroke="#334155" stroke-width="1" />
         <polyline fill="none" stroke="#60a5fa" stroke-dasharray="6 4" stroke-width="2" points="${polyFore}" />
         <polyline fill="none" stroke="#22c55e" stroke-width="3" points="${polyFact}" />
-        ${pts.map(p => `<circle cx="${p.x}" cy="${p.yFact}" r="5" fill="#22c55e" />
-          <text x="${p.x}" y="135" fill="#cbd5e1" font-size="11" text-anchor="middle">${p.label}${p.delay ? " +" + p.delay + "д" : ""}</text>`).join("")}
+        ${pts.map(p => `<circle cx="${p.x}" cy="${p.yFact}" r="5" fill="#22c55e" /><text x="${p.x}" y="135" fill="#cbd5e1" font-size="11" text-anchor="middle">${p.label}${p.delay ? " +" + p.delay + "д" : ""}</text>`).join("")}
       </svg>`;
     }
 
@@ -1090,7 +1096,6 @@
         };
         box.appendChild(b);
       });
-
       $("cycleEditorCard").classList.toggle("hidden", !isDirector() || state.conserved);
       $("cycleEditorList").innerHTML = state.cycles.map((c, i) => `
         <div class="row" style="margin-bottom:8px;">
@@ -1183,26 +1188,26 @@
         : "—";
       const hasStamp = Boolean(item && item.stamps && item.stamps.length);
       $("sheetSignStatus").textContent = hasStamp ? d.confirmed : d.unsigned;
-      $("sendToSupervisorStep").classList.toggle("hidden", !hasStamp);
+      $("sendToSupervisorStep").classList.toggle("hidden", !hasStamp || !canFormatSmr());
+      $("roleStampLockNote").textContent = canStampDocs() ? "" : "Роль МТО / склада не имеет права ставить штамп ПОДТВЕРЖДЕНО на актах СМР.";
+      $("roleStampLockNote").classList.toggle("hidden", canStampDocs());
       syncLocks();
     }
 
     $("fixSheetBtn").onclick = () => {
-      if (isViewer() || state.conserved) return;
+      if (!canFormatSmr()) return;
       const item = state.journal[state.sheetIdx]; if (!item) return;
       $("workDesc").value = item.text || ""; openSubPage("work");
     };
-
     $("confirmSheetBtn").onclick = () => {
-      if (!canApproveDocs() || !state.session) return;
+      if (!canStampDocs()) return;
       const item = state.journal[state.sheetIdx]; if (!item) return;
       item.stamps = item.stamps || [];
       item.stamps.push({ role: dict().roles[state.session.roleIdx], code: state.session.code, at: nowStamp() });
       saveState(); renderJournal();
     };
-
     $("saveAndSendSupervisorBtn").onclick = () => {
-      if (isViewer() || state.conserved) return;
+      if (!canFormatSmr()) return;
       const item = state.journal[state.sheetIdx]; if (!item) return;
       item.sentToSupervisor = true;
       state.approvals.unshift({
@@ -1215,7 +1220,7 @@
     };
 
     function renderApprovals() {
-      const d = dict(), canDecide = canApproveDocs();
+      const d = dict(), canDecide = canStampDocs();
       $("approvalList").innerHTML = state.approvals.length ? state.approvals.map((doc, i) =>
         `<div class="card"><b>${doc.title}</b> <span class="pill">${doc.status}</span><p>${doc.text}</p>${renderStampsHtml(doc.stamps)}
           <div class="row" style="margin-top:8px;">
@@ -1226,15 +1231,13 @@
       ).join("") : `<p style="color:var(--muted);">${d.noApprovals}</p>`;
     }
     window.decideDoc = (i, s) => {
-      if (!canApproveDocs() || !state.session) return;
+      if (!canStampDocs()) return;
       const doc = state.approvals[i];
       if (s === "confirmed") {
         doc.stamps = doc.stamps || [];
         doc.stamps.push({ role: dict().roles[state.session.roleIdx], code: state.session.code, at: nowStamp() });
         doc.status = dict().confirmed;
-      } else {
-        doc.status = "На доработку";
-      }
+      } else { doc.status = "На доработку"; }
       renderApprovals(); saveState();
     };
 
@@ -1260,6 +1263,8 @@
       $("consStatusText").textContent = state.conserved ? "Статус: Консервация (архив)." : "Статус: Активна.";
       $("openConservationBtn").classList.toggle("hidden", state.conserved); $("openActivateBtn").classList.toggle("hidden", !state.conserved);
       $("openConservationBtn").disabled = !allowed; $("openActivateBtn").disabled = !allowed;
+      $("consFeedback").classList.toggle("hidden", allowed);
+      $("consFeedback").textContent = "Консервация доступна только Директору или Прорабу с правами управления подпиской.";
       $("invitesList").innerHTML = state.invites.length ? state.invites.map((inv, idx) => `<div class="row" style="justify-content:space-between; margin-bottom:6px;"><span><b>${inv.code}</b> — ${inv.role} (${inv.active ? "активен" : "отозван"})</span>${allowed && inv.active ? `<button class="bad" type="button" onclick="revokeInvite(${idx})">Отозвать</button>` : ""}</div>`).join("") : `<div style="color:var(--muted);">Кодов нет.</div>`;
       $("extendSubBtn").disabled = !allowed; $("openAddMemberBtn").disabled = !allowed || state.conserved;
       document.querySelectorAll(".seat-btn").forEach(b => { b.disabled = !allowed; });
@@ -1277,18 +1282,27 @@
       $("directorWindowBtn").textContent = state.directorAsViewer ? d.btnToSmr : d.btnToMonitoring;
       $("viewerBanner").style.display = authed && viewer ? "block" : "none";
       $("dockItrBtn").classList.toggle("hidden", !authed || viewer);
-      $("dockAiVoiceBtn").classList.toggle("hidden", !authed || viewer);
-      $("dockEditorBtn").classList.toggle("hidden", !authed || viewer);
+      $("dockEditorBtn").classList.toggle("hidden", !authed || viewer || isMtoRole());
       $("topSubBtn").classList.toggle("hidden", !authed || viewer);
       $("topSubBtn").textContent = locked ? d.topSubCons : d.topSub; $("topSubBtn").classList.toggle("conserved", locked);
       $("conservationBanner").style.display = authed && locked ? "block" : "none";
-      ["workDesc", "quickAxesInput", "quickElevFrom", "quickElevTo", "newJournalNameInput", "newActNameInput", "photoInput", "axesInput", "elevFrom", "elevTo", "orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = !authed || viewer || (id === "workDesc" && locked); });
-      ["voiceSaveDraftBtn", "voiceOpenFormatBtn", "addJournalBtn", "addCustomActBtn", "fixSheetBtn", "confirmSheetBtn", "saveAndSendSupervisorBtn", "itrSendBtn", "axesMicBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn", "saveCyclesBtn", "resetCyclesBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !authed || viewer || locked; });
+      $("roleWorkLockNote").textContent = isMtoRole() ? "Контур МТО/склада не оформляет акты СМР. Перейдите в раздел «МТО и склад»." : "";
+      $("roleWorkLockNote").classList.toggle("hidden", !isMtoRole());
+      ["workDesc", "quickAxesInput", "quickElevFrom", "quickElevTo", "newJournalNameInput", "newActNameInput", "photoInput", "axesInput", "elevFrom", "elevTo"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
+      ["orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = !authed || viewer; });
+      ["voiceSaveDraftBtn", "voiceOpenFormatBtn", "axesMicBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
+      $("confirmSheetBtn").disabled = !canStampDocs();
+      ["addJournalBtn", "addCustomActBtn", "fixSheetBtn", "saveAndSendSupervisorBtn", "itrSendBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn", "saveCyclesBtn", "resetCyclesBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !authed || viewer || locked; });
     }
 
     function applyI18n() {
       const d = dict();
       $("langSelect").value = state.lang;
+      $("authTitle").textContent = d.authTitle;
+      $("authDesc").textContent = d.authDesc;
+      $("demoCodesTitle").textContent = d.demoCodesTitle;
+      $("codeLoginBtn").textContent = d.codeLoginBtn;
+      $("logoutBtn").textContent = d.logoutBtn;
       $("headerMeta").textContent = state.profile.org ? `• ${state.profile.org}` : "";
       $("conservationBanner").textContent = d.conservationBanner;
       $("dockItrBtn").textContent = d.dockItr; $("dockAiVoiceBtn").textContent = activeRec ? d.dockVoiceStop : d.dockVoice; $("dockEditorBtn").textContent = d.dockEditor;
@@ -1309,8 +1323,36 @@
       $("layerPlanBtn").textContent = "Слой: Проект"; $("layerFactBtn").textContent = "Слой: Факт"; $("dwgSearch").placeholder = "Поиск: V1, K1, E1, G1..."; $("openSleevesProjBtn").textContent = "Гильзы (DWG)";
     }
 
+    function openAiHelper() {
+      $("aiHelperModal").style.display = "flex";
+      if (!state.session) {
+        $("helperReply").textContent = "Введите личный код (например, PR-01 или MTO-01) или нажмите быстрый тест-код ниже, чтобы войти в оплаченную роль.";
+        return;
+      }
+      const r = state.session.roleIdx;
+      if (r === 1) $("helperReply").textContent = "Вы в роли МТО/склад. Акты СМР и штампы вам закрыты — работайте с заявками и приёмкой на складе.";
+      else if (r === 2) $("helperReply").textContent = "Вы в роли Технадзора. Откройте «Журналы и листы» или «На проверке» и ставьте штамп ПОДТВЕРЖДЕНО.";
+      else if (isViewer()) $("helperReply").textContent = "Режим мониторинга: доступны графики темпа, DWG и готовые акты без правки.";
+      else $("helperReply").textContent = `Вы в роли ${state.session.label}. Откройте этап → «Редактор» → «Черновик» или «Оформление».`;
+    }
+    $("authAiHelperBtn").onclick = openAiHelper;
+    $("dockAiVoiceBtn").onclick = openAiHelper;
+    $("helperMicBtn").onclick = () => {
+      if (!SR) { $("helperLiveTranscript").textContent = "Голосовой ввод недоступен в этом браузере."; return; }
+      helperRec = new SR();
+      helperRec.lang = dict().speechLang;
+      helperRec.interimResults = true;
+      helperRec.onresult = (ev) => {
+        const txt = Array.from(ev.results).map(r => r[0].transcript).join("");
+        $("helperLiveTranscript").textContent = guardNewUzText(txt);
+        if (ev.results[ev.results.length - 1].isFinal) openAiHelper();
+      };
+      helperRec.start();
+    };
+    $("helperStopBtn").onclick = () => { try { helperRec?.stop(); } catch {} };
+
     function parseVoice(phrase) {
-      if (isViewer() || state.conserved) return;
+      if (!canFormatSmr()) return;
       const raw = (phrase || "").trim(); if (!raw) return;
       state.lastParsedRaw = guardNewUzText(raw);
       const ax = raw.match(/(?:оси?|axes?|öqlar|o'qlar)\s*([a-zа-яё\d]+\s*[–—-]\s*[a-zа-яё\d]+)/i);
@@ -1324,7 +1366,7 @@
     }
 
     function toggleVoiceRecognition(targetInputId) {
-      if (isViewer() || state.conserved) return;
+      if (!canFormatSmr()) return;
       if (!SR) {
         const p = dict().demoPhrase; const el = $(targetInputId || "workDesc");
         if (el) el.value += (el.value ? " " : "") + p;
@@ -1339,20 +1381,19 @@
 
     $("directorWindowBtn").onclick = () => { if (!isDirector()) return; state.directorAsViewer = !state.directorAsViewer; saveState(); showView(state.directorAsViewer ? "client-forecast" : "home"); syncLocks(); };
     $("backHomeBtn").onclick = () => showView(isViewer() ? "client-forecast" : "home");
-    $("backToStageBtn").onclick = () => showView(isViewer() ? "client-forecast" : "stage");
+    $("backToStageBtn").onclick = () => showView(isViewer() ? "client-forecast" : (isMtoRole() ? "subpage" : "stage"));
     $("topSubBtn").onclick = () => openSubPage("billing");
     $("dockItrBtn").onclick = () => openSubPage("itr");
-    $("dockEditorBtn").onclick = () => { if (!isViewer()) { openSubPage("work"); $("workDesc").focus(); } };
-    $("dockAiVoiceBtn").onclick = () => { if (!isViewer() && !state.conserved) { openSubPage("work"); toggleVoiceRecognition("workDesc"); } };
+    $("dockEditorBtn").onclick = () => { if (canFormatSmr()) { openSubPage("work"); $("workDesc").focus(); } };
     $("axesMicBtn").onclick = () => toggleVoiceRecognition("workDesc");
     $("axesStopBtn").onclick = () => { if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; } };
-    $("langSelect").onchange = (e) => { state.lang = e.target.value; saveState(); applyI18n(); if (state.session) { showView(isViewer() ? "client-forecast" : state.view); } syncLocks(); };
+    $("langSelect").onchange = (e) => { state.lang = e.target.value; saveState(); applyI18n(); renderDemoCodes(); if (state.session) { showView(isViewer() ? "client-forecast" : state.view); } syncLocks(); };
     $("axesAssistBtn").onclick = () => { state.axesOpen = !state.axesOpen; renderStage(); saveState(); };
     $("modeVoiceBtn").onclick = () => { state.axesMode = "voice"; renderStage(); };
     $("modeManualBtn").onclick = () => { state.axesMode = "manual"; renderStage(); };
     $("quickAxesInput").oninput = () => syncGeoInputs(true); $("quickElevFrom").oninput = () => syncGeoInputs(true); $("quickElevTo").oninput = () => syncGeoInputs(true);
     $("axesInput").oninput = () => syncGeoInputs(false); $("elevFrom").oninput = () => syncGeoInputs(false); $("elevTo").oninput = () => syncGeoInputs(false);
-    $("demoGklPhraseBtn").onclick = () => { if (!isViewer() && !state.conserved) { $("workDesc").value = dict().demoPhrase; parseVoice(dict().demoPhrase); openSubPage("work"); } };
+    $("demoGklPhraseBtn").onclick = () => { if (canFormatSmr()) { $("workDesc").value = dict().demoPhrase; parseVoice(dict().demoPhrase); openSubPage("work"); } };
     $("toggleEntryBtn").onclick = () => { if (!isViewer()) { state.entryMode = state.entryMode === "external" ? "internal" : "external"; renderNetworks(); saveState(); } };
     $("openSleevesProjBtn").onclick = () => { state.filterByNetContext = true; openSubPage("dwg"); };
     $("layerPlanBtn").onclick = () => { state.dwgLayer = "plan"; $("layerPlanBtn").classList.add("primary"); $("layerFactBtn").classList.remove("primary"); renderDwg(); };
@@ -1361,7 +1402,7 @@
     $("prevSheetBtn").onclick = () => { state.sheetIdx = Math.max(0, state.sheetIdx - 1); renderJournal(); saveState(); };
     $("nextSheetBtn").onclick = () => { state.sheetIdx = Math.min(state.journal.length - 1, state.sheetIdx + 1); renderJournal(); saveState(); };
     $("itrSendBtn").onclick = () => { if (isViewer() || state.conserved || !state.session) return; const v = guardNewUzText($("itrInput").value.trim()); if (!v) return; state.itrChat.push({ roleIdx: state.session.roleIdx, code: state.session.code, text: v }); $("itrInput").value = ""; renderSubpage(); saveState(); };
-    $("photoInput").onchange = (e) => { if (!isViewer()) Array.from(e.target.files || []).forEach(f => { const u = URL.createObjectURL(f); photos.push(u); const img = document.createElement("img"); img.src = u; $("photoThumbs").appendChild(img); }); };
+    $("photoInput").onchange = (e) => { if (canFormatSmr()) Array.from(e.target.files || []).forEach(f => { const u = URL.createObjectURL(f); photos.push(u); const img = document.createElement("img"); img.src = u; $("photoThumbs").appendChild(img); }); };
 
     $("orgNameInput").value = state.profile.org; $("orgInnInput").value = state.profile.inn; $("siteNameInput").value = state.profile.site;
     $("siteAddrInput").value = state.profile.addr; $("clientNameInput").value = state.profile.client; $("actorFioInput").value = state.profile.actor;
@@ -1370,12 +1411,33 @@
     $("saveProfileBtn").onclick = () => { if (!isViewer()) { state.profile = { org: $("orgNameInput").value.trim(), inn: $("orgInnInput").value.trim(), site: $("siteNameInput").value.trim(), addr: $("siteAddrInput").value.trim(), client: $("clientNameInput").value.trim(), actor: $("actorFioInput").value.trim() }; $("headerMeta").textContent = state.profile.org ? `• ${state.profile.org}` : ""; $("profileSavedNote").textContent = "Сохранено"; saveState(); } };
     $("saveTokenBtn").onclick = () => { if (!isViewer()) { state.masterToken = $("ownerTokenInput").value.trim(); saveState(); } };
     $("saveGasnUrlBtn").onclick = () => { if (!isViewer()) { state.gasnUrl = $("gasnUrlInput").value.trim(); saveState(); } };
-    $("gasnBtn").onclick = () => { if (!state.gasnUrl) { if (!isViewer()) { openSubPage("billing"); setSubMenu("profile"); return alert(dict().gasnMissingAlert); } return; } window.open(state.gasnUrl, "_blank", "noopener,noreferrer"); };
+    $("gasnBtn").onclick = () => { if (!state.gasnUrl) { if (!isViewer() && state.session) { openSubPage("billing"); setSubMenu("profile"); return alert(dict().gasnMissingAlert); } return; } window.open(state.gasnUrl, "_blank", "noopener,noreferrer"); };
     $("extendSubBtn").onclick = () => { if (canManageBilling()) { state.paidMonths += 1; state.conserved = false; saveState(); renderBilling(); syncLocks(); } };
 
-    $("openAddMemberBtn").onclick = () => { if (canManageBilling() && !state.conserved) { $("memberModalHint").textContent = `Рабочих: ${activeWorkSeatsUsed()}/${state.paidWorkSeats}. Зрителей: ${activeViewersUsed()}/${viewerLimit()}.`; $("addMemberModal").style.display = "flex"; } };
+    $("openAddMemberBtn").onclick = () => {
+      if (!canManageBilling()) {
+        $("membersFeedback").textContent = "Добавлять коды может только Директор или Прораб с правами управления подпиской.";
+        $("membersFeedback").classList.remove("hidden");
+        return;
+      }
+      if (state.conserved) return;
+      $("membersFeedback").classList.add("hidden");
+      $("memberModalHint").textContent = `Рабочих: ${activeWorkSeatsUsed()}/${state.paidWorkSeats}. Зрителей: ${activeViewersUsed()}/${viewerLimit()}.`;
+      $("addMemberModal").style.display = "flex";
+    };
     $("closeMemberModalBtn").onclick = () => { $("addMemberModal").style.display = "none"; };
-    $("confirmAddMemberBtn").onclick = () => { if (!canManageBilling()) return; const role = $("newMemberRole").value; if (role === "VIEWER") { if (activeViewersUsed() >= viewerLimit()) return alert("Лимит зрителей исчерпан."); } else if (activeWorkSeatsUsed() >= state.paidWorkSeats) return alert("Нет свободных рабочих слотов."); state.invites.unshift({ code: "STROY-" + Math.random().toString(36).slice(2, 7).toUpperCase(), role, active: true }); $("addMemberModal").style.display = "none"; saveState(); renderBilling(); };
+    $("confirmAddMemberBtn").onclick = () => {
+      if (!canManageBilling()) return;
+      const role = $("newMemberRole").value;
+      if (role === "VIEWER") {
+        if (activeViewersUsed() >= viewerLimit()) { $("membersFeedback").textContent = "Лимит зрителей исчерпан."; $("membersFeedback").classList.remove("hidden"); return; }
+      } else if (activeWorkSeatsUsed() >= state.paidWorkSeats) {
+        $("membersFeedback").textContent = "Нет свободных рабочих слотов — увеличьте слоты в «Тариф и слоты»."; $("membersFeedback").classList.remove("hidden"); return;
+      }
+      state.invites.unshift({ code: "STROY-" + Math.random().toString(36).slice(2, 7).toUpperCase(), role, active: true });
+      $("membersFeedback").classList.add("hidden");
+      $("addMemberModal").style.display = "none"; saveState(); renderBilling();
+    };
 
     $("openConservationBtn").onclick = () => { if (canManageBilling()) { state.consStep = 1; $("consCheck").checked = false; applyI18n(); $("consModal").style.display = "flex"; } };
     $("openActivateBtn").onclick = () => { if (canManageBilling()) { $("actConfirmCheck").checked = false; $("activateModal").style.display = "flex"; } };
