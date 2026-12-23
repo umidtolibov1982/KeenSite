@@ -131,6 +131,8 @@
       border: 1px solid rgba(147, 197, 253, 0.45); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
     .dock-btn { padding: 7px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+    .role-checks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .role-checks label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; background: var(--panel-3); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); }
   </style>
 </head>
 <body>
@@ -187,14 +189,14 @@
         <div id="chartStages" class="chart-locked" style="margin-bottom:10px;"></div>
         <div id="clientStageRatings"></div>
       </div>
-      <div class="row">
+      <div class="row" id="monitoringActionsRow">
         <button id="clientDwgBtn" class="gasn" type="button" onclick="openSubPage('dwg')"></button>
+        <button id="clientJournalBtn" class="primary" type="button" onclick="openSubPage('journal')"></button>
+        <button id="clientApprovalBtn" type="button" onclick="openSubPage('approval')"></button>
+        <button id="clientItrBtn" type="button" onclick="openSubPage('itr')"></button>
       </div>
-    </section>
 
-    <section id="view-home" class="hidden">
-      <div id="stageList" class="stages-grid"></div>
-      <div class="card" id="cycleEditorCard" style="margin-top:14px;">
+      <div class="card" id="directorCyclesCard" style="margin-top:14px;">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
           <h3 id="cycleEditorTitle" style="margin:0;"></h3>
           <button id="toggleCycleEditorBtn" type="button"></button>
@@ -202,11 +204,25 @@
         <div id="cycleEditorBody" class="hidden">
           <div id="cycleEditorList"></div>
           <div class="row" style="margin-top:10px;">
+            <input id="newCycleTitleInput" style="flex:1; min-width:220px;" />
+            <button id="addCycleBtn" class="primary" type="button"></button>
+          </div>
+          <div id="newCycleRolesBox" class="role-checks"></div>
+          <div class="row" style="margin-top:10px;">
             <button id="saveCyclesBtn" class="ok" type="button"></button>
             <button id="resetCyclesBtn" type="button"></button>
           </div>
         </div>
       </div>
+
+      <div class="card" id="directorTasksCard" style="margin-top:14px;">
+        <h3 id="dirTasksTitle" style="margin:0 0 8px;"></h3>
+        <div id="directorTasksList"></div>
+      </div>
+    </section>
+
+    <section id="view-home" class="hidden">
+      <div id="stageList" class="stages-grid"></div>
     </section>
 
     <section id="view-stage" class="hidden">
@@ -268,27 +284,22 @@
       <div id="sub-hse" class="card hidden">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <select id="hseTemplateSelect" aria-label="HSE template">
-            <option value="arrival">Прибытие / инструктаж и объяснения</option>
-            <option value="violation">Нарушение ТБ / предписание / штраф</option>
-            <option value="permit">Допуск / СИЗ (каска, жилет, пояс)</option>
+            <option value="arrival" data-i18n="hseTplArrival">Прибытие / инструктаж и объяснения</option>
+            <option value="violation" data-i18n="hseTplViolation">Нарушение ТБ / предписание / штраф</option>
+            <option value="permit" data-i18n="hseTplPermit">Допуск / СИЗ (каска, жилет, пояс)</option>
           </select>
-          <span class="pill ai-pill">ОТ и ТБ</span>
+          <span class="pill ai-pill" data-i18n="roleTb">ОТ и ТБ</span>
         </div>
-
         <div class="grid-3" style="margin-bottom:8px;">
-          <input id="hsePersonInput" placeholder="ФИО / бригада / кто прибыл" />
-          <input id="hseAreaInput" placeholder="Участок / оси" />
-          <input id="hsePenaltyInput" placeholder="Штраф / мера (если нарушение)" />
+          <input id="hsePersonInput" data-i18n-ph="hsePersonPh" placeholder="ФИО / бригада / кто прибыл" />
+          <input id="hseAreaInput" data-i18n-ph="hseAreaPh" placeholder="Участок / оси" />
+          <input id="hsePenaltyInput" data-i18n-ph="hsePenaltyPh" placeholder="Штраф / мера" />
         </div>
-        <textarea id="hseNotesInput" rows="3" style="width:100%; margin-bottom:8px;" placeholder="Объяснения, замечания, выданные СИЗ..."></textarea>
-        <div class="row">
-          <button id="hseSaveBtn" class="primary" type="button">Оформить запись ОТ и ТБ</button>
-        </div>
-
-        <h4 style="margin:14px 0 6px;">Инструктажи, допуски и объяснения</h4>
+        <textarea id="hseNotesInput" rows="3" style="width:100%; margin-bottom:8px;" data-i18n-ph="hseNotesPh" placeholder="Объяснения, замечания, СИЗ..."></textarea>
+        <div class="row"><button id="hseSaveBtn" class="primary" type="button" data-i18n="hseSaveBtn"></button></div>
+        <h4 style="margin:14px 0 6px;" data-i18n="hseBriefingsHeading">Инструктажи, допуски и объяснения</h4>
         <div id="hseBriefingsList"></div>
-
-        <h4 style="margin:14px 0 6px;">Нарушения, предписания и штрафы</h4>
+        <h4 style="margin:14px 0 6px;" data-i18n="hseViolationsHeading">Нарушения, предписания и штрафы</h4>
         <div id="hseViolationsList"></div>
       </div>
 
@@ -315,9 +326,7 @@
           <button id="voiceSaveDraftBtn" class="primary" type="button"></button>
           <button id="voiceOpenFormatBtn" class="ok" type="button"></button>
         </div>
-        <div class="row" style="margin-top:10px;">
-          <button id="workGasnBtn" class="gasn hidden" type="button"></button>
-        </div>
+        <div class="row" style="margin-top:10px;"><button id="workGasnBtn" class="gasn hidden" type="button"></button></div>
         <div id="draftsListWrap" style="margin-top:14px;"></div>
       </div>
 
@@ -342,10 +351,7 @@
       <div id="sub-networks" class="card hidden">
         <div class="grid-net" id="netTiles" style="margin-bottom:12px;"></div>
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <div>
-            <h3 id="netTitle" style="margin:0;"></h3>
-            <div id="netSubtitle" style="color:var(--muted); font-size:13px;"></div>
-          </div>
+          <div><h3 id="netTitle" style="margin:0;"></h3><div id="netSubtitle" style="color:var(--muted); font-size:13px;"></div></div>
           <button id="toggleEntryBtn" class="primary" type="button"></button>
         </div>
         <div class="row" id="floorButtons" style="margin-bottom:12px;"></div>
@@ -367,6 +373,13 @@
         </div>
         <div class="dwg-box" id="dwgCanvas"><div class="dwg-grid"></div></div>
         <div id="dwgInfo" class="card" style="margin-top:12px; margin-bottom:0;"></div>
+        <div id="directorDwgTaskBox" class="ai-box hidden" style="margin-top:12px;">
+          <div class="row" style="margin-bottom:8px;">
+            <input id="dwgTaskInput" style="flex:1; min-width:200px;" />
+            <select id="dwgTaskRoleSelect"></select>
+            <button id="dwgTaskSaveBtn" class="primary" type="button"></button>
+          </div>
+        </div>
       </div>
 
       <div id="sub-journal" class="card hidden">
@@ -376,9 +389,7 @@
           <button id="nextSheetBtn" type="button"></button>
         </div>
         <div id="journalSheetView" class="mono-doc"></div>
-        <div class="row" style="margin-top:10px;">
-          <input id="supervisorNoteInput" style="flex:1; min-width:220px;" />
-        </div>
+        <div class="row" style="margin-top:10px;"><input id="supervisorNoteInput" style="flex:1; min-width:220px;" /></div>
         <div class="row" style="margin-top:12px;">
           <button id="fixSheetBtn" type="button"></button>
           <button id="confirmSheetBtn" class="ok" type="button"></button>
@@ -400,7 +411,6 @@
           </select>
           <span id="mtoSubRolePill" class="pill ai-pill"></span>
         </div>
-
         <div class="row" style="margin-bottom:8px;">
           <input id="whItemInput" style="flex:1; min-width:190px;" />
           <input id="whQtyInput" type="number" min="1" style="width:110px;" />
@@ -408,7 +418,6 @@
           <button id="whAddBtn" class="ok" type="button"></button>
           <button id="toggleIssueFormBtn" class="primary" type="button"></button>
         </div>
-
         <div id="mtoIssueFormCard" class="ai-box hidden" style="margin-top:10px;">
           <div class="row" style="justify-content:space-between; margin-bottom:8px;">
             <b id="issueFormTitle"></b>
@@ -424,13 +433,10 @@
             <button id="issueCancelBtn" type="button"></button>
           </div>
         </div>
-
         <h4 id="reqHeading" style="margin:12px 0 6px;"></h4>
         <div id="mtoRequestsList"></div>
-
         <h4 id="whHeading" style="margin:14px 0 6px;"></h4>
         <div id="whList"></div>
-
         <h4 id="mtoIssueHeading" style="margin:14px 0 6px;"></h4>
         <div id="mtoIssueList"></div>
       </div>
@@ -483,12 +489,8 @@
         </div>
         <div id="subMenu-profile" class="hidden">
           <div class="grid-2" style="margin-bottom:10px;">
-            <input id="orgNameInput" />
-            <input id="orgInnInput" />
-            <input id="siteNameInput" />
-            <input id="siteAddrInput" />
-            <input id="clientNameInput" />
-            <input id="actorFioInput" />
+            <input id="orgNameInput" /><input id="orgInnInput" /><input id="siteNameInput" />
+            <input id="siteAddrInput" /><input id="clientNameInput" /><input id="actorFioInput" />
           </div>
           <div class="row" style="margin-bottom:10px;"><button id="saveProfileBtn" class="primary" type="button"></button><span id="profileSavedNote" class="pill"></span></div>
           <div class="row" style="margin-bottom:10px;"><input id="ownerTokenInput" type="password" style="flex:1;" /><button id="saveTokenBtn" class="primary" type="button"></button></div>
@@ -568,7 +570,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_v31";
+    const STORAGE_KEY = "stroy_ai_pro_v32";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     const CODE_USERS = {
@@ -607,9 +609,11 @@
         backBtn: "← Назад", prevSheet: "← Лист", nextSheet: "Лист →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Не подтверждён", confirmed: "ПОДТВЕРЖДЕНО", noApprovals: "Нет.",
         confirmBtn: "Подтвердить", rejectBtn: "Отклонить", fixBtn: "Исправить", sendSupervisor: "Передать Технадзору",
-        statusPending: "На проверке", itrTitle: "Чат ИТР", itrInputPh: "Сообщение...", itrSendBtn: "Отправить",
+        statusPending: "На проверке", itrTitle: "Чат ИТР", itrInputPh: "Сообщение / команда...", itrSendBtn: "Отправить",
         stageJournal: "Журналы", stageApproval: "На проверке", stageNetworks: "Инж. сети", stageDwg: "DWG",
         cycleEditorTitle: "Циклы", editCycles: "Изменить", applyBtn: "Применить", resetBtn: "Сброс",
+        newCyclePh: "Новый цикл", addCycleBtn: "+ Цикл", dirTasksTitle: "Задачи по проекту (DWG)",
+        dwgTaskPh: "Задача по проекту...", dwgTaskSaveBtn: "Выдать задачу",
         designTitle: "Оформление", actsTitle: "Акты", addJournal: "+ Журнал", addAct: "+ Акт",
         newJournalPh: "Название журнала", newActPh: "Название акта", closeBtn: "Закрыть", openBtn: "Открыть",
         whItemPh: "Материал", whQtyPh: "Кол-во", whTargetPh: "Участок / этап", whAddBtn: "Принять на склад",
@@ -629,56 +633,64 @@
         consTitle: (s) => `Консервация ${s}/3`, consStep1Desc: "Срок:", consMonths: ["1 мес.", "2 мес.", "3 мес."],
         consStep2Desc: "Приостановка.", consStep3Desc: "Подтверждаю.", consCancel: "Отмена", consNext: "Далее", consConfirm: "Подтвердить",
         actModalTitle: "Активация", actModalDesc: "Вернуть работу.", actModalCheckLabel: "Подтверждаю.", actCancelBtn: "Отмена", actConfirmBtn: "Активировать",
-        demoPhrase: "Оси А1–А2, 0.000..+3.800.", alertCheckCons: "Отметьте подтверждение."
+        demoPhrase: "Оси А1–А2, 0.000..+3.800.", alertCheckCons: "Отметьте подтверждение.",
+        hseTplArrival: "Прибытие / инструктаж и объяснения", hseTplViolation: "Нарушение ТБ / предписание / штраф", hseTplPermit: "Допуск / СИЗ (каска, жилет, пояс)",
+        hsePersonPh: "ФИО / бригада / кто прибыл", hseAreaPh: "Участок / оси", hsePenaltyPh: "Штраф / мера", hseNotesPh: "Объяснения, замечания, СИЗ...",
+        hseSaveBtn: "Оформить запись ОТ и ТБ", hseBriefingsHeading: "Инструктажи, допуски и объяснения", hseViolationsHeading: "Нарушения, предписания и штрафы"
       },
       uz: {
         speechLang: "uz-UZ",
-        roles: ["Prorab", "MTO", "Texnazorat", "Rahbar", "Uchastka boshligi", "MH va TX"],
-        roleProrab: "Prorab", roleNu: "Uchastka boshligi", roleMto: "MTO",
-        roleTn: "Texnazorat", roleTb: "MH va TX", roleDir: "Rahbar", roleZak: "Buyurtmachi",
-        participantsBtn: "Ishtirokchilar", codePh: "Parol / kod", loginBtn: "Kirish", logoutBtn: "Rolni almashtirish",
-        invalidCode: "Kod noto'g'ri.",
+        roles: ["Prorab", "MTO", "Texnazorat", "Direktor", "Uçastka boşligʻi", "MH va TX"],
+        roleProrab: "Prorab", roleNu: "Uçastka boşligʻi", roleMto: "MTO",
+        roleTn: "Texnazorat", roleTb: "MH va TX", roleDir: "Direktor", roleZak: "Buyurtmaçi",
+        participantsBtn: "İştirokçilar", codePh: "Parol / kod", loginBtn: "Kiriş", logoutBtn: "Rolni almaştiriş",
+        invalidCode: "Kod notoʻgʻri.",
         btnToMonitoring: "Monitoring", btnToSmr: "SMR", topSub: "Obuna", topSubCons: "Obuna (Arxiv)",
         conservationBanner: "Konservatsiya rejimi.", viewerBanner: "Monitoring: holat va DWG.",
-        dockVoice: "AI ovoz", dockVoiceStop: "To'xtatish", dockItr: "ITR chati",
-        saveDraft: "Qoralama", openFormat: "Rasmiylashtirish", gasnBtn: "GASN", gasnMissing: "GASN URL yo'q.",
-        journals: ["Umumiy ishlar jurnali", "Beton ishlari jurnali", "Payvandlash ishlari jurnali", "MH va TX jurnali", "Kirish nazorati jurnali"],
-        actHidden: "Yashirin ishlar dalolatnomasi", actDone: "Bajarilgan ishlar dalolatnomasi", actDefect: "Nuqsonlar dalolatnomasi",
-        axesAssistBtn: "O'qlar", axesPanelBadge: "O'qlar", modeVoice: "Ovoz", modeManual: "Qo'lda",
-        axesMicBtn: "Mikrofon", stopBtn: "To'xtatish", demoGklBtn: "Test", axesHintDefault: "O'qlar.",
-        lblAxes: "O'qlar", lblElevFrom: "Dan", lblElevTo: "Gacha",
-        quickAxesPh: "O'qlar", quickElevFromPh: "Dan", quickElevToPh: "Gacha",
-        geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "O'qlar yo'q", geoLockHint: "O'qlarni kiriting.",
-        statusInWork: "Jarayonda", statusClosed: "Yakunlandi", workDescPh: "Ishlar va material sarfi...",
-        matNamePh: "Material (masalan: g'isht)", matQtyPh: "Soni", requestMatBtn: "UBga buyurtma",
-        photoNote: "Faqat joriy sessiya uchun (eksportga kirmaydi).",
+        dockVoice: "AI ovoz", dockVoiceStop: "Toʻxtatiş", dockItr: "İTR çati",
+        saveDraft: "Qoralama", openFormat: "Rasmiylaştiriş", gasnBtn: "GASN", gasnMissing: "GASN URL yoʻq.",
+        journals: ["Umumiy işlar jurnali", "Beton işlari jurnali", "Payvandlaş işlari jurnali", "MH va TX jurnali", "Kiriş nazorati jurnali"],
+        actHidden: "Yaşirin işlar dalolatnomasi", actDone: "Bajarilgan işlar dalolatnomasi", actDefect: "Nuqsonlar dalolatnomasi",
+        axesAssistBtn: "Oʻqlar", axesPanelBadge: "Oʻqlar", modeVoice: "Ovoz", modeManual: "Qoʻlda",
+        axesMicBtn: "Mikrofon", stopBtn: "Toʻxtatiş", demoGklBtn: "Test", axesHintDefault: "Oʻqlar.",
+        lblAxes: "Oʻqlar", lblElevFrom: "Dan", lblElevTo: "Gaça",
+        quickAxesPh: "Oʻqlar", quickElevFromPh: "Dan", quickElevToPh: "Gaça",
+        geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Oʻqlar yoʻq", geoLockHint: "Oʻqlarni kiriting.",
+        statusInWork: "Jarayonda", statusClosed: "Yakunlandi", workDescPh: "İşlar va material sarfi...",
+        matNamePh: "Material (masalan: gʻişt)", matQtyPh: "Soni", requestMatBtn: "UBga buyurtma",
+        photoNote: "Faqat joriy sessiya uçun (eksportga kirmaydi).",
         supervisorNotePh: "Texnazorat izohlari...",
         backBtn: "← Ortga", prevSheet: "← Varaq", nextSheet: "Varaq →", sheetCounter: (i, n) => `${i} / ${n}`,
-        unsigned: "Tasdiqlanmagan", confirmed: "TASDIQLANDI", noApprovals: "Yo'q.",
-        confirmBtn: "Tasdiqlash", rejectBtn: "Rad", fixBtn: "Tuzatish", sendSupervisor: "Texnazoratga yuborish",
-        statusPending: "Tekshiruvda", itrTitle: "ITR chati", itrInputPh: "Xabar...", itrSendBtn: "Yuborish",
-        stageJournal: "Jurnallar", stageApproval: "Tekshiruvda", stageNetworks: "Muhandislik", stageDwg: "DWG",
-        cycleEditorTitle: "Sikllar", editCycles: "O'zgartirish", applyBtn: "Qo'llash", resetBtn: "Tiklash",
-        designTitle: "Rasmiylashtirish", actsTitle: "Dalolatnomalar", addJournal: "+ Jurnal", addAct: "+ Dalolatnoma",
-        newJournalPh: "Jurnal nomi", newActPh: "Dalolatnoma nomi", closeBtn: "Yopish", openBtn: "Ochish",
-        whItemPh: "Material", whQtyPh: "Soni", whTargetPh: "Uchastka / sikl", whAddBtn: "Omborga qabul",
-        issueBtn: "Chiqimga berish", issueFormTitle: "Ombordan chiqimga rasmiylashtirish",
-        issueQtyPh: "Soni", issueTargetPh: "Uchastka / sikl", issueConfirmBtn: "Rasmiylashtirib berish",
-        reqHeading: "Material buyurtmalari", whHeading: "Omborda (kirim)", mtoIssueHeading: "Foydalanish jarayonida",
-        mtoEmpty: "Bo'sh.", transferBtn: "Chiqimga berish", approveReqBtn: "UB tasdig'i",
-        statusReqNu: "UB tasdig'ida", statusReqMto: "MTO berishga tayyor",
-        statusInUse: "Foydalanish jarayonida", statusUsed: "Ishlatildi",
-        monitoringMatTitle: "Materiallar: ombor / jarayonda / ishlatildi",
-        monitoringChartTitle: "Bosqichlar dinamikasi",
-        billingTabs: ["Tarif", "Konservatsiya", "Ishtirokchilar", "Profil"],
-        paidLbl: "To'langan", consLbl: "Konservatsiya", seatsLbl: "O'rinlar",
-        addMemberBtn: "+ Ishtirokchi", createCodeBtn: "Kod yaratish", cancelBtn: "Bekor", saveBtn: "Saqlash",
-        orgPh: "Kompaniya", innPh: "STIR", sitePh: "Obyekt", addrPh: "Manzil", clientPh: "Buyurtmachi", actorPh: "F.I.Sh.",
+        unsigned: "Tasdiqlanmagan", confirmed: "TASDİQLANDİ", noApprovals: "Yoʻq.",
+        confirmBtn: "Tasdiqlaș", rejectBtn: "Rad", fixBtn: "Tuzatiș", sendSupervisor: "Texnazoratga yuboriș",
+        statusPending: "Tekşiruvda", itrTitle: "İTR çati", itrInputPh: "Xabar / buyruq...", itrSendBtn: "Yuboriș",
+        stageJournal: "Jurnallar", stageApproval: "Tekşiruvda", stageNetworks: "Muhandislik", stageDwg: "DWG",
+        cycleEditorTitle: "Sikllar", editCycles: "Oʻzgartiș", applyBtn: "Qoʻllaș", resetBtn: "Tiklaș",
+        newCyclePh: "Yangi sikl", addCycleBtn: "+ Sikl", dirTasksTitle: "Loyiha boʻyiça vazifalar (DWG)",
+        dwgTaskPh: "Loyiha boʻyiça vazifa...", dwgTaskSaveBtn: "Vazifa beriş",
+        designTitle: "Rasmiylaştiriş", actsTitle: "Dalolatnomalar", addJournal: "+ Jurnal", addAct: "+ Dalolatnoma",
+        newJournalPh: "Jurnal nomi", newActPh: "Dalolatnoma nomi", closeBtn: "Yopiș", openBtn: "Oçiș",
+        whItemPh: "Material", whQtyPh: "Soni", whTargetPh: "Uçastka / sikl", whAddBtn: "Omborga qabul",
+        issueBtn: "Çiqimga beriş", issueFormTitle: "Ombordan çiqimga rasmiylaştiriş",
+        issueQtyPh: "Soni", issueTargetPh: "Uçastka / sikl", issueConfirmBtn: "Rasmiylaştirib beriş",
+        reqHeading: "Material buyurtmalari", whHeading: "Omborda (kirim)", mtoIssueHeading: "Foydalaniş jarayonida",
+        mtoEmpty: "Boʻş.", transferBtn: "Çiqimga beriş", approveReqBtn: "UB tasdigʻi",
+        statusReqNu: "UB tasdigʻida", statusReqMto: "MTO berişga tayyor",
+        statusInUse: "Foydalaniş jarayonida", statusUsed: "İşlatildi",
+        monitoringMatTitle: "Materiallar: ombor / jarayonda / işlatildi",
+        monitoringChartTitle: "Bosqiçlar dinamikasi",
+        billingTabs: ["Tarif", "Konservatsiya", "İştirokçilar", "Profil"],
+        paidLbl: "Toʻlangan", consLbl: "Konservatsiya", seatsLbl: "Oʻrinlar",
+        addMemberBtn: "+ İştirokçi", createCodeBtn: "Kod yaratiş", cancelBtn: "Bekor", saveBtn: "Saqlaș",
+        orgPh: "Kompaniya", innPh: "STİR", sitePh: "Obyekt", addrPh: "Manzil", clientPh: "Buyurtmaçi", actorPh: "F.İ.Ş.",
         tokenPh: "Token", gasnUrlPh: "GASN URL",
         consTitle: (s) => `Konservatsiya ${s}/3`, consStep1Desc: "Muddat:", consMonths: ["1 oy", "2 oy", "3 oy"],
-        consStep2Desc: "To'xtatish.", consStep3Desc: "Tasdiqlayman.", consCancel: "Bekor", consNext: "Keyingi", consConfirm: "Tasdiqlash",
-        actModalTitle: "Faollashtirish", actModalDesc: "Faol.", actModalCheckLabel: "Tasdiqlayman.", actCancelBtn: "Bekor", actConfirmBtn: "Faollashtirish",
-        demoPhrase: "A1-A2, 0.000..+3.800.", alertCheckCons: "Tasdiqlang."
+        consStep2Desc: "Toʻxtatiş.", consStep3Desc: "Tasdiqlayman.", consCancel: "Bekor", consNext: "Keyingi", consConfirm: "Tasdiqlaș",
+        actModalTitle: "Faollaştiriş", actModalDesc: "Faol.", actModalCheckLabel: "Tasdiqlayman.", actCancelBtn: "Bekor", actConfirmBtn: "Faollaştiriş",
+        demoPhrase: "A1-A2, 0.000..+3.800.", alertCheckCons: "Tasdiqlań.",
+        hseTplArrival: "Keliş / yoʻriqnoma va tushuntiriş", hseTplViolation: "TX buzilişi / koʻrsatma / jarima", hseTplPermit: "Ruxsat / ŞHVK (kaska, jilet, kamar)",
+        hsePersonPh: "F.İ.Ş. / brigada / kim keldi", hseAreaPh: "Uçastka / oʻqlar", hsePenaltyPh: "Jarima / çora", hseNotesPh: "Tushuntiriş, izoh, ŞHVK...",
+        hseSaveBtn: "MH va TX yozuvini rasmiylaştiriş", hseBriefingsHeading: "Yoʻriqnoma, ruxsat va tushuntirişlar", hseViolationsHeading: "Buzilişlar, koʻrsatmalar va jarimalar"
       },
       en: {
         speechLang: "en-US",
@@ -705,9 +717,11 @@
         backBtn: "← Back", prevSheet: "← Sheet", nextSheet: "Sheet →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Unconfirmed", confirmed: "CONFIRMED", noApprovals: "None.",
         confirmBtn: "Confirm", rejectBtn: "Reject", fixBtn: "Fix", sendSupervisor: "Send to Supervisor",
-        statusPending: "Pending", itrTitle: "Eng Chat", itrInputPh: "Message...", itrSendBtn: "Send",
+        statusPending: "Pending", itrTitle: "Eng Chat", itrInputPh: "Message / command...", itrSendBtn: "Send",
         stageJournal: "Journals", stageApproval: "Review", stageNetworks: "Networks", stageDwg: "DWG",
         cycleEditorTitle: "Cycles", editCycles: "Edit", applyBtn: "Apply", resetBtn: "Reset",
+        newCyclePh: "New cycle", addCycleBtn: "+ Cycle", dirTasksTitle: "Project tasks (DWG)",
+        dwgTaskPh: "Project task...", dwgTaskSaveBtn: "Assign task",
         designTitle: "Formatting", actsTitle: "Acts", addJournal: "+ Journal", addAct: "+ Act",
         newJournalPh: "Journal name", newActPh: "Act name", closeBtn: "Close", openBtn: "Open",
         whItemPh: "Material", whQtyPh: "Qty", whTargetPh: "Section / cycle", whAddBtn: "Receive to stock",
@@ -727,7 +741,10 @@
         consTitle: (s) => `Conservation ${s}/3`, consStep1Desc: "Period:", consMonths: ["1 mo", "2 mo", "3 mo"],
         consStep2Desc: "Paused.", consStep3Desc: "Confirm.", consCancel: "Cancel", consNext: "Next", consConfirm: "Confirm",
         actModalTitle: "Activate", actModalDesc: "Resume.", actModalCheckLabel: "Confirm.", actCancelBtn: "Cancel", actConfirmBtn: "Activate",
-        demoPhrase: "Axes A1-A2, 0.000 to +3.800.", alertCheckCons: "Confirm."
+        demoPhrase: "Axes A1-A2, 0.000 to +3.800.", alertCheckCons: "Confirm.",
+        hseTplArrival: "Arrival / briefing & explanations", hseTplViolation: "HSE violation / notice / fine", hseTplPermit: "Permit / PPE (helmet, vest, harness)",
+        hsePersonPh: "Name / crew / arrived", hseAreaPh: "Area / axes", hsePenaltyPh: "Fine / action", hseNotesPh: "Explanations, notes, PPE...",
+        hseSaveBtn: "Save HSE record", hseBriefingsHeading: "Briefings, permits & explanations", hseViolationsHeading: "Violations, notices & fines"
       }
     };
 
@@ -739,7 +756,7 @@
       { elevFrom: "15.800", elevTo: "18.500", defaultContour: "roof", factVol: 40, planDays: 18, factDays: 21, title: "Кровля", uzTitle: "Tom yopma", enTitle: "Roof", contours: [{ id: "roof", label: "Кровля" }, { id: "install", label: "Доборы" }] },
       { elevFrom: "-2.800", elevTo: "16.000", defaultContour: "nets", factVol: 65, planDays: 30, factDays: 33, title: "Инженерные сети", uzTitle: "Muhandislik tarmoqlari", enTitle: "Utilities", contours: [{ id: "nets", label: "Вводы и стояки" }] },
       { elevFrom: "0.000", elevTo: "17.400", defaultContour: "facade", factVol: 30, planDays: 35, factDays: 35, title: "Фасады", uzTitle: "Fasadlar", enTitle: "Facades", contours: [{ id: "facade", label: "Облицовка" }] },
-      { elevFrom: "-0.600", elevTo: "0.400", defaultContour: "site", factVol: 15, planDays: 20, factDays: 20, title: "Благоустройство", uzTitle: "Obodonlashtirish", enTitle: "Site works", contours: [{ id: "site", label: "Покрытия" }] }
+      { elevFrom: "-0.600", elevTo: "0.400", defaultContour: "site", factVol: 15, planDays: 20, factDays: 20, title: "Благоустройство", uzTitle: "Obodonlaştiriş", enTitle: "Site works", contours: [{ id: "site", label: "Покрытия" }] }
     ];
 
     const NETWORKS = [
@@ -765,7 +782,7 @@
 
     function makeDefaultState() {
       return {
-        session: null, lang: "ru", roleIdx: 0, directorAsViewer: false,
+        session: null, lang: "ru", roleIdx: 0, directorAsSmr: false,
         view: "auth", subpage: "work", subMenu: "overview",
         stageIdx: 0, contour: "earth", axesOpen: false, axesMode: "voice",
         selectedNet: "sewer", entryMode: "external", selectedFloor: "zero", filterByNetContext: false,
@@ -773,7 +790,12 @@
         stageClosed: false, dwgLayer: "plan", consStep: 1, lastParsedRaw: "", masterToken: "", gasnUrl: "",
         profile: { org: "", inn: "", site: "", addr: "", client: "", actor: "" },
         invites: [],
-        cycles: BASE_STAGES.map(s => ({ title: s.title, uzTitle: s.uzTitle, enTitle: s.enTitle, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays })),
+        cycles: BASE_STAGES.map((s, idx) => ({
+          title: s.title, uzTitle: s.uzTitle, enTitle: s.enTitle,
+          elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays,
+          roles: [0, 4, 2, 5], idx
+        })),
+        directorTasks: [],
         journal: [{ ownerCode: "PR-01", stageIdx: 0, contourId: "earth", journalKey: 0, axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "A1-A4", matName: "", matQty: 0, supervisorNote: "", stamps: [], sentToSupervisor: false, std: STANDARD_VERSION }],
         customJournals: [], archivedJournals: [], customActs: [], voiceDrafts: [],
         hseBriefings: [], hseViolations: [],
@@ -788,10 +810,12 @@
         const raw = window.localStorage.getItem(STORAGE_KEY);
         const p = raw ? JSON.parse(raw) : null;
         if (!p || typeof p !== "object") return base;
+        const cycles = Array.isArray(p.cycles) && p.cycles.length ? p.cycles.map((c, i) => Object.assign({ roles: [0, 4, 2, 5] }, BASE_STAGES[i] || BASE_STAGES[0], c)) : base.cycles;
         return Object.assign(base, p, {
           profile: Object.assign(base.profile, p.profile || {}),
           invites: Array.isArray(p.invites) ? p.invites : [],
-          cycles: Array.isArray(p.cycles) && p.cycles.length === BASE_STAGES.length ? p.cycles : base.cycles,
+          cycles,
+          directorTasks: Array.isArray(p.directorTasks) ? p.directorTasks : [],
           journal: Array.isArray(p.journal) && p.journal.length ? p.journal : base.journal,
           customJournals: Array.isArray(p.customJournals) ? p.customJournals : [],
           archivedJournals: Array.isArray(p.archivedJournals) ? p.archivedJournals : [],
@@ -822,8 +846,8 @@
     function getCycleTitle(idx) {
       const c = state.cycles[idx] || {};
       const b = BASE_STAGES[idx] || BASE_STAGES[0];
-      if (state.lang === "uz") return c.uzTitle || b.uzTitle;
-      if (state.lang === "en") return c.enTitle || b.enTitle;
+      if (state.lang === "uz") return c.uzTitle || b.uzTitle || c.title;
+      if (state.lang === "en") return c.enTitle || b.enTitle || c.title;
       return c.title || b.title;
     }
     function getStageMeta(idx) {
@@ -832,12 +856,11 @@
       return {
         title: getCycleTitle(idx), elevFrom: c.elevFrom || b.elevFrom, elevTo: c.elevTo || b.elevTo,
         defaultContour: b.defaultContour, factVol: Number(c.factVol ?? b.factVol),
-        planDays: Number(c.planDays ?? b.planDays), factDays: Number(c.factDays ?? b.factDays), contours: b.contours
+        planDays: Number(c.planDays ?? b.planDays), factDays: Number(c.factDays ?? b.factDays),
+        contours: b.contours, roles: Array.isArray(c.roles) ? c.roles : [0, 4, 2, 5]
       };
     }
-    function saveState() {
-      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-    }
+    function saveState() { try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
     function nowStamp() { return new Date().toISOString().slice(0, 16).replace("T", " "); }
 
     function isDirector() { return Boolean(state.session && state.session.roleIdx === 3 && !state.session.viewer); }
@@ -850,6 +873,7 @@
     function canFormatSmr() { return Boolean(state.session && !isViewer() && !state.conserved && !isMtoRole() && !isHseRole()); }
     function canStampDocs() { return Boolean(state.session && !isViewer() && !state.conserved && [0, 2, 4].includes(state.session.roleIdx)); }
     function canManageBilling() { return Boolean(state.session && !isViewer() && state.session.roleIdx === 3); }
+    function isMonitoringScreen() { return isViewer() || (isDirector() && !state.directorAsSmr); }
 
     function getStandardActs() {
       const d = dict();
@@ -882,18 +906,19 @@
       if (!state.session) v = "auth";
       if (isViewer() && v !== "client-forecast" && !["dwg", "itr"].includes(v)) v = "client-forecast";
       if (isHseRole() && v !== "subpage") { v = "subpage"; state.subpage = "hse"; }
+      if (isDirector() && !state.directorAsSmr && v === "home") v = "client-forecast";
       if (v === "subpage" && state.subpage === "billing" && !canManageBilling()) state.subpage = isMtoRole() ? "mto" : (isHseRole() ? "hse" : "journal");
       state.view = v;
-      const viewer = isViewer();
+      const mon = isMonitoringScreen();
       $("view-auth").classList.toggle("hidden", v !== "auth");
-      $("view-client-forecast").classList.toggle("hidden", !(viewer && v === "client-forecast"));
-      $("view-home").classList.toggle("hidden", viewer || v !== "home");
-      $("view-stage").classList.toggle("hidden", viewer || v !== "stage");
+      $("view-client-forecast").classList.toggle("hidden", !(mon && v === "client-forecast"));
+      $("view-home").classList.toggle("hidden", mon || v !== "home");
+      $("view-stage").classList.toggle("hidden", mon || v !== "stage");
       $("view-subpage").classList.toggle("hidden", v !== "subpage");
       saveState();
-      if (viewer && v === "client-forecast") renderClientForecast();
-      if (!viewer && v === "home") renderHome();
-      if (!viewer && v === "stage") renderStage();
+      if (mon && v === "client-forecast") renderClientForecast();
+      if (!mon && v === "home") renderHome();
+      if (!mon && v === "stage") renderStage();
       if (v === "subpage") renderSubpage();
       syncLocks();
     }
@@ -908,13 +933,13 @@
       }
       state.session = user;
       state.roleIdx = user.roleIdx;
-      state.directorAsViewer = false;
+      state.directorAsSmr = false;
       state.sheetIdx = 0;
       $("codeAuthMsg").classList.add("hidden");
       $("participantsDrawer").classList.add("hidden");
       $("codeInput").value = "";
       applyI18n();
-      if (user.viewer) showView("client-forecast");
+      if (user.viewer || user.roleIdx === 3) showView("client-forecast");
       else if (user.roleIdx === 1) { state.subpage = "mto"; showView("subpage"); }
       else if (user.roleIdx === 5) { state.subpage = "hse"; showView("subpage"); }
       else showView("home");
@@ -925,7 +950,7 @@
     $("codeInput").onkeydown = (e) => { if (e.key === "Enter") applyCodeLogin($("codeInput").value); };
     $("logoutBtn").onclick = () => {
       state.session = null;
-      state.directorAsViewer = false;
+      state.directorAsSmr = false;
       state.sheetIdx = 0;
       $("codeInput").value = "";
       saveState();
@@ -959,10 +984,7 @@
     function activeViewersUsed() { return state.invites.filter(i => i && i.role === "VIEWER" && i.active).length; }
     function viewerLimit() { return (state.paidWorkSeats + activeWorkSeatsUsed()) >= 4 ? 2 : 1; }
 
-    function registerDoc(token, title, keyIdx) {
-      DOC_CATALOG.set(token, { title, keyIdx });
-      return token;
-    }
+    function registerDoc(token, title, keyIdx) { DOC_CATALOG.set(token, { title, keyIdx }); return token; }
 
     function assignVoiceToDoc(docTitle, keyIdx) {
       if (!canFormatSmr()) return;
@@ -971,21 +993,10 @@
       const matName = $("workMatNameInput").value.trim();
       const matQty = Math.max(0, Number($("workMatQtyInput").value || 0));
       state.journal.push({
-        ownerCode: state.session.code,
-        stageIdx: state.stageIdx,
-        contourId: state.contour,
-        journalKey: typeof keyIdx === "number" ? keyIdx : undefined,
-        journalName: docTitle,
-        axes: $("quickAxesInput").value.trim() || "—",
-        elevFrom: $("quickElevFrom").value.trim() || "—",
-        elevTo: $("quickElevTo").value.trim() || "—",
-        text,
-        matName,
-        matQty,
-        supervisorNote: "",
-        stamps: [],
-        sentToSupervisor: false,
-        std: STANDARD_VERSION
+        ownerCode: state.session.code, stageIdx: state.stageIdx, contourId: state.contour,
+        journalKey: typeof keyIdx === "number" ? keyIdx : undefined, journalName: docTitle,
+        axes: $("quickAxesInput").value.trim() || "—", elevFrom: $("quickElevFrom").value.trim() || "—", elevTo: $("quickElevTo").value.trim() || "—",
+        text, matName, matQty, supervisorNote: "", stamps: [], sentToSupervisor: false, std: STANDARD_VERSION
       });
       state.sheetIdx = state.journal.length - 1;
       $("designModal").style.display = "none";
@@ -1007,28 +1018,30 @@
     $("hseSaveBtn").onclick = () => {
       if (!isHseRole() || state.conserved) return;
       const tpl = $("hseTemplateSelect").value;
-      const person = $("hsePersonInput").value.trim() || "—";
-      const area = $("hseAreaInput").value.trim() || "—";
-      const penalty = $("hsePenaltyInput").value.trim();
-      const notes = $("hseNotesInput").value.trim() || "—";
-      const entry = { tpl, person, area, penalty, notes, by: state.session.code, at: nowStamp() };
+      const entry = {
+        tpl,
+        person: $("hsePersonInput").value.trim() || "—",
+        area: $("hseAreaInput").value.trim() || "—",
+        penalty: $("hsePenaltyInput").value.trim(),
+        notes: $("hseNotesInput").value.trim() || "—",
+        by: state.session.code,
+        at: nowStamp()
+      };
       if (tpl === "violation") state.hseViolations.unshift(entry);
       else state.hseBriefings.unshift(entry);
-      $("hsePersonInput").value = "";
-      $("hsePenaltyInput").value = "";
-      $("hseNotesInput").value = "";
-      saveState();
-      renderHse();
+      $("hsePersonInput").value = ""; $("hsePenaltyInput").value = ""; $("hseNotesInput").value = "";
+      saveState(); renderHse();
     };
 
     function renderHse() {
-      const tplNames = { arrival: "Инструктаж / объяснения", permit: "Допуск / СИЗ", violation: "Нарушение ТБ" };
+      const d = dict();
+      const tplNames = { arrival: d.hseTplArrival, permit: d.hseTplPermit, violation: d.hseTplViolation };
       $("hseBriefingsList").innerHTML = state.hseBriefings.length
         ? state.hseBriefings.map(x => `<div class="msg"><b>${tplNames[x.tpl] || x.tpl}</b> • ${x.person} (${x.area})<div style="font-size:13px; color:var(--muted);">${x.notes}</div><div style="font-size:12px;">${x.by}, ${x.at}</div></div>`).join("")
-        : `<div style="color:var(--muted);">${dict().mtoEmpty}</div>`;
+        : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
       $("hseViolationsList").innerHTML = state.hseViolations.length
         ? state.hseViolations.map(x => `<div class="msg"><b>${x.person}</b> (${x.area}) ${x.penalty ? `<span class="pill bad-pill">${x.penalty}</span>` : ""}<div style="font-size:13px; color:var(--muted);">${x.notes}</div><div style="font-size:12px;">${x.by}, ${x.at}</div></div>`).join("")
-        : `<div style="color:var(--muted);">${dict().mtoEmpty}</div>`;
+        : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
     }
 
     $("requestMatBtn").onclick = () => {
@@ -1036,20 +1049,9 @@
       const item = $("workMatNameInput").value.trim();
       const qty = Math.max(1, Number($("workMatQtyInput").value || 1));
       if (!item) return;
-      state.requests.unshift({
-        id: "REQ-" + Date.now(),
-        item,
-        qty,
-        stageIdx: state.stageIdx,
-        target: getCycleTitle(state.stageIdx),
-        by: state.session.code,
-        at: nowStamp(),
-        status: "NU_PENDING"
-      });
-      $("workMatNameInput").value = "";
-      $("workMatQtyInput").value = "";
-      saveState();
-      renderDrafts();
+      state.requests.unshift({ id: "REQ-" + Date.now(), item, qty, stageIdx: state.stageIdx, target: getCycleTitle(state.stageIdx), by: state.session.code, at: nowStamp(), status: "NU_PENDING" });
+      $("workMatNameInput").value = ""; $("workMatQtyInput").value = "";
+      saveState(); renderDrafts();
     };
 
     $("voiceSaveDraftBtn").onclick = () => {
@@ -1104,15 +1106,78 @@
     window.loadDraftToCard = (idx) => { const d = state.voiceDrafts[idx]; if (!d) return; if (d.axes && d.axes !== "—") { $("axesInput").value = d.axes; $("quickAxesInput").value = d.axes; } if (d.elevFrom && d.elevFrom !== "—") { $("elevFrom").value = d.elevFrom; $("quickElevFrom").value = d.elevFrom; } if (d.elevTo && d.elevTo !== "—") { $("elevTo").value = d.elevTo; $("quickElevTo").value = d.elevTo; } $("workDesc").value = d.text; };
 
     function renderCharts() {
-      const pts = BASE_STAGES.map((_, i) => { const st = getStageMeta(i); const x = 35 + i * 92; const yFact = 115 - Math.round((st.factVol / 100) * 88); const yFore = 115 - Math.round((Math.min(100, st.factVol + 15) / 100) * 88); return { x, yFact, yFore, label: `0${i + 1}`, delay: Math.max(0, st.factDays - st.planDays) }; });
+      const count = state.cycles.length;
+      const pts = state.cycles.map((_, i) => { const st = getStageMeta(i); const x = 35 + i * Math.max(40, Math.floor(720 / Math.max(1, count))); const yFact = 115 - Math.round((st.factVol / 100) * 88); const yFore = 115 - Math.round((Math.min(100, st.factVol + 15) / 100) * 88); return { x, yFact, yFore, label: String(i + 1).padStart(2, "0"), delay: Math.max(0, st.factDays - st.planDays) }; });
       const polyFact = pts.map(p => `${p.x},${p.yFact}`).join(" "); const polyFore = pts.map(p => `${p.x},${p.yFore}`).join(" ");
       $("chartStages").innerHTML = `<svg viewBox="0 0 800 145" width="100%" height="145"><line x1="20" y1="115" x2="780" y2="115" stroke="#334155" stroke-width="1" /><polyline fill="none" stroke="#60a5fa" stroke-dasharray="6 4" stroke-width="2" points="${polyFore}" /><polyline fill="none" stroke="#22c55e" stroke-width="3" points="${polyFact}" />${pts.map(p => `<circle cx="${p.x}" cy="${p.yFact}" r="5" fill="#22c55e" /><text x="${p.x}" y="135" fill="#cbd5e1" font-size="11" text-anchor="middle">${p.label}${p.delay ? " +" + p.delay : ""}</text>`).join("")}</svg>`;
     }
 
+    function renderDirectorCycleEditor() {
+      const d = dict();
+      const show = isDirector() && !state.conserved;
+      $("directorCyclesCard").classList.toggle("hidden", !show);
+      $("directorTasksCard").classList.toggle("hidden", !isDirector());
+      if (!show) return;
+      const roleOpts = [
+        { idx: 0, label: d.roleProrab },
+        { idx: 4, label: d.roleNu },
+        { idx: 2, label: d.roleTn },
+        { idx: 5, label: d.roleTb },
+        { idx: 1, label: d.roleMto }
+      ];
+      $("newCycleRolesBox").innerHTML = roleOpts.map(r => `<label><input type="checkbox" class="new-cycle-role" value="${r.idx}" checked />${r.label}</label>`).join("");
+      $("cycleEditorList").innerHTML = state.cycles.map((c, i) => {
+        const roles = Array.isArray(c.roles) ? c.roles : [0, 4, 2, 5];
+        const checks = roleOpts.map(r => `<label><input type="checkbox" class="cycle-role-cb" data-cycle="${i}" value="${r.idx}" ${roles.includes(r.idx) ? "checked" : ""} />${r.label}</label>`).join("");
+        return `<div class="msg"><div class="row" style="margin-bottom:6px;"><span class="pill">${String(i + 1).padStart(2, "0")}</span><input class="cycle-title-input" data-idx="${i}" value="${(getCycleTitle(i) || "").replace(/"/g, "&quot;")}" style="flex:1; min-width:190px;" /><button class="bad" type="button" onclick="removeCycle(${i})">×</button></div><div class="role-checks">${checks}</div></div>`;
+      }).join("");
+      $("directorTasksList").innerHTML = state.directorTasks.length
+        ? state.directorTasks.map(t => `<div class="msg"><b>${t.targetRole}</b> • ${t.pin || "DWG"}: ${t.text} <span style="font-size:12px; color:var(--muted);">(${t.at})</span></div>`).join("")
+        : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
+    }
+
+    window.removeCycle = (idx) => {
+      if (!isDirector() || state.conserved || state.cycles.length <= 1) return;
+      state.cycles.splice(idx, 1);
+      saveState(); renderClientForecast();
+    };
+
+    $("toggleCycleEditorBtn").onclick = () => { if (isDirector() && !state.conserved) $("cycleEditorBody").classList.toggle("hidden"); };
+    $("addCycleBtn").onclick = () => {
+      if (!isDirector() || state.conserved) return;
+      const title = $("newCycleTitleInput").value.trim();
+      if (!title) return;
+      const roles = Array.from(document.querySelectorAll(".new-cycle-role:checked")).map(cb => Number(cb.value));
+      state.cycles.push({ title, uzTitle: title, enTitle: title, elevFrom: "0.000", elevTo: "3.000", factVol: 0, planDays: 15, factDays: 15, roles: roles.length ? roles : [0, 4, 2] });
+      $("newCycleTitleInput").value = "";
+      saveState(); renderClientForecast();
+    };
+    $("saveCyclesBtn").onclick = () => {
+      if (!isDirector() || state.conserved) return;
+      document.querySelectorAll(".cycle-title-input").forEach(inp => {
+        const i = Number(inp.dataset.idx); const v = inp.value.trim();
+        if (v && state.cycles[i]) {
+          if (state.lang === "uz") state.cycles[i].uzTitle = v;
+          else if (state.lang === "en") state.cycles[i].enTitle = v;
+          else state.cycles[i].title = v;
+        }
+      });
+      state.cycles.forEach((c, i) => {
+        const checked = Array.from(document.querySelectorAll(`.cycle-role-cb[data-cycle="${i}"]:checked`)).map(cb => Number(cb.value));
+        c.roles = checked;
+      });
+      saveState(); renderClientForecast();
+    };
+    $("resetCyclesBtn").onclick = () => {
+      if (!isDirector() || state.conserved) return;
+      state.cycles = BASE_STAGES.map(s => ({ title: s.title, uzTitle: s.uzTitle, enTitle: s.enTitle, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays, roles: [0, 4, 2, 5] }));
+      saveState(); renderClientForecast();
+    };
+
     function renderClientForecast() {
       const d = dict();
-      const metas = BASE_STAGES.map((_, i) => getStageMeta(i));
-      const avgFact = Math.round(metas.reduce((a, s) => a + s.factVol, 0) / metas.length);
+      const metas = state.cycles.map((_, i) => getStageMeta(i));
+      const avgFact = metas.length ? Math.round(metas.reduce((a, s) => a + s.factVol, 0) / metas.length) : 0;
       $("clientKpis").innerHTML = `<div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">${d.whHeading}</div><div class="kpi">${state.warehouse.length}</div></div><div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">${d.statusInUse}</div><div class="kpi">${state.inUseLog.length}</div></div><div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">${d.statusUsed}</div><div class="kpi">${state.usedLog.length}</div></div>`;
       const matRows = [
         ...state.warehouse.map(w => `<div class="msg row" style="justify-content:space-between;"><span><b>${w.item}</b> (${w.qty}) • ${w.by} ${w.at}</span><span class="pill">${d.whHeading}</span></div>`),
@@ -1121,7 +1186,12 @@
       ];
       $("monitoringMaterialsList").innerHTML = matRows.length ? matRows.join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
       renderCharts();
-      $("clientStageRatings").innerHTML = metas.map((st, i) => `<div style="margin-bottom:10px; padding:10px; border-radius:10px; background:var(--panel-2);"><div class="row" style="justify-content:space-between;"><b>0${i + 1}. ${st.title}</b><span class="pill">${avgFact}%</span></div><div class="bar-wrap"><div class="bar-fill" style="width:${st.factVol}%;"></div></div></div>`).join("");
+      $("clientStageRatings").innerHTML = metas.map((st, i) => `<div style="margin-bottom:10px; padding:10px; border-radius:10px; background:var(--panel-2);"><div class="row" style="justify-content:space-between;"><b>${String(i + 1).padStart(2, "0")}. ${st.title}</b><span class="pill">${avgFact}%</span></div><div class="bar-wrap"><div class="bar-fill" style="width:${st.factVol}%;"></div></div></div>`).join("");
+      const dir = isDirector();
+      $("clientJournalBtn").classList.toggle("hidden", !dir);
+      $("clientApprovalBtn").classList.toggle("hidden", !dir);
+      $("clientItrBtn").classList.toggle("hidden", !dir);
+      renderDirectorCycleEditor();
     }
 
     window.openSubPage = (page) => {
@@ -1141,30 +1211,16 @@
 
     function renderHome() {
       const box = $("stageList"); box.innerHTML = "";
-      BASE_STAGES.forEach((_, idx) => {
-        const st = getStageMeta(idx); const b = document.createElement("button"); b.type = "button"; b.className = "stage-card";
-        b.innerHTML = `<span>${st.title}</span><span class="stage-num">0${idx + 1}</span>`;
+      const roleIdx = state.session ? state.session.roleIdx : 0;
+      state.cycles.forEach((_, idx) => {
+        const st = getStageMeta(idx);
+        if (roleIdx !== 3 && Array.isArray(st.roles) && st.roles.length && !st.roles.includes(roleIdx)) return;
+        const b = document.createElement("button"); b.type = "button"; b.className = "stage-card";
+        b.innerHTML = `<span>${st.title}</span><span class="stage-num">${String(idx + 1).padStart(2, "0")}</span>`;
         b.onclick = () => { state.stageIdx = idx; state.contour = st.defaultContour; state.stageClosed = false; $("elevFrom").value = st.elevFrom; $("elevTo").value = st.elevTo; syncGeoInputs(false); if (idx === 5) { state.subpage = "networks"; showView("subpage"); } else showView("stage"); };
         box.appendChild(b);
       });
-      $("cycleEditorCard").classList.toggle("hidden", !isDirector() || state.conserved);
-      $("cycleEditorList").innerHTML = state.cycles.map((c, i) => `<div class="row" style="margin-bottom:8px;"><span class="pill">0${i + 1}</span><input class="cycle-title-input" data-idx="${i}" value="${(getCycleTitle(i) || "").replace(/"/g, "&quot;")}" style="flex:1; min-width:200px;" /></div>`).join("");
     }
-
-    $("toggleCycleEditorBtn").onclick = () => { if (isDirector() && !state.conserved) $("cycleEditorBody").classList.toggle("hidden"); };
-    $("saveCyclesBtn").onclick = () => {
-      if (!isDirector() || state.conserved) return;
-      document.querySelectorAll(".cycle-title-input").forEach(inp => {
-        const i = Number(inp.dataset.idx); const v = inp.value.trim();
-        if (v && state.cycles[i]) {
-          if (state.lang === "uz") state.cycles[i].uzTitle = v;
-          else if (state.lang === "en") state.cycles[i].enTitle = v;
-          else state.cycles[i].title = v;
-        }
-      });
-      saveState(); renderHome(); renderStage(); renderSubpage();
-    };
-    $("resetCyclesBtn").onclick = () => { if (!isDirector() || state.conserved) return; state.cycles = BASE_STAGES.map(s => ({ title: s.title, uzTitle: s.uzTitle, enTitle: s.enTitle, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays })); saveState(); renderHome(); renderStage(); renderSubpage(); };
 
     function renderStage() {
       const d = dict(), st = getStageMeta(state.stageIdx), geo = getGeoBinding();
@@ -1185,7 +1241,7 @@
       ["hse", "work", "design", "networks", "dwg", "journal", "approval", "mto", "itr", "billing"].forEach(k => $("sub-" + k).classList.toggle("hidden", k !== p));
       const titles = { hse: d.roleTb, work: d.openFormat, design: d.designTitle, networks: d.stageNetworks, dwg: d.stageDwg, journal: d.stageJournal, approval: d.stageApproval, mto: d.roleMto, itr: d.itrTitle, billing: d.topSub };
       setText("subpageTitle", titles[p] || p);
-      setText("subpageBadge", isViewer() ? d.btnToMonitoring : (p === "billing" ? (state.conserved ? d.topSubCons : d.topSub) : (isHseRole() ? d.roleTb : `0${state.stageIdx + 1}`)));
+      setText("subpageBadge", isMonitoringScreen() ? d.btnToMonitoring : (p === "billing" ? (state.conserved ? d.topSubCons : d.topSub) : (isHseRole() ? d.roleTb : String(state.stageIdx + 1).padStart(2, "0"))));
       if (p === "hse") renderHse();
       if (p === "work") { const meta = getStageMeta(state.stageIdx); const c = meta.contours.find(x => x.id === state.contour) || meta.contours[0]; setText("contourHeading", `${meta.title} — ${c.label}`); syncGeoInputs(false); renderDrafts(); }
       if (p === "design") renderDesignPage();
@@ -1212,13 +1268,30 @@
     }
 
     function renderDwg() {
+      const d = dict();
       const canvas = $("dwgCanvas"); canvas.querySelectorAll(".pin").forEach(x => x.remove());
       const q = $("dwgSearch").value.trim().toLowerCase();
       const list = SLEEVES.filter(s => (!q || (s.title + s.axis + s.net).toLowerCase().includes(q)) && (!state.filterByNetContext || (s.net === state.selectedNet && s.floor === state.selectedFloor)));
       setText("dwgContextLabel", state.filterByNetContext ? `${state.selectedNet} • ${state.selectedFloor}` : "ALL");
       setText("dwgInfo", list.length ? "DWG" : "—");
-      list.forEach(s => { const [x, y] = state.dwgLayer === "plan" ? s.plan : s.fact; const pin = document.createElement("div"); pin.className = "pin " + state.dwgLayer; pin.style.left = x + "%"; pin.style.top = y + "%"; pin.textContent = s.title; pin.onclick = () => { setText("dwgInfo", `${s.title} • ${s.axis} • ${s.dia} • ${s.elev} • Δ ${s.delta}`); }; canvas.appendChild(pin); });
+      list.forEach(s => { const [x, y] = state.dwgLayer === "plan" ? s.plan : s.fact; const pin = document.createElement("div"); pin.className = "pin " + state.dwgLayer; pin.style.left = x + "%"; pin.style.top = y + "%"; pin.textContent = s.title; pin.onclick = () => { setText("dwgInfo", `${s.title} • ${s.axis} • ${s.dia} • ${s.elev} • Δ ${s.delta}`); $("dwgTaskInput").dataset.pin = s.title; }; canvas.appendChild(pin); });
+      $("directorDwgTaskBox").classList.toggle("hidden", !isDirector());
+      $("dwgTaskRoleSelect").innerHTML = `<option value="${d.roleProrab}">${d.roleProrab}</option><option value="${d.roleNu}">${d.roleNu}</option><option value="${d.roleTn}">${d.roleTn}</option><option value="${d.roleMto}">${d.roleMto}</option><option value="${d.roleTb}">${d.roleTb}</option>`;
     }
+
+    $("dwgTaskSaveBtn").onclick = () => {
+      if (!isDirector() || state.conserved) return;
+      const text = $("dwgTaskInput").value.trim();
+      if (!text) return;
+      const targetRole = $("dwgTaskRoleSelect").value;
+      const pin = $("dwgTaskInput").dataset.pin || "DWG";
+      const at = nowStamp();
+      state.directorTasks.unshift({ text, targetRole, pin, at });
+      state.itrChat.push({ roleIdx: 3, code: state.session.code, text: `[${pin} → ${targetRole}] ${text}` });
+      $("dwgTaskInput").value = "";
+      saveState();
+      renderDwg();
+    };
 
     function renderStampsHtml(stamps) {
       if (!stamps || !stamps.length) return "";
@@ -1254,10 +1327,7 @@
       if (!matName || matQty <= 0) return;
       const idx = state.inUseLog.findIndex(x => x.item === matName);
       const movedQty = idx >= 0 ? Math.min(state.inUseLog[idx].qty, matQty) : matQty;
-      if (idx >= 0) {
-        state.inUseLog[idx].qty -= movedQty;
-        if (state.inUseLog[idx].qty <= 0) state.inUseLog.splice(idx, 1);
-      }
+      if (idx >= 0) { state.inUseLog[idx].qty -= movedQty; if (state.inUseLog[idx].qty <= 0) state.inUseLog.splice(idx, 1); }
       state.usedLog.unshift({ item: matName, qty: movedQty, target, by: code, at });
     }
 
@@ -1269,11 +1339,8 @@
       if (note) item.supervisorNote = note;
       item.stamps = item.stamps || [];
       item.stamps.push({ roleIdx: state.session.roleIdx, role: dict().roles[state.session.roleIdx], code: state.session.code, at });
-      if (isSupervisorRole()) {
-        consumeInUseToUsed(item.matName, item.matQty, getCycleTitle(item.stageIdx ?? 0), state.session.code, at);
-      }
-      saveState();
-      renderJournal();
+      if (isSupervisorRole()) consumeInUseToUsed(item.matName, item.matQty, getCycleTitle(item.stageIdx ?? 0), state.session.code, at);
+      saveState(); renderJournal();
     };
 
     $("saveAndSendSupervisorBtn").onclick = () => {
@@ -1281,8 +1348,7 @@
       const item = state.journal[state.sheetIdx]; if (!item) return;
       item.sentToSupervisor = true;
       state.approvals.unshift({ title: resolveJournalTitle(item), text: `${item.axes} | ${item.elevFrom}..${item.elevTo} — ${item.text}`, matName: item.matName || "", matQty: item.matQty || 0, stamps: item.stamps || [], status: dict().statusPending });
-      saveState();
-      openSubPage("approval");
+      saveState(); openSubPage("approval");
     };
 
     function renderApprovals() {
@@ -1297,25 +1363,15 @@
         doc.stamps = doc.stamps || [];
         doc.stamps.push({ roleIdx: state.session.roleIdx, role: dict().roles[state.session.roleIdx], code: state.session.code, at });
         doc.status = isSupervisorRole() ? dict().statusUsed : dict().confirmed;
-        if (isSupervisorRole()) {
-          consumeInUseToUsed(doc.matName, doc.matQty, getCycleTitle(state.stageIdx), state.session.code, at);
-        }
-      } else {
-        doc.status = dict().rejectBtn;
-      }
+        if (isSupervisorRole()) consumeInUseToUsed(doc.matName, doc.matQty, getCycleTitle(state.stageIdx), state.session.code, at);
+      } else doc.status = dict().rejectBtn;
       renderApprovals(); saveState();
     };
 
     function syncIssueFormOptions(preselectItem, preselectQty, preselectTarget) {
-      const sel = $("issueStockSelect");
-      if (!sel) return;
-      sel.innerHTML = state.warehouse.length
-        ? state.warehouse.map((w, i) => `<option value="${i}">${w.item} (остаток: ${w.qty})</option>`).join("")
-        : `<option value="">—</option>`;
-      if (typeof preselectItem === "string") {
-        const idx = state.warehouse.findIndex(w => w.item.toLowerCase() === preselectItem.toLowerCase());
-        if (idx >= 0) sel.value = String(idx);
-      }
+      const sel = $("issueStockSelect"); if (!sel) return;
+      sel.innerHTML = state.warehouse.length ? state.warehouse.map((w, i) => `<option value="${i}">${w.item} (${w.qty})</option>`).join("") : `<option value="">—</option>`;
+      if (typeof preselectItem === "string") { const idx = state.warehouse.findIndex(w => w.item.toLowerCase() === preselectItem.toLowerCase()); if (idx >= 0) sel.value = String(idx); }
       const cur = state.warehouse[Number(sel.value)];
       if (preselectQty) $("issueQtyInput").value = String(preselectQty);
       else if (cur && !$("issueQtyInput").value) $("issueQtyInput").value = "1";
@@ -1325,7 +1381,7 @@
 
     function openIssueForm(preselectItem, preselectQty, preselectTarget) {
       if (!isMtoRole() || state.conserved) return;
-      if (!state.warehouse.length) { alert("На складе нет материалов для передачи в расход."); return; }
+      if (!state.warehouse.length) return;
       $("mtoIssueFormCard").classList.remove("hidden");
       syncIssueFormOptions(preselectItem, preselectQty, preselectTarget);
     }
@@ -1336,92 +1392,49 @@
       setText("issueFormDocPill", $("mtoFormSelect").value || "M-11");
       const canApproveNu = isNuRole() || isDirector();
       const canTransferMto = isMtoRole();
-
       $("mtoRequestsList").innerHTML = state.requests.length ? state.requests.map((r, i) => {
         const stLabel = r.status === "NU_PENDING" ? d.statusReqNu : (r.status === "MTO_READY" ? d.statusReqMto : d.statusInUse);
         const btnNu = (r.status === "NU_PENDING" && canApproveNu) ? `<button class="ok" type="button" onclick="approveReqByNu(${i})">${d.approveReqBtn}</button>` : "";
         const btnMto = (r.status === "MTO_READY" && canTransferMto) ? `<button class="primary" type="button" onclick="transferReqToProd(${i})">${d.transferBtn}</button>` : "";
         return `<div class="msg row" style="justify-content:space-between;"><span><b>${r.item}</b> (${r.qty}) → ${r.target} <span class="pill">${stLabel}</span></span><div class="row">${btnNu}${btnMto}</div></div>`;
       }).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
-
       $("whList").innerHTML = state.warehouse.length ? state.warehouse.map((w, i) => {
         const trBtn = canTransferMto && w.qty > 0 ? `<button class="primary" type="button" onclick="transferStockToProd(${i})">${d.transferBtn}</button>` : "";
         return `<div class="msg row" style="justify-content:space-between;"><span><b>${w.item}</b> • ${w.qty} • <span class="pill ok-pill">${d.confirmed} ${w.by}</span> (${w.at})</span>${trBtn}</div>`;
       }).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
-
       $("mtoIssueList").innerHTML = state.inUseLog.length ? state.inUseLog.map(x => `<div class="msg"><b>${x.form || "M-11"}</b>: ${x.item} (${x.qty}) → <b>${x.target}</b> <span class="pill warn-pill">${d.statusInUse}</span> (${x.by}, ${x.at})</div>`).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
     }
 
     $("whAddBtn").onclick = () => {
       if (!isMtoRole() || state.conserved) return;
-      const item = $("whItemInput").value.trim();
-      const qty = Math.max(1, Number($("whQtyInput").value || 1));
-      if (!item) return;
-      const target = ($("whTargetInput").value || "").trim() || getCycleTitle(state.stageIdx);
-      const at = nowStamp();
+      const item = $("whItemInput").value.trim(); const qty = Math.max(1, Number($("whQtyInput").value || 1)); if (!item) return;
+      const target = ($("whTargetInput").value || "").trim() || getCycleTitle(state.stageIdx); const at = nowStamp();
       const existing = state.warehouse.find(w => w.item.toLowerCase() === item.toLowerCase());
       if (existing) { existing.qty += qty; existing.at = at; existing.by = state.session.code; }
       else state.warehouse.unshift({ item, qty, target, by: state.session.code, at });
-      $("whItemInput").value = "";
-      $("whQtyInput").value = "";
-      saveState();
-      renderMto();
+      $("whItemInput").value = ""; $("whQtyInput").value = ""; saveState(); renderMto();
     };
-
-    $("toggleIssueFormBtn").onclick = () => {
-      if (!$("mtoIssueFormCard").classList.contains("hidden")) {
-        $("mtoIssueFormCard").classList.add("hidden");
-        return;
-      }
-      openIssueForm();
-    };
+    $("toggleIssueFormBtn").onclick = () => { if (!$("mtoIssueFormCard").classList.contains("hidden")) $("mtoIssueFormCard").classList.add("hidden"); else openIssueForm(); };
     $("issueCancelBtn").onclick = () => $("mtoIssueFormCard").classList.add("hidden");
     $("mtoFormSelect").onchange = () => setText("issueFormDocPill", $("mtoFormSelect").value || "M-11");
     $("issueConfirmBtn").onclick = () => {
       if (!isMtoRole() || state.conserved) return;
-      const idx = Number($("issueStockSelect").value);
-      const stock = state.warehouse[idx];
-      if (!stock) { alert("Выберите материал со склада."); return; }
+      const stock = state.warehouse[Number($("issueStockSelect").value)]; if (!stock) return;
       const qty = Math.max(1, Number($("issueQtyInput").value || 1));
       const target = ($("issueTargetInput").value || "").trim() || stock.target || getCycleTitle(state.stageIdx);
-      if (issueMaterialToProduction(stock.item, qty, target, $("mtoFormSelect").value)) {
-        $("issueQtyInput").value = "";
-        $("mtoIssueFormCard").classList.add("hidden");
-        renderMto();
-      }
+      if (issueMaterialToProduction(stock.item, qty, target, $("mtoFormSelect").value)) { $("issueQtyInput").value = ""; $("mtoIssueFormCard").classList.add("hidden"); renderMto(); }
     };
-
-    window.approveReqByNu = (idx) => {
-      if (!(isNuRole() || isDirector()) || state.conserved) return;
-      const r = state.requests[idx]; if (!r) return;
-      r.status = "MTO_READY";
-      r.nuBy = state.session.code;
-      saveState();
-      renderMto();
-    };
-
+    window.approveReqByNu = (idx) => { if (!(isNuRole() || isDirector()) || state.conserved) return; const r = state.requests[idx]; if (!r) return; r.status = "MTO_READY"; r.nuBy = state.session.code; saveState(); renderMto(); };
     function issueMaterialToProduction(itemName, qty, target, form) {
       const stock = state.warehouse.find(w => w.item.toLowerCase() === itemName.toLowerCase());
-      if (!stock || stock.qty < qty) { alert("Недостаточно остатка на складе."); return false; }
+      if (!stock || stock.qty < qty) return false;
       stock.qty -= qty;
       if (stock.qty <= 0) state.warehouse = state.warehouse.filter(w => w !== stock);
-      const at = nowStamp();
-      state.inUseLog.unshift({ form: form || ($("mtoFormSelect").value || "M-11"), item: stock.item, qty, target, by: state.session.code, at });
-      saveState();
-      return true;
+      state.inUseLog.unshift({ form: form || ($("mtoFormSelect").value || "M-11"), item: stock.item, qty, target, by: state.session.code, at: nowStamp() });
+      saveState(); return true;
     }
-
-    window.transferStockToProd = (idx) => {
-      if (!isMtoRole() || state.conserved) return;
-      const stock = state.warehouse[idx]; if (!stock) return;
-      openIssueForm(stock.item, stock.qty, $("whTargetInput").value.trim() || stock.target || getCycleTitle(state.stageIdx));
-    };
-
-    window.transferReqToProd = (idx) => {
-      if (!isMtoRole() || state.conserved) return;
-      const r = state.requests[idx]; if (!r) return;
-      openIssueForm(r.item, r.qty, r.target);
-    };
+    window.transferStockToProd = (idx) => { if (!isMtoRole() || state.conserved) return; const s = state.warehouse[idx]; if (s) openIssueForm(s.item, s.qty, $("whTargetInput").value.trim() || s.target || getCycleTitle(state.stageIdx)); };
+    window.transferReqToProd = (idx) => { if (!isMtoRole() || state.conserved) return; const r = state.requests[idx]; if (r) openIssueForm(r.item, r.qty, r.target); };
 
     function renderBilling() {
       if (!canManageBilling()) return;
@@ -1444,7 +1457,7 @@
       setText("roleBadge", authed ? `${d[state.session.labelKey]} (${state.session.code})` : "—");
       $("logoutBtn").classList.toggle("hidden", !authed);
       $("directorWindowBtn").classList.toggle("hidden", !isDirector());
-      setText("directorWindowBtn", state.directorAsViewer ? d.btnToSmr : d.btnToMonitoring);
+      setText("directorWindowBtn", state.directorAsSmr ? d.btnToMonitoring : d.btnToSmr);
       setText("viewerBanner", d.viewerBanner);
       $("viewerBanner").style.display = authed && viewer ? "block" : "none";
       $("dockItrBtn").classList.toggle("hidden", !authed || viewer);
@@ -1463,56 +1476,51 @@
       $("supervisorNoteInput").disabled = !isSupervisorRole() || locked;
       $("whAddBtn").disabled = !isMtoRole() || locked;
       $("toggleIssueFormBtn").disabled = !isMtoRole() || locked;
-      ["addJournalBtn", "addCustomActBtn", "fixSheetBtn", "saveAndSendSupervisorBtn", "itrSendBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn", "saveCyclesBtn", "resetCyclesBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !authed || viewer || locked; });
+      ["addJournalBtn", "addCustomActBtn", "fixSheetBtn", "saveAndSendSupervisorBtn", "itrSendBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn", "saveCyclesBtn", "resetCyclesBtn", "addCycleBtn", "dwgTaskSaveBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !authed || viewer || locked; });
+    }
+
+    function translateDomTree() {
+      const d = dict();
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.dataset.i18n;
+        if (typeof d[k] === "string") el.textContent = d[k];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+        const k = el.dataset.i18nPh;
+        if (typeof d[k] === "string") el.placeholder = d[k];
+      });
     }
 
     function applyI18n() {
       const d = dict();
       document.documentElement.lang = state.lang;
       $("langSelect").value = state.lang;
-      setText("toggleParticipantsBtn", d.participantsBtn);
-      setPh("codeInput", d.codePh);
-      setText("codeLoginBtn", d.loginBtn);
-      setText("logoutBtn", d.logoutBtn);
+      translateDomTree();
+      setText("toggleParticipantsBtn", d.participantsBtn); setPh("codeInput", d.codePh);
+      setText("codeLoginBtn", d.loginBtn); setText("logoutBtn", d.logoutBtn);
       setText("headerMeta", state.profile.org ? `• ${state.profile.org}` : "");
       setText("conservationBanner", d.conservationBanner);
-      setText("clientBadge", d.btnToMonitoring);
-      setText("clientTitle", d.btnToMonitoring);
-      setText("clientMatTitle", d.monitoringMatTitle);
-      setText("clientChartTitle", d.monitoringChartTitle);
-      setText("dockItrBtn", d.dockItr);
-      setText("dockAiVoiceBtn", activeRec ? d.dockVoiceStop : d.dockVoice);
-      setText("voiceSaveDraftBtn", d.saveDraft);
-      setText("voiceOpenFormatBtn", d.openFormat);
-      setPh("workMatNameInput", d.matNamePh);
-      setPh("workMatQtyInput", d.matQtyPh);
-      setText("requestMatBtn", d.requestMatBtn);
-      setText("photoNote", d.photoNote);
-      setPh("supervisorNoteInput", d.supervisorNotePh);
-      setText("workGasnBtn", d.gasnBtn);
-      setText("designGasnBtn", d.gasnBtn);
-      setText("journalGasnBtn", d.gasnBtn);
-      setText("backHomeBtn", d.backBtn);
-      setText("backToStageBtn", d.backBtn);
-      setText("stageJournalBtn", d.stageJournal);
-      setText("stageApprovalBtn", d.stageApproval);
-      setText("stageNetworksBtn", d.stageNetworks);
-      setText("stageDwgBtn", d.stageDwg);
-      setText("clientDwgBtn", d.stageDwg);
-      setText("cycleEditorTitle", d.cycleEditorTitle);
-      setText("toggleCycleEditorBtn", d.editCycles);
-      setText("saveCyclesBtn", d.applyBtn);
-      setText("resetCyclesBtn", d.resetBtn);
-      setText("designBadge", d.designTitle);
-      setText("designModalTitle", d.designTitle);
-      setText("designActsHeading", d.actsTitle);
-      setText("modalActsHeading", d.actsTitle);
-      setText("addJournalBtn", d.addJournal);
-      setText("addCustomActBtn", d.addAct);
-      setPh("newJournalNameInput", d.newJournalPh);
-      setPh("newActNameInput", d.newActPh);
-      setText("closeDesignModalBtn", d.closeBtn);
-      setText("closeAiModalBtn", d.closeBtn);
+      setText("clientBadge", d.btnToMonitoring); setText("clientTitle", d.btnToMonitoring);
+      setText("clientMatTitle", d.monitoringMatTitle); setText("clientChartTitle", d.monitoringChartTitle);
+      setText("dockItrBtn", d.dockItr); setText("dockAiVoiceBtn", activeRec ? d.dockVoiceStop : d.dockVoice);
+      setText("voiceSaveDraftBtn", d.saveDraft); setText("voiceOpenFormatBtn", d.openFormat);
+      setPh("workMatNameInput", d.matNamePh); setPh("workMatQtyInput", d.matQtyPh); setText("requestMatBtn", d.requestMatBtn);
+      setText("photoNote", d.photoNote); setPh("supervisorNoteInput", d.supervisorNotePh);
+      ["workGasnBtn", "designGasnBtn", "journalGasnBtn"].forEach(id => setText(id, d.gasnBtn));
+      setText("backHomeBtn", d.backBtn); setText("backToStageBtn", d.backBtn);
+      setText("stageJournalBtn", d.stageJournal); setText("stageApprovalBtn", d.stageApproval);
+      setText("stageNetworksBtn", d.stageNetworks); setText("stageDwgBtn", d.stageDwg);
+      setText("clientDwgBtn", d.stageDwg); setText("clientJournalBtn", d.stageJournal);
+      setText("clientApprovalBtn", d.stageApproval); setText("clientItrBtn", d.itrTitle);
+      setText("cycleEditorTitle", d.cycleEditorTitle); setText("toggleCycleEditorBtn", d.editCycles);
+      setPh("newCycleTitleInput", d.newCyclePh); setText("addCycleBtn", d.addCycleBtn);
+      setText("saveCyclesBtn", d.applyBtn); setText("resetCyclesBtn", d.resetBtn);
+      setText("dirTasksTitle", d.dirTasksTitle); setPh("dwgTaskInput", d.dwgTaskPh); setText("dwgTaskSaveBtn", d.dwgTaskSaveBtn);
+      setText("designBadge", d.designTitle); setText("designModalTitle", d.designTitle);
+      setText("designActsHeading", d.actsTitle); setText("modalActsHeading", d.actsTitle);
+      setText("addJournalBtn", d.addJournal); setText("addCustomActBtn", d.addAct);
+      setPh("newJournalNameInput", d.newJournalPh); setPh("newActNameInput", d.newActPh);
+      setText("closeDesignModalBtn", d.closeBtn); setText("closeAiModalBtn", d.closeBtn);
       setText("axesAssistBtn", d.axesAssistBtn); setText("axesPanelBadge", d.axesPanelBadge);
       setText("modeVoiceBtn", d.modeVoice); setText("modeManualBtn", d.modeManual);
       setText("axesMicBtn", d.axesMicBtn); setText("axesStopBtn", d.stopBtn); setText("demoGklBtn", d.demoGklBtn);
@@ -1528,7 +1536,7 @@
       setText("issueConfirmBtn", d.issueConfirmBtn); setText("issueCancelBtn", d.cancelBtn);
       setText("reqHeading", d.reqHeading); setText("whHeading", d.whHeading); setText("mtoIssueHeading", d.mtoIssueHeading);
       setPh("itrInput", d.itrInputPh); setText("itrSendBtn", d.itrSendBtn);
-      ["subTabOverview", "subTabConservation", "subTabMembers", "subTabProfile"].forEach((id, i) => { setText(id, d.billingTabs[i]); });
+      ["subTabOverview", "subTabConservation", "subTabMembers", "subTabProfile"].forEach((id, i) => setText(id, d.billingTabs[i]));
       setText("paidLbl", d.paidLbl); setText("consLbl", d.consLbl); setText("seatsLbl", d.seatsLbl);
       setText("resetSeatsBtn", d.resetBtn); setText("applySeatsBtn", d.applyBtn);
       setText("openAddMemberBtn", d.addMemberBtn); setText("addMemberTitle", d.addMemberBtn);
@@ -1550,9 +1558,7 @@
     }
 
     function setLanguage(lang) {
-      state.lang = lang;
-      saveState();
-      applyI18n();
+      state.lang = lang; saveState(); applyI18n();
       if (state.session) showView(state.view);
       else syncLocks();
     }
@@ -1560,8 +1566,7 @@
     function openAiHelper() {
       $("aiHelperModal").style.display = "flex";
       const d = dict();
-      if (!state.session) { setText("helperReply", `${d.participantsBtn} → ${d.loginBtn}`); return; }
-      setText("helperReply", `${d[state.session.labelKey]} (${state.session.code})`);
+      setText("helperReply", !state.session ? `${d.participantsBtn} → ${d.loginBtn}` : `${d[state.session.labelKey]} (${state.session.code})`);
     }
     $("dockAiVoiceBtn").onclick = openAiHelper;
     $("helperMicBtn").onclick = () => {
@@ -1578,49 +1583,31 @@
       if (!canFormatSmr()) return;
       const raw = (phrase || "").trim(); if (!raw) return;
       state.lastParsedRaw = raw;
-      const ax = raw.match(/(?:оси?|axes?|o'qlar)\s*([a-zа-яё\d]+\s*[–—-]\s*[a-zа-яё\d]+)/i);
+      const ax = raw.match(/(?:оси?|axes?|oʻqlar)\s*([a-zа-яё\d]+\s*[–—-]\s*[a-zа-яё\d]+)/i);
       if (ax) { $("axesInput").value = ax[1].trim(); $("quickAxesInput").value = ax[1].trim(); }
       const marks = raw.match(/[+-]?\d+[.,]\d{2,3}/g);
       if (marks && marks.length >= 2) { const f = marks[0].replace(",", "."), t = marks[1].replace(",", "."); $("elevFrom").value = f; $("elevTo").value = t; $("quickElevFrom").value = f; $("quickElevTo").value = t; }
       saveState();
     }
-
-    function stopVoiceRecognition() {
-      if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; }
-      setText("dockAiVoiceBtn", dict().dockVoice);
-      syncLocks();
-    }
-
+    function stopVoiceRecognition() { if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; } setText("dockAiVoiceBtn", dict().dockVoice); syncLocks(); }
     function toggleVoiceRecognition(targetInputId) {
       if (!canFormatSmr()) return;
       if (!SR) { const p = dict().demoPhrase; const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + p; parseVoice(p); renderSubpage(); return; }
       stopVoiceRecognition();
       try {
-        const rec = new SR();
-        activeRec = rec;
-        rec.lang = dict().speechLang;
-        setText("dockAiVoiceBtn", dict().dockVoiceStop);
-        syncLocks();
-        rec.onresult = (ev) => {
-          const txt = ev.results[ev.results.length - 1][0].transcript.trim();
-          const el = $(targetInputId || "workDesc");
-          if (el) el.value += (el.value ? " " : "") + txt;
-          setText("aiTranscriptLog", txt);
-          parseVoice(txt);
-          renderSubpage();
-        };
+        const rec = new SR(); activeRec = rec; rec.lang = dict().speechLang;
+        setText("dockAiVoiceBtn", dict().dockVoiceStop); syncLocks();
+        rec.onresult = (ev) => { const txt = ev.results[ev.results.length - 1][0].transcript.trim(); const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + txt; setText("aiTranscriptLog", txt); parseVoice(txt); renderSubpage(); };
         rec.onerror = () => { if (activeRec === rec) stopVoiceRecognition(); };
         rec.onend = () => { if (activeRec === rec) stopVoiceRecognition(); };
         rec.start();
       } catch { stopVoiceRecognition(); }
     }
 
-    $("workGasnBtn").onclick = openGasn;
-    $("designGasnBtn").onclick = openGasn;
-    $("journalGasnBtn").onclick = openGasn;
-    $("directorWindowBtn").onclick = () => { if (!isDirector()) return; state.directorAsViewer = !state.directorAsViewer; saveState(); showView(state.directorAsViewer ? "client-forecast" : "home"); };
-    $("backHomeBtn").onclick = () => showView(isViewer() ? "client-forecast" : "home");
-    $("backToStageBtn").onclick = () => showView(isViewer() ? "client-forecast" : ((isMtoRole() || isHseRole()) ? "subpage" : "stage"));
+    $("workGasnBtn").onclick = openGasn; $("designGasnBtn").onclick = openGasn; $("journalGasnBtn").onclick = openGasn;
+    $("directorWindowBtn").onclick = () => { if (!isDirector()) return; state.directorAsSmr = !state.directorAsSmr; saveState(); showView(state.directorAsSmr ? "home" : "client-forecast"); };
+    $("backHomeBtn").onclick = () => showView(isMonitoringScreen() ? "client-forecast" : "home");
+    $("backToStageBtn").onclick = () => showView(isMonitoringScreen() ? "client-forecast" : ((isMtoRole() || isHseRole()) ? "subpage" : "stage"));
     $("topSubBtn").onclick = () => { if (canManageBilling()) openSubPage("billing"); };
     $("dockItrBtn").onclick = () => openSubPage("itr");
     $("axesMicBtn").onclick = () => toggleVoiceRecognition("workDesc");
@@ -1644,14 +1631,7 @@
       if (!canFormatSmr()) return;
       while (photoUrls.length) { const old = photoUrls.pop(); try { URL.revokeObjectURL(old); } catch {} }
       $("photoThumbs").innerHTML = "";
-      Array.from(e.target.files || []).forEach(f => {
-        const u = URL.createObjectURL(f);
-        photoUrls.push(u);
-        const img = document.createElement("img");
-        img.src = u;
-        img.alt = f.name || "photo";
-        $("photoThumbs").appendChild(img);
-      });
+      Array.from(e.target.files || []).forEach(f => { const u = URL.createObjectURL(f); photoUrls.push(u); const img = document.createElement("img"); img.src = u; img.alt = f.name || "photo"; $("photoThumbs").appendChild(img); });
     };
 
     $("orgNameInput").value = state.profile.org; $("orgInnInput").value = state.profile.inn; $("siteNameInput").value = state.profile.site;
@@ -1663,12 +1643,7 @@
     $("saveGasnUrlBtn").onclick = () => { if (canManageBilling()) { state.gasnUrl = $("gasnUrlInput").value.trim(); saveState(); } };
     $("extendSubBtn").onclick = () => { if (canManageBilling()) { state.paidMonths += 1; state.conserved = false; saveState(); renderBilling(); syncLocks(); } };
 
-    $("openAddMemberBtn").onclick = () => {
-      if (!canManageBilling() || state.conserved) return;
-      $("membersFeedback").classList.add("hidden");
-      setText("memberModalHint", `${activeWorkSeatsUsed()}/${state.paidWorkSeats}`);
-      $("addMemberModal").style.display = "flex";
-    };
+    $("openAddMemberBtn").onclick = () => { if (!canManageBilling() || state.conserved) return; $("membersFeedback").classList.add("hidden"); setText("memberModalHint", `${activeWorkSeatsUsed()}/${state.paidWorkSeats}`); $("addMemberModal").style.display = "flex"; };
     $("closeMemberModalBtn").onclick = () => { $("addMemberModal").style.display = "none"; };
     $("confirmAddMemberBtn").onclick = () => {
       if (!canManageBilling()) return;
@@ -1688,7 +1663,7 @@
 
     try {
       applyI18n();
-      if (state.session) showView(isViewer() ? "client-forecast" : (state.view === "auth" ? "home" : state.view));
+      if (state.session) showView(isMonitoringScreen() ? "client-forecast" : (state.view === "auth" ? "home" : state.view));
       else showView("auth");
     } catch (err) {
       $("view-auth").classList.remove("hidden");
