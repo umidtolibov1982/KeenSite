@@ -152,17 +152,17 @@
   </header>
 
   <main>
-    <section id="view-auth" class="hidden">
+    <section id="view-auth">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <button id="toggleParticipantsBtn" type="button"></button>
+          <button id="toggleParticipantsBtn" type="button">Участники</button>
         </div>
         <div id="participantsDrawer" class="hidden" style="margin-bottom:12px;">
           <div class="row" id="demoCodeButtons"></div>
         </div>
         <div class="row">
-          <input id="codeInput" type="password" autocomplete="off" style="flex:1; min-width:220px;" />
-          <button id="codeLoginBtn" class="ok" type="button"></button>
+          <input id="codeInput" type="password" autocomplete="off" placeholder="Пароль / код" style="flex:1; min-width:220px;" />
+          <button id="codeLoginBtn" class="ok" type="button">Войти</button>
         </div>
         <div id="codeAuthMsg" class="req-hint hidden"></div>
       </div>
@@ -455,13 +455,8 @@
   </main>
 
   <div class="sticky-dock">
-    <button id="dockItrBtn" class="dock-btn" type="button"></button>
-    <button id="dockAiVoiceBtn" class="dock-btn ok" type="button"></button>
-    <select id="dockLangSelect" class="dock-btn" aria-label="Language">
-      <option value="ru">RU</option>
-      <option value="uz">UZ</option>
-      <option value="en">EN</option>
-    </select>
+    <button id="dockItrBtn" class="dock-btn" type="button">Чат ИТР</button>
+    <button id="dockAiVoiceBtn" class="dock-btn ok" type="button">AI голос</button>
   </div>
 
   <div id="aiHelperModal" class="modal-backdrop">
@@ -529,7 +524,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_v25";
+    const STORAGE_KEY = "stroy_ai_pro_v27";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     const CODE_USERS = {
@@ -590,47 +585,47 @@
       },
       uz: {
         speechLang: "uz-UZ",
-        roles: ["Prorab", "MTO", "Texnazorat", "Rahbar", "Uçastka boşligʻi", "MH va TX"],
-        roleProrab: "Prorab", roleNu: "Uçastka boşligʻi", roleMto: "MTO",
-        roleTn: "Texnazorat", roleTb: "MH va TX", roleDir: "Rahbar", roleZak: "Buyurtmaçi",
-        participantsBtn: "İştrokçilar", codePh: "Parol / kod", loginBtn: "Kiriş", logoutBtn: "Rollarni almaştiriş",
-        invalidCode: "Kod nötoʻgʻri.",
+        roles: ["Prorab", "MTO", "Texnazorat", "Rahbar", "Uchastka boshligi", "MH va TX"],
+        roleProrab: "Prorab", roleNu: "Uchastka boshligi", roleMto: "MTO",
+        roleTn: "Texnazorat", roleTb: "MH va TX", roleDir: "Rahbar", roleZak: "Buyurtmachi",
+        participantsBtn: "Ishtirokchilar", codePh: "Parol / kod", loginBtn: "Kirish", logoutBtn: "Rolni almashtirish",
+        invalidCode: "Kod noto'g'ri.",
         btnToMonitoring: "Monitoring", btnToSmr: "SMR", topSub: "Obuna", topSubCons: "Obuna (Arxiv)",
-        conservationBanner: "Konservatsiya rejimi.", viewerBanner: "Monitoring: ombor, çiqim va dalolatnomalar.",
-        dockVoice: "AI ovoz", dockVoiceStop: "Töxtatiş", dockItr: "ITR çati",
-        saveDraft: "Qoralama", openFormat: "Rasmiylaştiriş", gasnBtn: "GASN", gasnMissing: "GASN URL yöq.",
-        journals: ["Umumiy işlar jurnali", "Beton işlari jurnali", "Payvandlaş işlari jurnali", "MH va TX jurnali", "Kiriş nazorati jurnali"],
+        conservationBanner: "Konservatsiya rejimi.", viewerBanner: "Monitoring: ombor, chiqim va dalolatnomalar.",
+        dockVoice: "AI ovoz", dockVoiceStop: "To'xtatish", dockItr: "ITR chati",
+        saveDraft: "Qoralama", openFormat: "Rasmiylashtirish", gasnBtn: "GASN", gasnMissing: "GASN URL yo'q.",
+        journals: ["Umumiy ishlar jurnali", "Beton ishlari jurnali", "Payvandlash ishlari jurnali", "MH va TX jurnali", "Kirish nazorati jurnali"],
         actHidden: "Yashirin ishlar dalolatnomasi", actDone: "Bajarilgan ishlar dalolatnomasi", actDefect: "Nuqsonlar dalolatnomasi",
-        axesAssistBtn: "Öqlar", axesPanelBadge: "Öqlar", modeVoice: "Ovoz", modeManual: "Qölda",
-        axesMicBtn: "Mikrofon", stopBtn: "Töxtatiş", demoGklBtn: "Test", axesHintDefault: "Öqlar.",
-        lblAxes: "Öqlar", lblElevFrom: "Dan", lblElevTo: "Gaça",
-        quickAxesPh: "Öqlar", quickElevFromPh: "Dan", quickElevToPh: "Gaça",
-        geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Öqlar yöq", geoLockHint: "Öqlarni kiriting.",
-        statusInWork: "Jarayonda", statusClosed: "Yakunlandi", workDescPh: "İşlar va material sarfi...",
-        matNamePh: "Material (masalan: gʻisht)", matQtyPh: "Soni", requestMatBtn: "UBga buyurtma",
+        axesAssistBtn: "O'qlar", axesPanelBadge: "O'qlar", modeVoice: "Ovoz", modeManual: "Qo'lda",
+        axesMicBtn: "Mikrofon", stopBtn: "To'xtatish", demoGklBtn: "Test", axesHintDefault: "O'qlar.",
+        lblAxes: "O'qlar", lblElevFrom: "Dan", lblElevTo: "Gacha",
+        quickAxesPh: "O'qlar", quickElevFromPh: "Dan", quickElevToPh: "Gacha",
+        geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "O'qlar yo'q", geoLockHint: "O'qlarni kiriting.",
+        statusInWork: "Jarayonda", statusClosed: "Yakunlandi", workDescPh: "Ishlar va material sarfi...",
+        matNamePh: "Material (masalan: g'isht)", matQtyPh: "Soni", requestMatBtn: "UBga buyurtma",
         supervisorNotePh: "Texnazorat izohlari...",
         backBtn: "← Ortga", prevSheet: "← Varaq", nextSheet: "Varaq →", sheetCounter: (i, n) => `${i} / ${n}`,
-        unsigned: "Tasdiqlanmagan", confirmed: "TASDIQLANDI", noApprovals: "Yöq.",
-        confirmBtn: "Tasdiqlaş", rejectBtn: "Rad", fixBtn: "Tuzatiş", sendSupervisor: "Texnazoratga yuboriş",
-        statusPending: "Tekşiruvda", itrTitle: "ITR çati", itrInputPh: "Xabar...", itrSendBtn: "Yuboriş",
-        stageJournal: "Jurnallar", stageApproval: "Tekşiruvda", stageNetworks: "Muhandislik", stageDwg: "DWG",
-        cycleEditorTitle: "Sikllar", editCycles: "Özgarti̇riş", applyBtn: "Qöllaş", resetBtn: "Tiklaş",
-        designTitle: "Rasmiylaştiriş", actsTitle: "Dalolatnomalar", addJournal: "+ Jurnal", addAct: "+ Dalolatnoma",
-        newJournalPh: "Jurnal nomi", newActPh: "Dalolatnoma nomi", closeBtn: "Yopiş", openBtn: "Oçiş",
-        whItemPh: "Material", whQtyPh: "Soni", whTargetPh: "Uçastka / sikl", whAddBtn: "Omborga qabul",
+        unsigned: "Tasdiqlanmagan", confirmed: "TASDIQLANDI", noApprovals: "Yo'q.",
+        confirmBtn: "Tasdiqlash", rejectBtn: "Rad", fixBtn: "Tuzatish", sendSupervisor: "Texnazoratga yuborish",
+        statusPending: "Tekshiruvda", itrTitle: "ITR chati", itrInputPh: "Xabar...", itrSendBtn: "Yuborish",
+        stageJournal: "Jurnallar", stageApproval: "Tekshiruvda", stageNetworks: "Muhandislik", stageDwg: "DWG",
+        cycleEditorTitle: "Sikllar", editCycles: "O'zgartirish", applyBtn: "Qo'llash", resetBtn: "Tiklash",
+        designTitle: "Rasmiylashtirish", actsTitle: "Dalolatnomalar", addJournal: "+ Jurnal", addAct: "+ Dalolatnoma",
+        newJournalPh: "Jurnal nomi", newActPh: "Dalolatnoma nomi", closeBtn: "Yopish", openBtn: "Ochish",
+        whItemPh: "Material", whQtyPh: "Soni", whTargetPh: "Uchastka / sikl", whAddBtn: "Omborga qabul",
         reqHeading: "Material buyurtmalari", whHeading: "Omborda (kirim)", mtoIssueHeading: "Foydalanish jarayonida",
-        mtoEmpty: "Böş.", transferBtn: "İşlab çiqarişga beriş", approveReqBtn: "UB tasdiği",
-        statusReqNu: "UB tasdiğida", statusReqMto: "MTO berişga tayyor",
-        statusInUse: "Foydalanish jarayonida", statusUsed: "İşlatildi",
-        monitoringMatTitle: "Materiallar: ombor / jarayonda / işlatildi",
-        billingTabs: ["Tarif", "Konservatsiya", "İştrokçilar", "Profil"],
-        paidLbl: "Tölangan", consLbl: "Konservatsiya", seatsLbl: "Örinlar",
-        addMemberBtn: "+ İştrokçi", createCodeBtn: "Kod yaratış", cancelBtn: "Bekor", saveBtn: "Saqlaş",
-        orgPh: "Kompaniya", innPh: "STIR", sitePh: "Obyekt", addrPh: "Manzil", clientPh: "Buyurtmaçi", actorPh: "F.İ.Ş.",
+        mtoEmpty: "Bo'sh.", transferBtn: "Ishlab chiqarishga berish", approveReqBtn: "UB tasdig'i",
+        statusReqNu: "UB tasdig'ida", statusReqMto: "MTO berishga tayyor",
+        statusInUse: "Foydalanish jarayonida", statusUsed: "Ishlatildi",
+        monitoringMatTitle: "Materiallar: ombor / jarayonda / ishlatildi",
+        billingTabs: ["Tarif", "Konservatsiya", "Ishtirokchilar", "Profil"],
+        paidLbl: "To'langan", consLbl: "Konservatsiya", seatsLbl: "O'rinlar",
+        addMemberBtn: "+ Ishtirokchi", createCodeBtn: "Kod yaratish", cancelBtn: "Bekor", saveBtn: "Saqlash",
+        orgPh: "Kompaniya", innPh: "STIR", sitePh: "Obyekt", addrPh: "Manzil", clientPh: "Buyurtmachi", actorPh: "F.I.Sh.",
         tokenPh: "Token", gasnUrlPh: "GASN URL",
         consTitle: (s) => `Konservatsiya ${s}/3`, consStep1Desc: "Muddat:", consMonths: ["1 oy", "2 oy", "3 oy"],
-        consStep2Desc: "Töxtatiş.", consStep3Desc: "Tasdiqlayman.", consCancel: "Bekor", consNext: "Keyingi", consConfirm: "Tasdiqlaş",
-        actModalTitle: "Faollaştiriş", actModalDesc: "Faol.", actModalCheckLabel: "Tasdiqlayman.", actCancelBtn: "Bekor", actConfirmBtn: "Faollaştiriş",
+        consStep2Desc: "To'xtatish.", consStep3Desc: "Tasdiqlayman.", consCancel: "Bekor", consNext: "Keyingi", consConfirm: "Tasdiqlash",
+        actModalTitle: "Faollashtirish", actModalDesc: "Faol.", actModalCheckLabel: "Tasdiqlayman.", actCancelBtn: "Bekor", actConfirmBtn: "Faollashtirish",
         demoPhrase: "A1-A2, 0.000..+3.800.", alertCheckCons: "Tasdiqlang."
       },
       en: {
@@ -688,7 +683,7 @@
       { elevFrom: "15.800", elevTo: "18.500", defaultContour: "roof", factVol: 40, planDays: 18, factDays: 21, title: "Кровля", uzTitle: "Tom yopma", enTitle: "Roof", contours: [{ id: "roof", label: "Кровля" }, { id: "install", label: "Доборы" }] },
       { elevFrom: "-2.800", elevTo: "16.000", defaultContour: "nets", factVol: 65, planDays: 30, factDays: 33, title: "Инженерные сети", uzTitle: "Muhandislik tarmoqlari", enTitle: "Utilities", contours: [{ id: "nets", label: "Вводы и стояки" }] },
       { elevFrom: "0.000", elevTo: "17.400", defaultContour: "facade", factVol: 30, planDays: 35, factDays: 35, title: "Фасады", uzTitle: "Fasadlar", enTitle: "Facades", contours: [{ id: "facade", label: "Облицовка" }] },
-      { elevFrom: "-0.600", elevTo: "0.400", defaultContour: "site", factVol: 15, planDays: 20, factDays: 20, title: "Благоустройство", uzTitle: "Obodonlaştiriş", enTitle: "Site works", contours: [{ id: "site", label: "Покрытия" }] },
+      { elevFrom: "-0.600", elevTo: "0.400", defaultContour: "site", factVol: 15, planDays: 20, factDays: 20, title: "Благоустройство", uzTitle: "Obodonlashtirish", enTitle: "Site works", contours: [{ id: "site", label: "Покрытия" }] },
       { elevFrom: "0.000", elevTo: "18.500", defaultContour: "hse", factVol: 90, planDays: 30, factDays: 30, title: "ОТ и ТБ", uzTitle: "MH va TX", enTitle: "HSE", contours: [{ id: "hse", label: "Инструктажи" }, { id: "hse-viol", label: "Нарушения" }] }
     ];
 
@@ -1304,7 +1299,6 @@
       const d = dict();
       document.documentElement.lang = state.lang;
       $("langSelect").value = state.lang;
-      $("dockLangSelect").value = state.lang;
       $("toggleParticipantsBtn").textContent = d.participantsBtn;
       $("codeInput").placeholder = d.codePh;
       $("codeLoginBtn").textContent = d.loginBtn;
@@ -1408,7 +1402,7 @@
       if (!canFormatSmr()) return;
       const raw = (phrase || "").trim(); if (!raw) return;
       state.lastParsedRaw = raw;
-      const ax = raw.match(/(?:оси?|axes?|öqlar)\s*([a-zа-яё\d]+\s*[–—-]\s*[a-zа-яё\d]+)/i);
+      const ax = raw.match(/(?:оси?|axes?|o'qlar)\s*([a-zа-яё\d]+\s*[–—-]\s*[a-zа-яё\d]+)/i);
       if (ax) { $("axesInput").value = ax[1].trim(); $("quickAxesInput").value = ax[1].trim(); }
       const marks = raw.match(/[+-]?\d+[.,]\d{2,3}/g);
       if (marks && marks.length >= 2) { const f = marks[0].replace(",", "."), t = marks[1].replace(",", "."); $("elevFrom").value = f; $("elevTo").value = t; $("quickElevFrom").value = f; $("quickElevTo").value = t; }
@@ -1432,7 +1426,6 @@
     $("axesMicBtn").onclick = () => toggleVoiceRecognition("workDesc");
     $("axesStopBtn").onclick = () => { if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; } };
     $("langSelect").onchange = (e) => setLanguage(e.target.value);
-    $("dockLangSelect").onchange = (e) => setLanguage(e.target.value);
     $("axesAssistBtn").onclick = () => { state.axesOpen = !state.axesOpen; renderStage(); saveState(); };
     $("modeVoiceBtn").onclick = () => { state.axesMode = "voice"; renderStage(); };
     $("modeManualBtn").onclick = () => { state.axesMode = "manual"; renderStage(); };
@@ -1481,9 +1474,15 @@
     $("actCancelBtn").onclick = () => { $("activateModal").style.display = "none"; };
     $("actConfirmBtn").onclick = () => { if (!canManageBilling()) return; if (!$("actConfirmCheck").checked) return alert(dict().alertCheckCons); state.conserved = false; $("activateModal").style.display = "none"; saveState(); syncLocks(); renderBilling(); };
 
-    applyI18n();
-    if (state.session) showView(isViewer() ? "client-forecast" : (state.view === "auth" ? "home" : state.view));
-    else showView("auth");
+    try {
+      applyI18n();
+      if (state.session) showView(isViewer() ? "client-forecast" : (state.view === "auth" ? "home" : state.view));
+      else showView("auth");
+    } catch (err) {
+      $("view-auth").classList.remove("hidden");
+      $("codeAuthMsg").textContent = String(err && err.message ? err.message : err);
+      $("codeAuthMsg").classList.remove("hidden");
+    }
   </script>
 </body>
 </html>
