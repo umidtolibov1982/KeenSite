@@ -21,6 +21,7 @@
       --warn: #d97706;
       --warn-soft: rgba(217, 119, 6, 0.16);
       --bad: #dc2626;
+      --bad-soft: rgba(220, 38, 38, 0.16);
       --gasn: #0ea5e9;
       --gasn-soft: rgba(14, 165, 233, 0.16);
       --mto: #eab308;
@@ -133,6 +134,7 @@
     }
     .pill.warn-pill { border-color: #f59e0b; color: #fde68a; background: var(--warn-soft); }
     .pill.ok-pill { border-color: #4ade80; color: #bbf7d0; background: var(--ok-soft); }
+    .pill.bad-pill { border-color: #f87171; color: #fecaca; background: var(--bad-soft); }
     .pill.ai-pill { border-color: #60a5fa; color: #dbeafe; background: var(--accent-soft); }
     .pill.mto-pill { border-color: #facc15; color: #fef08a; background: var(--mto-soft); }
     .sub-card {
@@ -150,7 +152,7 @@
     .sub-card:hover { border-color: #93c5fd; }
     .net-tile { text-align: left; padding: 13px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line-soft); }
     .net-tile.active { border-color: #93c5fd; background: var(--accent-soft); }
-    .floor-btn.active, .sub-menu-btn.active { background: var(--accent); border-color: #93c5fd; color: #fff; }
+    .floor-btn.active, .sub-menu-btn.active, .mto-tab.active { background: var(--accent); border-color: #93c5fd; color: #fff; }
     .dwg-box { position: relative; height: 280px; background: #0e141c; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
     .dwg-grid {
       position: absolute;
@@ -207,6 +209,14 @@
     .kpi { font-size: 18px; font-weight: 700; color: #93c5fd; }
     .bar-wrap { height: 8px; background: var(--panel-3); border-radius: 999px; overflow: hidden; margin-top: 6px; }
     .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); }
+    .chart-locked {
+      user-select: none;
+      pointer-events: none;
+      background: #0f1520;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+    }
     .sticky-dock {
       position: fixed;
       left: 50%;
@@ -230,11 +240,12 @@
 </head>
 <body>
   <div id="conservationBanner" class="banner"></div>
-  <div id="viewerBanner" class="viewer-banner">Кабинет заказчика (зритель): прогноз темпа и материалов по КС-2/КС-3 без бухгалтерии. Редактирование и чат ИТР закрыты.</div>
+  <div id="viewerBanner" class="viewer-banner">СМР-мониторинг (факт, без правки): графики прихода/расхода, остатков, задержек доставки и темпа этапов строятся только по реальным данным.</div>
 
   <header>
-    <div class="brand">Stroy AI Pro <span id="headerMeta">FIRST INTENSE GROUP</span></div>
+    <div class="brand">Stroy AI Pro <span id="headerMeta"></span></div>
     <div class="controls">
+      <button id="directorWindowBtn" class="gasn hidden" type="button">СМР-мониторинг</button>
       <select id="langSelect" aria-label="Language">
         <option value="ru">Русский</option>
         <option value="uz">Oʻzbek (lotin)</option>
@@ -247,26 +258,37 @@
   </header>
 
   <main>
-    <!-- ОТДЕЛЬНЫЙ ЭКРАН ЗРИТЕЛЯ (ЗАКАЗЧИК): ПРОГНОЗ, РЕЙТИНГ, ТЕМП, МАТЕРИАЛЫ ПО КС-2/КС-3 (БЕЗ БУХГАЛТЕРИИ) -->
     <section id="view-client-forecast" class="hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <span class="pill ai-pill">ПРОГНОЗ И АНАЛИТИКА (без бухгалтерии)</span>
-          <span class="pill ok-pill">База: КС-2 / КС-3 + МТО</span>
+          <span class="pill ai-pill">СМР-МОНИТОРИНГ (БЕЗ ПРАВКИ)</span>
+          <span class="pill ok-pill">Источник: Склад + Расход + Доставки + КС-2/КС-3</span>
         </div>
-        <h2 style="margin:0 0 6px;">Горизонт объекта: прошлое, темп и будущее</h2>
-        <div style="color:var(--muted); font-size:13px;">Показатели рассчитаны по закрытым объёмам КС-2/КС-3, журналам и остаткам материалов. Финансовый учёт и бухгалтерия заказчика не затрагиваются.</div>
+        <h2 style="margin:0 0 6px;">СМР-мониторинг: приход, расход, остатки и задержки</h2>
+        <div style="color:var(--muted); font-size:13px;">Графики заблокированы от ручного изменения и отражают реальный ход работ, остатки на складе и задержки поставок без бухгалтерии.</div>
       </div>
 
       <div class="grid-3" id="clientKpis" style="margin-bottom:14px;"></div>
 
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="card" style="margin:0;">
+          <h3 style="margin:0 0 8px;">Приход / Расход / Остатки (склад и лимиты)</h3>
+          <div id="chartStockFlow" class="chart-locked"></div>
+        </div>
+        <div class="card" style="margin:0;">
+          <h3 style="margin:0 0 8px;">Задержки доставки материалов (дни)</h3>
+          <div id="chartDelays" class="chart-locked"></div>
+        </div>
+      </div>
+
       <div class="card">
-        <h3 style="margin:0 0 10px;">Рейтинг этапов и прогноз готовности</h3>
+        <h3 style="margin:0 0 10px;">Темп этапов и прогноз готовности (КС-2 / КС-3)</h3>
+        <div id="chartStages" class="chart-locked" style="margin-bottom:10px;"></div>
         <div id="clientStageRatings"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 10px;">Прогноз по материалам (МТО) при текущем темпе</h3>
+        <h3 style="margin:0 0 10px;">Остатки на складе, лимиты по этапам и поставки</h3>
         <div id="clientMtoForecast"></div>
       </div>
 
@@ -321,7 +343,7 @@
       <div class="card">
         <div id="stageContours"></div>
         <div class="row" style="margin-top:12px;">
-          <button id="stageMtoReqBtn" class="mto" type="button" onclick="openMtoRequestForStage()">Заявка МТО (этап)</button>
+          <button id="stageMtoReqBtn" class="mto" type="button" onclick="openMtoRequestForStage()">МТО: склад и расход</button>
           <button class="primary" type="button" onclick="openSubPage('ks')">КС-2 / КС-3</button>
           <button class="primary" type="button" onclick="openSubPage('journal')">Журнал и листы</button>
           <button class="primary" type="button" onclick="openSubPage('approval')">На проверке</button>
@@ -350,7 +372,7 @@
         </div>
         <div class="row" style="margin-bottom:8px;">
           <button id="voiceAttachActBtn" type="button"></button>
-          <button id="openContourMtoBtn" class="mto" type="button" onclick="openMtoRequestForContour()">Заявка МТО</button>
+          <button id="openContourMtoBtn" class="mto" type="button" onclick="openMtoRequestForContour()">МТО: склад и расход</button>
           <input id="photoInput" type="file" accept="image/*" multiple />
         </div>
         <textarea id="workDesc" rows="4" style="width:100%;"></textarea>
@@ -363,12 +385,12 @@
             <span id="aiMemoryCount" class="pill"></span>
           </div>
           <div id="aiSmartText" style="font-size:13px; color:var(--muted); margin-top:6px;">
-            Скажите или вставьте команду — AI предложит сохранить в память, прикрепить материалы из МТО или собрать золотой стандарт акта/заявки.
+            Скажите или вставьте команду — AI предложит сохранить в память, прикрепить материалы из склада или собрать золотой стандарт акта/заявки.
           </div>
           <div class="ai-suggest">
             <button id="aiSaveMemoryBtn" class="primary" type="button">Сохранить в память AI</button>
-            <button id="aiAttachMtoBtn" class="mto" type="button">Прикрепить материалы МТО</button>
-            <button id="aiBuildMtoReqBtn" class="mto" type="button">Собрать заявку МТО (стандарт)</button>
+            <button id="aiAttachMtoBtn" class="mto" type="button">Открыть склад/расход МТО</button>
+            <button id="aiBuildMtoReqBtn" class="mto" type="button">Накладные и лимиты МТО</button>
             <button id="aiBuildHiddenActBtn" class="warn" type="button">Золотой стандарт: Акт скрытых</button>
             <button id="aiBuildDoneActBtn" class="ok" type="button">Золотой стандарт: Акт выполненных</button>
           </div>
@@ -407,31 +429,72 @@
 
       <div id="sub-mto" class="card hidden">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <span class="pill mto-pill">ЗОЛОТОЙ СТАНДАРТ МТО (100% давальческое / учёт)</span>
-          <span id="mtoContextPill" class="pill"></span>
-        </div>
-        <div class="grid-2" style="margin-bottom:10px;">
-          <input id="mtoItemName" placeholder="Наименование материала / изделия (например: ГКЛ 12.5 мм)" />
           <div class="row">
-            <input id="mtoItemQty" placeholder="Кол-во (например: 120)" style="width:120px;" />
-            <input id="mtoItemUnit" value="шт" placeholder="Ед." style="width:80px;" />
-            <button id="mtoAddItemBtn" class="primary" type="button">+ В заявку</button>
+            <button id="mtoTabStock" class="mto-tab active" type="button" onclick="setMtoTab('stock')">1. Приход и доставки</button>
+            <button id="mtoTabIssue" class="mto-tab" type="button" onclick="setMtoTab('issue')">2. Расход / выдача под этап</button>
+            <button id="mtoTabLimits" class="mto-tab" type="button" onclick="setMtoTab('limits')">3. Лимиты этапов</button>
+            <button id="mtoTabDocs" class="mto-tab" type="button" onclick="setMtoTab('docs')">4. Накладные</button>
           </div>
+          <span id="mtoContextPill" class="pill mto-pill"></span>
         </div>
-        <div class="grid-2" style="margin-bottom:10px;">
-          <input id="mtoNeedDate" type="date" />
-          <input id="mtoNote" placeholder="Примечание / допуск / оговорка" />
+
+        <div id="mtoPane-stock">
+          <div class="grid-2" style="margin-bottom:10px;">
+            <input id="stockName" placeholder="Наименование / размер (например: Арматура Ø12)" />
+            <div class="row">
+              <input id="stockQty" type="number" step="0.1" placeholder="Кол-во" style="width:105px;" />
+              <input id="stockUnit" value="т" placeholder="Ед." style="width:70px;" />
+              <select id="stockSource">
+                <option value="давальческое">Давальческое</option>
+                <option value="закуп">Закуп</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <label style="font-size:12px; color:var(--muted);">План поставки: <input id="planDeliveryDate" type="date" /></label>
+            <label style="font-size:12px; color:var(--muted);">Факт поставки: <input id="factDeliveryDate" type="date" /></label>
+          </div>
+          <div class="row" style="margin-bottom:12px;">
+            <button id="addStockBtn" class="ok" type="button">+ Оприходовать на склад</button>
+            <span class="pill">Приход общий — задержка считается автоматически</span>
+          </div>
+          <div id="stockList"></div>
+          <h3 style="margin:12px 0 8px;">Журнал доставок и задержек</h3>
+          <div id="deliveriesList"></div>
         </div>
-        <div id="mtoItemsList" style="margin-bottom:12px;"></div>
-        <div class="row" style="margin-bottom:12px;">
-          <button id="mtoSaveMemoryBtn" type="button">Сохранить набор в память AI</button>
-          <button id="mtoRenderStandardBtn" class="mto" type="button">Сформировать бланк (стандарт)</button>
-          <button id="mtoSendApprovalBtn" class="ok" type="button">Отправить заявку на проверку</button>
+
+        <div id="mtoPane-issue" class="hidden">
+          <div class="grid-2" style="margin-bottom:10px;">
+            <select id="issueStageSelect"></select>
+            <select id="issueStockSelect"></select>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <input id="issueQty" type="number" step="0.1" placeholder="Кол-во к выдаче" />
+            <input id="issueNote" placeholder="Узел / оси / примечание (например: оси А1–А4)" />
+          </div>
+          <div class="row" style="margin-bottom:12px;">
+            <button id="createIssueBtn" class="primary" type="button">Выдать со склада (ждёт «Принял прораб»)</button>
+            <span id="issueLimitPreview" class="pill"></span>
+          </div>
+          <h3 style="margin:0 0 8px;">Выдачи на проверке / приёмке прораба</h3>
+          <div id="issuePendingList"></div>
         </div>
-        <div id="mtoStandardDoc" class="mono-doc"></div>
-        <div style="margin-top:14px;">
-          <h3 style="margin:0 0 8px;">Реестр заявок МТО (память)</h3>
-          <div id="mtoArchiveList"></div>
+
+        <div id="mtoPane-limits" class="hidden">
+          <div class="grid-2" style="margin-bottom:10px;">
+            <select id="limitStageSelect"></select>
+            <input id="limitMatName" placeholder="Материал / размер (например: Арматура Ø12)" />
+          </div>
+          <div class="row" style="margin-bottom:12px;">
+            <input id="limitQty" type="number" step="0.1" placeholder="Лимит по проекту" style="width:160px;" />
+            <input id="limitUnit" value="т" style="width:80px;" />
+            <button id="saveLimitBtn" class="primary" type="button">Задать / обновить лимит</button>
+          </div>
+          <div id="limitsList"></div>
+        </div>
+
+        <div id="mtoPane-docs" class="hidden">
+          <div id="mtoDocsList"></div>
         </div>
       </div>
 
@@ -543,12 +606,12 @@
 
         <div id="subMenu-profile" class="hidden">
           <div class="grid-2" style="margin-bottom:10px;">
-            <input id="orgNameInput" placeholder="Организация" />
+            <input id="orgNameInput" placeholder="Название компании" />
             <input id="orgInnInput" placeholder="ИНН / реквизиты" />
-            <input id="siteNameInput" placeholder="Объект" />
+            <input id="siteNameInput" placeholder="Название объекта" />
             <input id="siteAddrInput" placeholder="Адрес объекта" />
             <input id="clientNameInput" placeholder="Заказчик" />
-            <input id="actorFioInput" placeholder="ФИО и должность" />
+            <input id="actorFioInput" placeholder="ФИО, должность" />
           </div>
           <div class="row" style="margin-bottom:10px;">
             <button id="saveProfileBtn" class="primary" type="button">Сохранить профиль</button>
@@ -605,7 +668,7 @@
         <option value="PRORAB">Прораб / ИТР (рабочий слот)</option>
         <option value="MTO">МТО (рабочий слот)</option>
         <option value="SUPERVISOR">Технадзор (рабочий слот)</option>
-        <option value="VIEWER">Заказчик / Зритель (1 в базе, 2 с 4+)</option>
+        <option value="VIEWER">Заказчик / СМР-мониторинг (1 в базе, 2 с 4+)</option>
       </select>
       <div id="memberModalHint" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></div>
       <div class="row" style="justify-content:flex-end;">
@@ -616,7 +679,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_8stages_mto_uz_v8";
+    const STORAGE_KEY = "stroy_ai_pro_8stages_mto_uz_v12";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     function toNewUzLatin(str) {
@@ -627,8 +690,8 @@
     const I18N = {
       ru: {
         speechLang: "ru-RU",
-        roles: ["Прораб / ИТР", "МТО", "Технадзор", "Директор", "Заказчик (зритель)"],
-        viewerRoleIdx: 4, directorRoleIdx: 3, mtoRoleIdx: 1,
+        roles: ["Прораб / ИТР", "МТО", "Технадзор", "Директор", "СМР-мониторинг"],
+        viewerRoleIdx: 4, directorRoleIdx: 3, mtoRoleIdx: 1, prorabRoleIdx: 0,
         topSub: "Подписка", topSubCons: "Подписка (Архив)",
         conservationBanner: "РЕЖИМ КОНСЕРВАЦИИ (архив). Откройте «Подписка → Консервация» для активации.",
         dockVoice: "AI голос", dockVoiceStop: "Стоп", dockEditor: "Редактор", dockItr: "Чат ИТР",
@@ -643,7 +706,7 @@
         statusInWork: "В работе", statusClosed: "Этап завершён",
         workModeAi: "Голосовой AI", workModeWrite: "Писатель",
         voiceAttachActBtn: "Команда: «Привяжи к акту»", workDescPh: "Описание работ, оси, отметки...",
-        voiceIdle: "Микрофон готов.", voiceListening: "Слушаю...", voiceAdded: "Текст добавлен.",
+        voiceListening: "Слушаю...", voiceAdded: "Текст добавлен.",
         addToJournalBtn: "В журнал работ", finishStageBtn: "Этап завершён",
         stageClosedLabel: "Этап закрыт:", makeHiddenActBtn: "Акт скрытых работ", makeDoneActBtn: "Акт выполненных работ",
         actCardTitle: "Золотой стандарт акта", actLockReason: "Нет привязки к осям/отметкам.",
@@ -651,104 +714,78 @@
         prevSheet: "← Лист", nextSheet: "Лист →", sheetCounter: (i, n) => `Лист ${i} / ${n}`,
         signSheetBtn: "Подписать лист", signed: "Подписан", unsigned: "Не подписан", gasnSync: "GASN готов",
         noApprovals: "Документов на проверке нет.", confirmBtn: "Подтвердить", rejectBtn: "Отклонить",
-        statusPending: "На проверке", statusApproved: "Подтверждено", statusRejected: "Отклонено",
-        itrTitle: "Закрытый чат ИТР", itrInputPh: "Сообщение ИТР...", itrSendBtn: "Отправить",
+        statusPending: "На проверке", itrTitle: "Закрытый чат ИТР", itrInputPh: "Сообщение ИТР...", itrSendBtn: "Отправить",
         consTitle: (s) => `Консервация — Шаг ${s} из 3`, consStep1Desc: "Срок консервации:",
-        consMonths: ["1 мес.", "2 мес.", "3 мес."],
-        consStep2Desc: "Консервация приостановит голосовые отчёты и новые акты.",
+        consMonths: ["1 мес.", "2 мес.", "3 мес."], consStep2Desc: "Консервация приостановит голосовые отчёты и новые акты.",
         consStep3Desc: "Подтверждаю консервацию.", consCancel: "Отмена", consNext: "Далее", consConfirm: "Подтвердить",
         actModalTitle: "Выход из консервации", actModalDesc: "Вернуть подписку в активный режим.",
         actModalCheckLabel: "Подтверждаю активацию.", actCancelBtn: "Отмена", actConfirmBtn: "Активировать",
-        demoPhrase: "Привяжи оси А1–А2: перегородки ГКЛ 120 шт, отметки 0.000 до +3.800, заявка МТО и акт.",
+        demoPhrase: "Привяжи оси А1–А2: перегородки ГКЛ 120 шт, отметки 0.000 до +3.800, акт.",
         alertNeedGeo: "Укажите оси и отметки.", alertNeedText: "Введите описание работ.", alertJournalOk: "Запись добавлена.",
         alertNoClose: "Нельзя закрыть этап без осей и отметок.", alertNoSign: "Нельзя подписать лист без осей и отметок.",
         alertCheckCons: "Отметьте подтверждение."
       },
       uz: {
-        speechLang: "uz-UZ",
-        roles: ["Prorab / ITR", "MTO", "Texnazorat", "Direktor", "Buyurtmaçi (kuzatuwçi)"],
-        viewerRoleIdx: 4, directorRoleIdx: 3, mtoRoleIdx: 1,
-        topSub: "Obuna", topSubCons: "Obuna (Arxiv)",
-        conservationBanner: "KONSERVATSIYA REJIMI (arxiv). «Obuna → Konservatsiya» orqali faollaştiring.",
+        speechLang: "uz-UZ", roles: ["Prorab / ITR", "MTO", "Texnazorat", "Direktor", "SMR-monitoring"],
+        viewerRoleIdx: 4, directorRoleIdx: 3, mtoRoleIdx: 1, prorabRoleIdx: 0,
+        topSub: "Obuna", topSubCons: "Obuna (Arxiv)", conservationBanner: "KONSERVATSIYA REJIMI.",
         dockVoice: "AI ovoz", dockVoiceStop: "Toʻxtatiş", dockEditor: "Muharrir", dockItr: "ITR çati",
-        gasnMissingAlert: "«Obuna → Profil va GASN» bölimida GASN URL kiriting.",
-        axesAssistBtn: "Öqlar va belgilar (AI / Qölda)", axesPanelBadge: "Öqlarga boğlaŞ",
-        modeVoice: "Ovozli AI", modeManual: "Qölda",
-        axesMicBtn: "Ayting: «Öqlarni boğlang...»", stopBtn: "Toʻxtatiş", demoGklBtn: "Test ibora (GKL A1-A2)",
-        axesHintDefault: "Ayting: «A1-A2 öqlarini boğlang, 0.000..+3.800».",
-        lblAxes: "Öqlar *", lblElevFrom: "Dan *", lblElevTo: "Gaça *",
-        geoOk: (a, f, t) => `Boğlangan: ${a} (${f}..${t})`, geoMissing: "Öqlar körsatilmagan",
-        geoLockHint: "Öqlar va belgilarni kiriting.", statusInWork: "Jarayonda", statusClosed: "Yakunlandi",
-        workModeAi: "Ovozli AI", workModeWrite: "Yozuvçi",
-        voiceAttachActBtn: "Dalolatnomaga boğlang", workDescPh: "İş tavsifi...",
-        voiceIdle: "Tayyor.", voiceListening: "Eşitmoqdaman...", voiceAdded: "Qöşildi.",
-        addToJournalBtn: "Jurnalga", finishStageBtn: "Bosqiç yakunlandi",
-        stageClosedLabel: "Bosqiç yopildi:", makeHiddenActBtn: "Yaşirin işlar dalolatnomasi", makeDoneActBtn: "Bajarilgan işlar dalolatnomasi",
-        actCardTitle: "Oltin standart dalolatnoma", actLockReason: "Öqlar yöq.",
-        reworkActBtn: "Qayta işlaş", sendToSupervisorBtn: "Texnazoratga yuboriŞ",
-        prevSheet: "← Varaq", nextSheet: "Varaq →", sheetCounter: (i, n) => `Varaq ${i} / ${n}`,
-        signSheetBtn: "İmzolaş", signed: "İmzolangan", unsigned: "İmzolanmagan", gasnSync: "GASN tayyor",
-        noApprovals: "Hujjatlar yöq.", confirmBtn: "Tasdiqlaş", rejectBtn: "Rad etiş",
-        statusPending: "Tekşiruvda", statusApproved: "Tasdiqlangan", statusRejected: "Rad etilgan",
-        itrTitle: "Yopiq ITR çati", itrInputPh: "Xabar...", itrSendBtn: "YuboriŞ",
-        consTitle: (s) => `Konservatsiya — ${s}/3`, consStep1Desc: "Muddat:",
-        consMonths: ["1 oy", "2 oy", "3 oy"],
-        consStep2Desc: "Konservatsiya yangi dalolatnomalarni töxtatadi.",
+        gasnMissingAlert: "GASN URL kiriting.", axesAssistBtn: "Öqlar", axesPanelBadge: "Öqlar",
+        modeVoice: "Ovozli AI", modeManual: "Qölda", axesMicBtn: "Mikrofon", stopBtn: "Toʻxtatiş", demoGklBtn: "Test",
+        axesHintDefault: "Öqlarni ayting.", lblAxes: "Öqlar *", lblElevFrom: "Dan *", lblElevTo: "Gaça *",
+        geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Öqlar yöq", geoLockHint: "Öqlarni kiriting.",
+        statusInWork: "Jarayonda", statusClosed: "Yakunlandi", workModeAi: "Ovozli AI", workModeWrite: "Yozuvçi",
+        voiceAttachActBtn: "Dalolatnomaga", workDescPh: "Tavsif...", voiceListening: "Eşitmoqdaman...", voiceAdded: "Qöşildi.",
+        addToJournalBtn: "Jurnalga", finishStageBtn: "Yakunlash", stageClosedLabel: "Yopildi:",
+        makeHiddenActBtn: "Yaşirin işlar", makeDoneActBtn: "Bajarilgan işlar", actCardTitle: "Dalolatnoma",
+        actLockReason: "Öqlar yöq.", reworkActBtn: "Qayta", sendToSupervisorBtn: "YuboriŞ",
+        prevSheet: "← Varaq", nextSheet: "Varaq →", sheetCounter: (i, n) => `${i} / ${n}`,
+        signSheetBtn: "İmzolaş", signed: "İmzolangan", unsigned: "İmzolanmagan", gasnSync: "GASN",
+        noApprovals: "Yöq.", confirmBtn: "Tasdiqlaş", rejectBtn: "Rad", statusPending: "Tekşiruvda",
+        itrTitle: "ITR çati", itrInputPh: "Xabar...", itrSendBtn: "YuboriŞ", consTitle: (s) => `Konservatsiya ${s}/3`,
+        consStep1Desc: "Muddat:", consMonths: ["1 oy", "2 oy", "3 oy"], consStep2Desc: "Töxtatiş.",
         consStep3Desc: "Tasdiqlayman.", consCancel: "Bekor", consNext: "Keyingi", consConfirm: "Tasdiqlaş",
-        actModalTitle: "Faollaştiriş", actModalDesc: "Faol rejimga qaytiŞ.",
-        actModalCheckLabel: "Tasdiqlayman.", actCancelBtn: "Bekor", actConfirmBtn: "Faollaştiriş",
-        demoPhrase: "A1-A2 öqlarini boğlang, GKL 120 dona, 0.000..+3.800, MTO buyurtma.",
-        alertNeedGeo: "Öqlar va belgilarni kiriting.", alertNeedText: "Tavsif kiriting.", alertJournalOk: "Saqlandi.",
-        alertNoClose: "Öqlarsiz yopib bölmaydi.", alertNoSign: "Öqlarsiz imzolab bölmaydi.", alertCheckCons: "Tasdiqlang."
+        actModalTitle: "Faollaştiriş", actModalDesc: "Faol.", actModalCheckLabel: "Tasdiqlayman.",
+        actCancelBtn: "Bekor", actConfirmBtn: "Faollaştiriş", demoPhrase: "A1-A2, 0.000..+3.800.",
+        alertNeedGeo: "Öqlarni kiriting.", alertNeedText: "Tavsif.", alertJournalOk: "Saqlandi.",
+        alertNoClose: "Öqlarsiz bölmaydi.", alertNoSign: "Öqlarsiz bölmaydi.", alertCheckCons: "Tasdiqlang."
       },
       en: {
-        speechLang: "en-US",
-        roles: ["Foreman / Eng", "MTO", "Supervisor", "Director", "Client (viewer)"],
-        viewerRoleIdx: 4, directorRoleIdx: 3, mtoRoleIdx: 1,
-        topSub: "Subscription", topSubCons: "Subscription (Archive)",
-        conservationBanner: "CONSERVATION MODE (archive). Open «Subscription → Conservation» to resume.",
+        speechLang: "en-US", roles: ["Foreman / Eng", "MTO", "Supervisor", "Director", "SMR Monitoring"],
+        viewerRoleIdx: 4, directorRoleIdx: 3, mtoRoleIdx: 1, prorabRoleIdx: 0,
+        topSub: "Subscription", topSubCons: "Subscription (Archive)", conservationBanner: "CONSERVATION MODE.",
         dockVoice: "AI Voice", dockVoiceStop: "Stop", dockEditor: "Editor", dockItr: "Eng Chat",
-        gasnMissingAlert: "Save GASN URL in Subscription first.",
-        axesAssistBtn: "Axes & Elevations (AI / Manual)", axesPanelBadge: "Axis Binding",
-        modeVoice: "Voice AI", modeManual: "Manual",
-        axesMicBtn: "Say: «Bind axes...»", stopBtn: "Stop", demoGklBtn: "Test phrase (GKL A1-A2)",
-        axesHintDefault: "Say: «Bind axes A1-A2, elevations 0.000 to +3.800».",
-        lblAxes: "Axes *", lblElevFrom: "From *", lblElevTo: "To *",
-        geoOk: (a, f, t) => `Bound: ${a} (${f}..${t})`, geoMissing: "Missing axes/elevations",
-        geoLockHint: "Enter axes and elevations.", statusInWork: "In progress", statusClosed: "Closed",
-        workModeAi: "Voice AI", workModeWrite: "Writer",
-        voiceAttachActBtn: "Attach to act", workDescPh: "Work description...",
-        voiceIdle: "Ready.", voiceListening: "Listening...", voiceAdded: "Added.",
-        addToJournalBtn: "To log", finishStageBtn: "Finish stage",
-        stageClosedLabel: "Stage closed:", makeHiddenActBtn: "Concealed Work Act", makeDoneActBtn: "Completed Work Act",
-        actCardTitle: "Gold Standard Act", actLockReason: "Missing axes/elevations.",
-        reworkActBtn: "Rework", sendToSupervisorBtn: "Send to supervisor",
-        prevSheet: "← Sheet", nextSheet: "Sheet →", sheetCounter: (i, n) => `Sheet ${i} / ${n}`,
-        signSheetBtn: "Sign sheet", signed: "Signed", unsigned: "Unsigned", gasnSync: "GASN ready",
-        noApprovals: "No documents.", confirmBtn: "Confirm", rejectBtn: "Reject",
-        statusPending: "Pending", statusApproved: "Approved", statusRejected: "Rejected",
-        itrTitle: "Private Engineering Chat", itrInputPh: "Message...", itrSendBtn: "Send",
-        consTitle: (s) => `Conservation — ${s}/3`, consStep1Desc: "Period:",
-        consMonths: ["1 mo", "2 mo", "3 mo"],
-        consStep2Desc: "Conservation pauses new acts and voice logs.",
-        consStep3Desc: "I confirm.", consCancel: "Cancel", consNext: "Next", consConfirm: "Confirm",
-        actModalTitle: "Activate", actModalDesc: "Return to active mode.",
-        actModalCheckLabel: "I confirm.", actCancelBtn: "Cancel", actConfirmBtn: "Activate",
-        demoPhrase: "Bind axes A1-A2, GKL 120 pcs, elevations 0.000 to +3.800, MTO request.",
-        alertNeedGeo: "Enter axes and elevations.", alertNeedText: "Enter description.", alertJournalOk: "Saved.",
-        alertNoClose: "Cannot close without axes.", alertNoSign: "Cannot sign without axes.", alertCheckCons: "Confirm first."
+        gasnMissingAlert: "Set GASN URL.", axesAssistBtn: "Axes", axesPanelBadge: "Axes",
+        modeVoice: "Voice AI", modeManual: "Manual", axesMicBtn: "Mic", stopBtn: "Stop", demoGklBtn: "Test",
+        axesHintDefault: "Bind axes.", lblAxes: "Axes *", lblElevFrom: "From *", lblElevTo: "To *",
+        geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Missing axes", geoLockHint: "Enter axes.",
+        statusInWork: "In progress", statusClosed: "Closed", workModeAi: "Voice AI", workModeWrite: "Writer",
+        voiceAttachActBtn: "Attach", workDescPh: "Description...", voiceListening: "Listening...", voiceAdded: "Added.",
+        addToJournalBtn: "To log", finishStageBtn: "Finish", stageClosedLabel: "Closed:",
+        makeHiddenActBtn: "Concealed Act", makeDoneActBtn: "Completed Act", actCardTitle: "Gold Act",
+        actLockReason: "Missing axes.", reworkActBtn: "Rework", sendToSupervisorBtn: "Send",
+        prevSheet: "← Sheet", nextSheet: "Sheet →", sheetCounter: (i, n) => `${i} / ${n}`,
+        signSheetBtn: "Sign", signed: "Signed", unsigned: "Unsigned", gasnSync: "GASN",
+        noApprovals: "None.", confirmBtn: "Confirm", rejectBtn: "Reject", statusPending: "Pending",
+        itrTitle: "Eng Chat", itrInputPh: "Message...", itrSendBtn: "Send", consTitle: (s) => `Conservation ${s}/3`,
+        consStep1Desc: "Period:", consMonths: ["1 mo", "2 mo", "3 mo"], consStep2Desc: "Pauses acts.",
+        consStep3Desc: "Confirm.", consCancel: "Cancel", consNext: "Next", consConfirm: "Confirm",
+        actModalTitle: "Activate", actModalDesc: "Resume.", actModalCheckLabel: "Confirm.",
+        actCancelBtn: "Cancel", actConfirmBtn: "Activate", demoPhrase: "A1-A2, 0.000 to +3.800.",
+        alertNeedGeo: "Enter axes.", alertNeedText: "Enter text.", alertJournalOk: "Saved.",
+        alertNoClose: "Need axes.", alertNoSign: "Need axes.", alertCheckCons: "Confirm."
       }
     };
 
     const STAGES_DATA = [
-      { elevFrom: "-3.200", elevTo: "0.000", defaultContour: "earth", planVol: 100, factVol: 95, labels: { ru: "Нулевой цикл (ниже нуля)", uz: "Nolinçi sikl", en: "Zero Cycle" }, contours: [{ id: "earth", label: "1. Земляные работы", mtoDefault: "Песок ПГС / щебень / геотекстиль" }, { id: "construct", label: "2. Конструктив подземных уровней", mtoDefault: "Арматура А500С / бетон М350 (давальч.)" }] },
-      { elevFrom: "-1.200", elevTo: "0.000", defaultContour: "construct", planVol: 100, factVol: 82, labels: { ru: "Цоколь", uz: "Sokol", en: "Basement" }, contours: [{ id: "construct", label: "Конструктив и перекрытия", mtoDefault: "Опалубка / арматура / фиксаторы" }, { id: "install", label: "Монтаж дверей", mtoDefault: "Коробки / пена / анкеры" }, { id: "finish", label: "Отделка и укладка", mtoDefault: "Гидроизоляция обмазочная" }] },
-      { elevFrom: "0.000", elevTo: "12.600", defaultContour: "finish", planVol: 100, factVol: 58, labels: { ru: "Типовые этажи", uz: "Tipoviy qavatlar", en: "Typical Floors" }, contours: [{ id: "finish", label: "Отделка / ГКЛ / плитка", mtoDefault: "ГКЛ 12.5 мм / профиль ПН-ПП / клей" }, { id: "install", label: "Монтаж проёмов", mtoDefault: "Подоконники / перемычки / крепеж" }, { id: "construct", label: "Конструктив", mtoDefault: "Газоблок / кладочная сетка" }] },
-      { elevFrom: "12.600", elevTo: "16.200", defaultContour: "finish", planVol: 100, factVol: 25, labels: { ru: "Мансарда / Верх", uz: "Mansarda", en: "Attic" }, contours: [{ id: "finish", label: "Отделка", mtoDefault: "Утеплитель / пароизоляция" }, { id: "install", label: "Монтаж", mtoDefault: "Люки / саморезы" }] },
-      { elevFrom: "15.800", elevTo: "18.500", defaultContour: "roof", planVol: 100, factVol: 40, labels: { ru: "Кровля", uz: "Tom yopiş", en: "Roofing" }, contours: [{ id: "roof", label: "Кровельный контур", mtoDefault: "Мембрана / контробрешётка / лента" }, { id: "install", label: "Люки и доборы", mtoDefault: "Примыкания / капельники" }] },
-      { elevFrom: "-2.800", elevTo: "16.000", defaultContour: "nets", planVol: 100, factVol: 65, labels: { ru: "Инженерные сети", uz: "Muhandislik tarmoqlari", en: "MEP Networks" }, contours: [{ id: "nets", label: "Вводы и стояки", mtoDefault: "Гильзы Ø160 / трубы ПНД / фитинги" }] },
-      { elevFrom: "0.000", elevTo: "17.400", defaultContour: "facade", planVol: 100, factVol: 30, labels: { ru: "Фасады", uz: "Fasadlar", en: "Facades" }, contours: [{ id: "facade", label: "Облицовка и узлы", mtoDefault: "Подсистема / керамогранит / кляммеры" }] },
-      { elevFrom: "-0.600", elevTo: "0.400", defaultContour: "site", planVol: 100, factVol: 15, labels: { ru: "Благоустройство", uz: "Obodonlaştiriş", en: "Site Works" }, contours: [{ id: "site", label: "Покрытия и дренаж", mtoDefault: "Бордюр / лотки / щебень" }] }
+      { elevFrom: "-3.200", elevTo: "0.000", defaultContour: "earth", factVol: 95, planDays: 25, factDays: 25, labels: { ru: "Нулевой цикл (ниже нуля)", uz: "Nolinçi sikl", en: "Zero Cycle" }, contours: [{ id: "earth", label: "1. Земляные работы" }, { id: "construct", label: "2. Конструктив подземных уровней" }] },
+      { elevFrom: "-1.200", elevTo: "0.000", defaultContour: "construct", factVol: 82, planDays: 20, factDays: 22, labels: { ru: "Цоколь", uz: "Sokol", en: "Basement" }, contours: [{ id: "construct", label: "Конструктив и перекрытия" }, { id: "install", label: "Монтаж дверей" }, { id: "finish", label: "Отделка и укладка" }] },
+      { elevFrom: "0.000", elevTo: "12.600", defaultContour: "finish", factVol: 58, planDays: 45, factDays: 50, labels: { ru: "Типовые этажи", uz: "Tipoviy qavatlar", en: "Typical Floors" }, contours: [{ id: "finish", label: "Отделка / ГКЛ / плитка" }, { id: "install", label: "Монтаж проёмов" }, { id: "construct", label: "Конструктив" }] },
+      { elevFrom: "12.600", elevTo: "16.200", defaultContour: "finish", factVol: 25, planDays: 20, factDays: 20, labels: { ru: "Мансарда / Верх", uz: "Mansarda", en: "Attic" }, contours: [{ id: "finish", label: "Отделка" }, { id: "install", label: "Монтаж" }] },
+      { elevFrom: "15.800", elevTo: "18.500", defaultContour: "roof", factVol: 40, planDays: 18, factDays: 21, labels: { ru: "Кровля", uz: "Tom yopiş", en: "Roofing" }, contours: [{ id: "roof", label: "Кровельный контур" }, { id: "install", label: "Люки и доборы" }] },
+      { elevFrom: "-2.800", elevTo: "16.000", defaultContour: "nets", factVol: 65, planDays: 30, factDays: 33, labels: { ru: "Инженерные сети", uz: "Muhandislik tarmoqlari", en: "MEP Networks" }, contours: [{ id: "nets", label: "Вводы и стояки" }] },
+      { elevFrom: "0.000", elevTo: "17.400", defaultContour: "facade", factVol: 30, planDays: 35, factDays: 35, labels: { ru: "Фасады", uz: "Fasadlar", en: "Facades" }, contours: [{ id: "facade", label: "Облицовка и узлы" }] },
+      { elevFrom: "-0.600", elevTo: "0.400", defaultContour: "site", factVol: 15, planDays: 20, factDays: 20, labels: { ru: "Благоустройство", uz: "Obodonlaştiriş", en: "Site Works" }, contours: [{ id: "site", label: "Покрытия и дренаж" }] }
     ];
 
     const NETWORKS = [
@@ -772,43 +809,57 @@
 
     function makeDefaultState() {
       return {
-        lang: "ru", roleIdx: 3, view: "home", subpage: "work", subMenu: "overview",
+        lang: "ru", roleIdx: 3, directorAsViewer: false,
+        view: "home", subpage: "work", subMenu: "overview", mtoTab: "stock",
         stageIdx: 0, contour: "earth", axesOpen: false, axesMode: "voice", workMode: "ai",
         selectedNet: "sewer", entryMode: "external", selectedFloor: "zero", filterByNetContext: false,
         conserved: false, frozenMonths: 0, paidMonths: 3, paidWorkSeats: 2, draftSeats: 2, baseSeatPrice: 15,
         stageClosed: false, dwgLayer: "plan", consStep: 1, lastParsedRaw: "", masterToken: "", gasnUrl: "",
-        profile: { org: "ООО «FIRST INTENSE GROUP»", inn: "", site: "Самарканд, ул. Абу Лайс Самаркандий 12", addr: "", client: "", actor: "Толибов У. Т., директор" },
+        profile: { org: "", inn: "", site: "", addr: "", client: "", actor: "" },
         invites: [],
         journal: [{ stageIdx: 0, contourId: "earth", axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "Проверка осей.", signed: false, std: STANDARD_VERSION }],
         ksRecords: [
           { doc: "КС-2 / КС-3 №1", stage: "Нулевой цикл (ниже нуля)", volPct: 95, status: "Принято по объёму" },
           { doc: "КС-2 / КС-3 №2", stage: "Цоколь", volPct: 82, status: "В работе" }
         ],
+        stock: [
+          { id: "s-arm12", name: "Арматура Ø12", qty: 24, unit: "т", source: "давальческое" },
+          { id: "s-wire", name: "Проволока вязальная", qty: 400, unit: "кг", source: "закуп" }
+        ],
+        deliveries: [
+          { name: "Арматура Ø12", qty: 24, unit: "т", source: "давальческое", planDate: "2026-12-10", factDate: "2026-12-13", delayDays: 3 },
+          { name: "Проволока вязальная", qty: 400, unit: "кг", source: "закуп", planDate: "2026-12-15", factDate: "2026-12-15", delayDays: 0 }
+        ],
+        stageLimits: [
+          { stageIdx: 0, name: "Арматура Ø12", limit: 20, issued: 12, unit: "т" },
+          { stageIdx: 0, name: "Проволока вязальная", limit: 300, issued: 260, unit: "кг" }
+        ],
+        issuePending: [],
+        mtoDocs: [],
         sheetIdx: 0, approvals: [],
-        itrChat: [{ roleIdx: 3, text: "Контур готов. МТО и акты по единому золотому стандарту." }],
-        mtoDraftItems: [{ name: "ГКЛ 12.5 мм", qty: "120", unit: "шт" }],
-        mtoMemoryPresets: ["ГКЛ 12.5 мм (120 шт)", "Профиль ПН-ПП (80 шт)", "Арматура А500С (давальч.)"],
-        mtoArchive: [],
-        aiMemoryNotes: ["Контракт СМР: 100% давальческое сырьё заказчика; акты — скрытых и выполненных работ."]
+        itrChat: [{ roleIdx: 3, text: "Контур готов. Приход/расход МТО по лимитам этапов." }],
+        aiMemoryNotes: []
       };
     }
 
     function loadState() {
       const base = makeDefaultState();
       try {
-        const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("stroy_ai_pro_8stages_mto_uz_v7") || "null");
+        const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (!p) return base;
         const merged = Object.assign(base, p, {
           profile: Object.assign(base.profile, p.profile || {}),
           invites: Array.isArray(p.invites) ? p.invites : [],
           journal: Array.isArray(p.journal) && p.journal.length ? p.journal : base.journal,
           ksRecords: Array.isArray(p.ksRecords) && p.ksRecords.length ? p.ksRecords : base.ksRecords,
+          stock: Array.isArray(p.stock) ? p.stock : base.stock,
+          deliveries: Array.isArray(p.deliveries) ? p.deliveries : base.deliveries,
+          stageLimits: Array.isArray(p.stageLimits) ? p.stageLimits : base.stageLimits,
+          issuePending: Array.isArray(p.issuePending) ? p.issuePending : [],
+          mtoDocs: Array.isArray(p.mtoDocs) ? p.mtoDocs : [],
           approvals: Array.isArray(p.approvals) ? p.approvals : [],
           itrChat: Array.isArray(p.itrChat) && p.itrChat.length ? p.itrChat : base.itrChat,
-          mtoDraftItems: Array.isArray(p.mtoDraftItems) ? p.mtoDraftItems : base.mtoDraftItems,
-          mtoMemoryPresets: Array.isArray(p.mtoMemoryPresets) ? p.mtoMemoryPresets : base.mtoMemoryPresets,
-          mtoArchive: Array.isArray(p.mtoArchive) ? p.mtoArchive : [],
-          aiMemoryNotes: Array.isArray(p.aiMemoryNotes) ? p.aiMemoryNotes : base.aiMemoryNotes,
+          aiMemoryNotes: Array.isArray(p.aiMemoryNotes) ? p.aiMemoryNotes : [],
           paidWorkSeats: Math.max(2, Number(p.paidWorkSeats) || 2),
           draftSeats: Math.max(2, Number(p.draftSeats || p.paidWorkSeats) || 2)
         });
@@ -835,10 +886,23 @@
     function activeWorkSeatsUsed() { return state.invites.filter(i => i && i.role !== "VIEWER" && i.active).length; }
     function activeViewersUsed() { return state.invites.filter(i => i && i.role === "VIEWER" && i.active).length; }
     function viewerLimit() { return (state.paidWorkSeats + activeWorkSeatsUsed()) >= 4 ? 2 : 1; }
-    function isViewer() { return state.roleIdx === dict().viewerRoleIdx; }
-    function isMtoRole() { return state.roleIdx === dict().mtoRoleIdx; }
-    function canManageBilling() { return !isViewer() && (state.roleIdx === dict().directorRoleIdx || state.roleIdx === 0); }
+    function isDirector() { return state.roleIdx === dict().directorRoleIdx; }
+    function isViewer() { return state.roleIdx === dict().viewerRoleIdx || (isDirector() && state.directorAsViewer); }
+    function isMtoRole() { return !isViewer() && state.roleIdx === dict().mtoRoleIdx; }
+    function canAcceptAsProrab() { return !isViewer() && !state.conserved && (state.roleIdx === dict().prorabRoleIdx || isDirector()); }
+    function canManageBilling() { return !isViewer() && (isDirector() || state.roleIdx === 0); }
     function canApproveDocs() { return !isViewer() && !state.conserved; }
+
+    function calcDelayDays(planStr, factStr) {
+      if (!planStr || !factStr) return 0;
+      const p = new Date(planStr + "T00:00:00").getTime();
+      const f = new Date(factStr + "T00:00:00").getTime();
+      if (Number.isNaN(p) || Number.isNaN(f)) return 0;
+      return Math.max(0, Math.round((f - p) / 86400000));
+    }
+
+    function reservedByStockId(stockId) { return state.issuePending.filter(x => x.stockId === stockId).reduce((a, x) => a + Number(x.qty || 0), 0); }
+    function findStageLimit(stageIdx, name) { return state.stageLimits.find(l => l.stageIdx === Number(stageIdx) && l.name.toLowerCase() === String(name).toLowerCase()); }
 
     function showView(v) {
       state.view = v;
@@ -853,78 +917,126 @@
       if (v === "subpage") renderSubpage();
     }
 
+    function renderCharts() {
+      const stockTotal = state.stock.reduce((a, s) => a + Number(s.qty || 0), 0);
+      const issuedTotal = state.stageLimits.reduce((a, l) => a + Number(l.issued || 0), 0);
+      const reservedTotal = state.issuePending.reduce((a, x) => a + Number(x.qty || 0), 0);
+      const maxFlow = Math.max(1, stockTotal, issuedTotal, reservedTotal);
+      const bars = [
+        { label: "Приход/Склад", val: stockTotal, color: "#16a34a" },
+        { label: "Расход (факт)", val: issuedTotal, color: "#3b82f6" },
+        { label: "Резерв", val: reservedTotal, color: "#eab308" }
+      ];
+      $("chartStockFlow").innerHTML = `<svg viewBox="0 0 360 140" width="100%" height="140">` +
+        bars.map((b, i) => {
+          const h = Math.round((b.val / maxFlow) * 85);
+          const x = 35 + i * 105;
+          const y = 105 - h;
+          return `<rect x="${x}" y="${y}" width="64" height="${h}" rx="6" fill="${b.color}" />
+            <text x="${x + 32}" y="124" fill="#cbd5e1" font-size="11" text-anchor="middle">${b.label}</text>
+            <text x="${x + 32}" y="${Math.max(14, y - 5)}" fill="#fff" font-size="11" text-anchor="middle">${b.val}</text>`;
+        }).join("") + `</svg>`;
+
+      const dels = state.deliveries.slice(0, 5);
+      const maxDel = Math.max(1, ...dels.map(d => Number(d.delayDays || 0)));
+      $("chartDelays").innerHTML = `<svg viewBox="0 0 360 140" width="100%" height="140">` +
+        dels.map((d, i) => {
+          const h = Math.max(6, Math.round((Number(d.delayDays || 0) / maxDel) * 80));
+          const x = 22 + i * 66;
+          const y = 105 - h;
+          const col = d.delayDays > 0 ? "#dc2626" : "#16a34a";
+          return `<rect x="${x}" y="${y}" width="42" height="${h}" rx="5" fill="${col}" />
+            <text x="${x + 21}" y="124" fill="#9fb0c5" font-size="10" text-anchor="middle">${(d.name || "").slice(0, 7)}</text>
+            <text x="${x + 21}" y="${Math.max(14, y - 5)}" fill="#fff" font-size="11" text-anchor="middle">+${d.delayDays || 0}д</text>`;
+        }).join("") + `</svg>`;
+
+      const pts = STAGES_DATA.map((st, i) => {
+        const x = 28 + i * 96;
+        const yFact = 115 - Math.round((st.factVol / 100) * 88);
+        const yFore = 115 - Math.round((Math.min(100, st.factVol + 15) / 100) * 88);
+        return { x, yFact, yFore, label: `0${i + 1}`, delay: Math.max(0, st.factDays - st.planDays) };
+      });
+      const polyFact = pts.map(p => `${p.x},${p.yFact}`).join(" ");
+      const polyFore = pts.map(p => `${p.x},${p.yFore}`).join(" ");
+      $("chartStages").innerHTML = `<svg viewBox="0 0 800 145" width="100%" height="145">
+        <line x1="20" y1="115" x2="780" y2="115" stroke="#334155" stroke-width="1" />
+        <polyline fill="none" stroke="#60a5fa" stroke-dasharray="6 4" stroke-width="2" points="${polyFore}" />
+        <polyline fill="none" stroke="#22c55e" stroke-width="3" points="${polyFact}" />
+        ${pts.map(p => `<circle cx="${p.x}" cy="${p.yFact}" r="5" fill="#22c55e" />
+          <text x="${p.x}" y="135" fill="#cbd5e1" font-size="11" text-anchor="middle">${p.label}${p.delay ? " +" + p.delay + "д" : ""}</text>`).join("")}
+      </svg>`;
+    }
+
     function renderClientForecast() {
       const avgFact = Math.round(STAGES_DATA.reduce((a, s) => a + s.factVol, 0) / STAGES_DATA.length);
-      const ksCount = state.ksRecords.length;
-      const mtoCount = state.mtoDraftItems.length + state.mtoArchive.length;
-      const paceLabel = avgFact >= 50 ? "Стабильный (рейтинг A-)" : "Умеренный (рейтинг B)";
+      const overLimits = state.stageLimits.filter(l => l.issued > l.limit).length;
+      const maxDelay = Math.max(0, ...state.deliveries.map(d => Number(d.delayDays || 0)));
+      const paceLabel = avgFact >= 50 ? "Стабильный (A-)" : "Умеренный (B)";
 
       $("clientKpis").innerHTML = `
         <div class="card" style="margin:0; padding:12px; background:var(--panel-2);">
           <div style="font-size:12px; color:var(--muted);">Рейтинг и темп</div>
           <div class="kpi">${paceLabel}</div>
-          <div style="font-size:12px; color:var(--muted);">Средняя готовность: ${avgFact}%</div>
+          <div style="font-size:12px; color:var(--muted);">Готовность: ${avgFact}% • КС-2/КС-3: ${state.ksRecords.length}</div>
         </div>
         <div class="card" style="margin:0; padding:12px; background:var(--panel-2);">
-          <div style="font-size:12px; color:var(--muted);">Объёмы КС-2 / КС-3</div>
-          <div class="kpi">${ksCount} пакета</div>
-          <div style="font-size:12px; color:var(--muted);">Без бухгалтерии и проводок</div>
+          <div style="font-size:12px; color:var(--muted);">Задержки поставок</div>
+          <div class="kpi" style="color:${maxDelay > 0 ? "#fca5a5" : "#bbf7d0"};">+${maxDelay} дн. макс.</div>
+          <div style="font-size:12px; color:var(--muted);">Поставок: ${state.deliveries.length} • Накладных: ${state.mtoDocs.length}</div>
         </div>
         <div class="card" style="margin:0; padding:12px; background:var(--panel-2);">
-          <div style="font-size:12px; color:var(--muted);">Прогноз МТО</div>
-          <div class="kpi">${mtoCount} поз./заяв.</div>
-          <div style="font-size:12px; color:var(--muted);">Оценка покрытия по темпу</div>
+          <div style="font-size:12px; color:var(--muted);">Превышения лимитов</div>
+          <div class="kpi" style="color:${overLimits ? "#fca5a5" : "#bbf7d0"};">${overLimits}</div>
+          <div style="font-size:12px; color:var(--muted);">Ждут приёмки прораба: ${state.issuePending.length}</div>
         </div>
       `;
 
+      renderCharts();
+
       $("clientStageRatings").innerHTML = STAGES_DATA.map((st, i) => {
-        const forecastDelta = Math.min(100, st.factVol + 18);
+        const forecastDelta = Math.min(100, st.factVol + 15);
+        const lag = Math.max(0, st.factDays - st.planDays);
         return `
           <div style="margin-bottom:10px; padding:10px; border-radius:10px; background:var(--panel-2);">
             <div class="row" style="justify-content:space-between;">
               <b>0${i + 1}. ${st.labels.ru}</b>
-              <span class="pill">Факт: ${st.factVol}% → Прогноз: ${forecastDelta}%</span>
+              <span class="pill">Факт: ${st.factVol}% → Прогноз: ${forecastDelta}% ${lag ? "• +" + lag + " дн." : "• в срок"}</span>
             </div>
             <div class="bar-wrap"><div class="bar-fill" style="width:${st.factVol}%;"></div></div>
           </div>
         `;
       }).join("");
 
-      const items = state.mtoDraftItems.length ? state.mtoDraftItems : [{ name: "ГКЛ 12.5 мм", qty: "120", unit: "шт" }];
-      $("clientMtoForecast").innerHTML = items.map(it =>
-        `<div class="msg"><b>${it.name}</b> — ${it.qty} ${it.unit} • <span style="color:#bbf7d0;">Прогноз: хватит на ~2–3 недели при текущем темпе КС-2/КС-3</span></div>`
-      ).join("");
+      $("clientMtoForecast").innerHTML =
+        state.stock.map(s => `<div class="msg"><b>Склад:</b> ${s.name} — <b>${s.qty} ${s.unit}</b> (${s.source}, резерв: ${reservedByStockId(s.id)})</div>`).join("") +
+        state.stageLimits.map(l => {
+          const rem = +(l.limit - l.issued).toFixed(2);
+          const cls = rem < 0 ? "bad-pill" : (rem / Math.max(1, l.limit) <= 0.2 ? "warn-pill" : "ok-pill");
+          const stName = STAGES_DATA[l.stageIdx]?.labels.ru || `Этап ${l.stageIdx + 1}`;
+          return `<div class="row msg" style="justify-content:space-between;"><span><b>${stName}:</b> ${l.name} — выдано ${l.issued} / лимит ${l.limit} ${l.unit}</span><span class="pill ${cls}">Остаток: ${rem} ${l.unit}</span></div>`;
+        }).join("");
     }
 
     window.openSubPage = (page) => {
-      if (isViewer() && (page === "itr" || page === "work" || page === "mto" || page === "billing")) return;
+      if (isViewer() && (page === "itr" || page === "work" || page === "billing")) return;
       state.subpage = page;
       showView("subpage");
     };
+    window.openMtoRequestForStage = () => { state.mtoTab = "issue"; openSubPage("mto"); };
+    window.openMtoRequestForContour = () => { state.mtoTab = "issue"; openSubPage("mto"); };
 
-    window.openMtoRequestForStage = () => {
-      if (isViewer()) return;
-      const st = STAGES_DATA[state.stageIdx] || STAGES_DATA[0];
-      const c = st.contours[0];
-      if (c && !state.mtoDraftItems.length) state.mtoDraftItems.push({ name: c.mtoDefault, qty: "1", unit: "компл" });
-      openSubPage("mto");
-    };
-
-    window.openMtoRequestForContour = () => {
-      if (isViewer()) return;
-      const st = STAGES_DATA[state.stageIdx] || STAGES_DATA[0];
-      const c = st.contours.find(x => x.id === state.contour) || st.contours[0];
-      if (c && !state.mtoDraftItems.some(x => x.name === c.mtoDefault)) {
-        state.mtoDraftItems.push({ name: c.mtoDefault, qty: "1", unit: "компл" });
-      }
-      openSubPage("mto");
+    window.setMtoTab = (tab) => {
+      state.mtoTab = tab;
+      ["stock", "issue", "limits", "docs"].forEach(k => {
+        $("mtoPane-" + k).classList.toggle("hidden", k !== tab);
+        $("mtoTab" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === tab);
+      });
+      renderMto(); saveState();
     };
 
     window.setSubMenu = (menu) => {
       state.subMenu = menu;
-      ["overview", "conservation", "members", "profile"].forEach(k => {
-        $("subMenu-" + k).classList.toggle("hidden", k !== menu);
-      });
+      ["overview", "conservation", "members", "profile"].forEach(k => $("subMenu-" + k).classList.toggle("hidden", k !== menu));
       $("subTabOverview").classList.toggle("active", menu === "overview");
       $("subTabConservation").classList.toggle("active", menu === "conservation");
       $("subTabMembers").classList.toggle("active", menu === "members");
@@ -933,20 +1045,13 @@
     };
 
     function renderHome() {
-      const box = $("stageList");
-      box.innerHTML = "";
+      const box = $("stageList"); box.innerHTML = "";
       STAGES_DATA.forEach((st, idx) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "stage-card";
-        const label = st.labels[state.lang] || st.labels.ru;
-        b.innerHTML = `<span>${label}</span><span class="stage-num">0${idx + 1}</span>`;
+        const b = document.createElement("button"); b.type = "button"; b.className = "stage-card";
+        b.innerHTML = `<span>${st.labels[state.lang] || st.labels.ru}</span><span class="stage-num">0${idx + 1}</span>`;
         b.onclick = () => {
-          state.stageIdx = idx;
-          state.contour = st.defaultContour;
-          state.stageClosed = false;
-          $("elevFrom").value = st.elevFrom;
-          $("elevTo").value = st.elevTo;
+          state.stageIdx = idx; state.contour = st.defaultContour; state.stageClosed = false;
+          $("elevFrom").value = st.elevFrom; $("elevTo").value = st.elevTo;
           if (isMtoRole()) { state.subpage = "mto"; showView("subpage"); }
           else if (idx === 5) { state.subpage = "networks"; showView("subpage"); }
           else showView("stage");
@@ -961,15 +1066,14 @@
       $("stageStatusPill").textContent = state.stageClosed ? d.statusClosed : d.statusInWork;
       $("geoStatusPill").textContent = geo.valid ? d.geoOk(geo.axes, geo.elevFrom, geo.elevTo) : d.geoMissing;
       $("geoStatusPill").className = geo.valid ? "pill ok-pill" : "pill warn-pill";
-      $("geoLockHint").textContent = d.geoLockHint;
-      $("geoLockHint").classList.toggle("hidden", geo.valid);
+      $("geoLockHint").textContent = d.geoLockHint; $("geoLockHint").classList.toggle("hidden", geo.valid);
       $("axesAssistantPanel").classList.toggle("hidden", !state.axesOpen);
       $("axesVoiceBox").classList.toggle("hidden", state.axesMode !== "voice");
       $("axesManualBox").classList.toggle("hidden", state.axesMode !== "manual");
       $("stageContours").innerHTML = st.contours.map(c =>
         `<div class="row" style="gap:8px; margin-bottom:8px;">
           <button type="button" class="sub-card" style="margin:0; flex:1;" onclick="state.contour='${c.id}';openSubPage('work');"><span>${c.label}</span><span class="pill">→</span></button>
-          <button type="button" class="mto" onclick="state.contour='${c.id}';openMtoRequestForContour();">Заявка МТО</button>
+          <button type="button" class="mto" onclick="state.stageIdx=${state.stageIdx};state.mtoTab='issue';openSubPage('mto');">Расход этапа</button>
         </div>`
       ).join("");
       syncLocks();
@@ -978,27 +1082,16 @@
     function renderSubpage() {
       const p = state.subpage, d = dict();
       ["work", "ks", "mto", "networks", "dwg", "journal", "approval", "itr", "billing"].forEach(k => $("sub-" + k).classList.toggle("hidden", k !== p));
-      const titles = {
-        work: "Редактор и акты",
-        ks: "КС-2 / КС-3 (объёмный реестр)",
-        mto: "МТО — Заявка (золотой стандарт)",
-        networks: "Инженерные сети",
-        dwg: "Проект / Факт (DWG)",
-        journal: "Журнал и листы",
-        approval: "На проверке",
-        itr: d.itrTitle,
-        billing: "Подписка"
-      };
+      const titles = { work: "Редактор и акты", ks: "КС-2 / КС-3", mto: "МТО — Склад, лимиты и выдача", networks: "Инженерные сети", dwg: "Проект / Факт (DWG)", journal: "Журнал и листы", approval: "На проверке", itr: d.itrTitle, billing: "Подписка" };
       $("subpageTitle").textContent = titles[p] || p;
-      $("subpageBadge").textContent = isViewer() ? "Зритель (прогноз)" : (p === "billing" ? (state.conserved ? "Архив" : "Активна") : `0${state.stageIdx + 1}`);
+      $("subpageBadge").textContent = isViewer() ? "СМР-мониторинг" : (p === "billing" ? (state.conserved ? "Архив" : "Активна") : `0${state.stageIdx + 1}`);
       if (p === "work") {
         const c = STAGES_DATA[state.stageIdx].contours.find(x => x.id === state.contour) || STAGES_DATA[state.stageIdx].contours[0];
-        $("contourHeading").textContent = c.label;
-        $("closeStageBox").classList.toggle("hidden", !state.stageClosed);
-        $("aiMemoryCount").textContent = `Память: ${state.aiMemoryNotes.length} записей • МТО: ${state.mtoDraftItems.length}`;
+        $("contourHeading").textContent = c.label; $("closeStageBox").classList.toggle("hidden", !state.stageClosed);
+        $("aiMemoryCount").textContent = `Память: ${state.aiMemoryNotes.length} • Склад: ${state.stock.length}`;
       }
       if (p === "ks") renderKs();
-      if (p === "mto") renderMto();
+      if (p === "mto") setMtoTab(state.mtoTab || "stock");
       if (p === "networks") renderNetworks();
       if (p === "dwg") renderDwg();
       if (p === "journal") renderJournal();
@@ -1008,121 +1101,156 @@
       syncLocks();
     }
 
-    function renderKs() {
-      const rows = state.ksRecords.map((r, i) => `<tr><td>${i + 1}</td><td>${r.doc}</td><td>${r.stage}</td><td>${r.volPct}%</td><td>${r.status}</td></tr>`).join("");
-      $("ksDocView").innerHTML = `
-        <h3>Свод объёмов КС-2 / КС-3 (без бухгалтерской отчётности)</h3>
-        <div><b>Объект:</b> ${state.profile.site || "Самарканд"} • <b>Генподрядчик:</b> ${state.profile.org || "ООО «FIRST INTENSE GROUP»"}</div>
-        <table><thead><tr><th>№</th><th>Документ</th><th>Этап</th><th>Готовность</th><th>Статус</th></tr></thead><tbody>${rows}</tbody></table>
-      `;
+    function renderMto() {
+      const viewer = isViewer();
+      $("mtoContextPill").textContent = `Ожидают приёмки: ${state.issuePending.length} • Накладных: ${state.mtoDocs.length}`;
+      $("stockList").innerHTML = state.stock.length ? state.stock.map(s => {
+        const res = reservedByStockId(s.id);
+        return `<div class="msg row" style="justify-content:space-between;"><div><b>${s.name}</b> <span class="pill">${s.source}</span></div><div>Остаток: <b>${s.qty} ${s.unit}</b> (резерв: ${res}, свободно: <b>${+(s.qty - res).toFixed(2)} ${s.unit}</b>)</div></div>`;
+      }).join("") : `<div style="color:var(--muted);">Склад пуст.</div>`;
+
+      $("deliveriesList").innerHTML = state.deliveries.length ? state.deliveries.map(d => {
+        const pillCls = d.delayDays > 0 ? "bad-pill" : "ok-pill";
+        return `<div class="msg row" style="justify-content:space-between;"><div><b>${d.name}</b> — ${d.qty} ${d.unit} (план: ${d.planDate || "—"}, факт: ${d.factDate || "—"})</div><span class="pill ${pillCls}">${d.delayDays > 0 ? "Задержка +" + d.delayDays + " дн." : "В срок"}</span></div>`;
+      }).join("") : `<div style="color:var(--muted);">Записей о доставках нет.</div>`;
+
+      const stageOpts = STAGES_DATA.map((st, i) => `<option value="${i}" ${i === state.stageIdx ? "selected" : ""}>0${i + 1}. ${st.labels.ru}</option>`).join("");
+      $("issueStageSelect").innerHTML = stageOpts; $("limitStageSelect").innerHTML = stageOpts;
+      $("issueStockSelect").innerHTML = state.stock.map(s => `<option value="${s.id}">${s.name} (свободно ${+(s.qty - reservedByStockId(s.id)).toFixed(2)} ${s.unit})</option>`).join("");
+      const stIdx = Number($("issueStageSelect").value || 0);
+      const stObj = state.stock.find(s => s.id === $("issueStockSelect").value) || state.stock[0];
+      const lim = stObj ? findStageLimit(stIdx, stObj.name) : null;
+      $("issueLimitPreview").textContent = lim ? `Лимит этапа: ${lim.issued}/${lim.limit} ${lim.unit} (ост. ${(lim.limit - lim.issued).toFixed(2)})` : "Лимит этапа не задан";
+
+      $("issuePendingList").innerHTML = state.issuePending.length ? state.issuePending.map((it, idx) => {
+        const stName = STAGES_DATA[it.stageIdx]?.labels.ru || `Этап ${it.stageIdx + 1}`;
+        return `<div class="card" style="background:var(--panel-2);">
+          <div class="row" style="justify-content:space-between;"><b>${it.name} — ${it.qty} ${it.unit}</b><span class="pill ${it.overLimit ? "bad-pill" : "warn-pill"}">${it.overLimit ? "СВЕРХ ЛИМИТА" : "Ждёт «Принял прораб»"}</span></div>
+          <div style="font-size:13px; color:var(--muted); margin:6px 0;">Этап: ${stName} • ${it.note || "без примечания"}</div>
+          <div class="row"><button class="ok" type="button" ${!canAcceptAsProrab() ? "disabled" : ""} onclick="acceptIssueByProrab(${idx})">Принял прораб (подписать и списать)</button><button class="bad" type="button" ${viewer || state.conserved ? "disabled" : ""} onclick="cancelIssue(${idx})">Отменить</button></div>
+        </div>`;
+      }).join("") : `<div style="color:var(--muted);">Нет выдач на приёмке.</div>`;
+
+      $("limitsList").innerHTML = state.stageLimits.length ? state.stageLimits.map(l => {
+        const rem = +(l.limit - l.issued).toFixed(2);
+        const cls = rem < 0 ? "bad-pill" : (rem / Math.max(1, l.limit) <= 0.2 ? "warn-pill" : "ok-pill");
+        return `<div class="msg row" style="justify-content:space-between;"><div><b>${STAGES_DATA[l.stageIdx]?.labels.ru}:</b> ${l.name} — выдано <b>${l.issued}</b> из <b>${l.limit} ${l.unit}</b></div><span class="pill ${cls}">Остаток: ${rem} ${l.unit}</span></div>`;
+      }).join("") : `<div style="color:var(--muted);">Лимитов нет.</div>`;
+
+      $("mtoDocsList").innerHTML = state.mtoDocs.length ? state.mtoDocs.map(doc => `
+        <div class="mono-doc" style="margin-bottom:10px;">
+          <h3>Накладная приёма-передачи ${doc.code}</h3>
+          <div><b>Этап:</b> ${doc.stage} | <b>Материал:</b> ${doc.name} (${doc.qty} ${doc.unit})</div>
+          <div><b>Остаток лимита:</b> ${doc.remLimit} ${doc.unit} ${doc.overLimit ? "(СВЕРХ ЛИМИТА)" : ""} • <b>Принял:</b> ${doc.acceptedBy} • ${doc.date}</div>
+        </div>
+      `).join("") : `<div style="color:var(--muted);">Накладных пока нет.</div>`;
     }
 
-    $("addKsFromStageBtn").onclick = () => {
+    $("addStockBtn").onclick = () => {
       if (isViewer() || state.conserved) return;
-      const st = STAGES_DATA[state.stageIdx] || STAGES_DATA[0];
-      state.ksRecords.unshift({ doc: `КС-2 / КС-3 №${state.ksRecords.length + 1}`, stage: st.labels.ru, volPct: st.factVol, status: "Сформировано по журналу" });
-      saveState(); renderKs();
+      const name = $("stockName").value.trim(), qty = Number($("stockQty").value), unit = ($("stockUnit").value || "шт").trim(), source = $("stockSource").value;
+      if (!name || !qty || qty <= 0) return alert("Укажите наименование и количество.");
+      const ex = state.stock.find(s => s.name.toLowerCase() === name.toLowerCase() && s.source === source);
+      if (ex) ex.qty = +(ex.qty + qty).toFixed(2);
+      else state.stock.push({ id: "s-" + Date.now(), name, qty, unit, source });
+      const planDate = $("planDeliveryDate").value, factDate = $("factDeliveryDate").value;
+      const delayDays = calcDelayDays(planDate, factDate);
+      state.deliveries.unshift({ name, qty, unit, source, planDate, factDate, delayDays });
+      $("stockName").value = ""; $("stockQty").value = "";
+      saveState(); renderMto();
     };
 
-    function renderMto() {
-      const st = STAGES_DATA[state.stageIdx] || STAGES_DATA[0];
-      const c = st.contours.find(x => x.id === state.contour) || st.contours[0];
-      const geo = getGeoBinding();
-      const viewer = isViewer();
-      $("mtoContextPill").textContent = `Этап 0${state.stageIdx + 1} • ${c.label} • ${geo.axes || "без осей"}`;
-      $("mtoItemsList").innerHTML = state.mtoDraftItems.length
-        ? state.mtoDraftItems.map((it, i) => `<div class="row" style="justify-content:space-between; margin-bottom:6px; background:var(--panel-2); padding:8px 10px; border-radius:10px;"><span><b>${it.name}</b> — ${it.qty} ${it.unit}</span>${viewer ? "" : `<button class="bad" type="button" onclick="removeMtoItem(${i})">Удалить</button>`}</div>`).join("")
-        : `<div style="color:var(--muted);">Позиций МТО пока нет.</div>`;
-      renderMtoStandardDoc();
-      $("mtoArchiveList").innerHTML = state.mtoArchive.length
-        ? state.mtoArchive.map(r => `<div class="msg"><b>${r.code}</b> (${r.status}) — ${r.stage} • ${r.items.length} поз. • ${r.date || ""}</div>`).join("")
-        : `<div style="color:var(--muted);">Сохранённых заявок МТО пока нет.</div>`;
-    }
+    $("createIssueBtn").onclick = () => {
+      if (isViewer() || state.conserved) return;
+      const stageIdx = Number($("issueStageSelect").value || 0), stObj = state.stock.find(s => s.id === $("issueStockSelect").value), qty = Number($("issueQty").value);
+      if (!stObj || !qty || qty <= 0) return alert("Выберите материал и количество.");
+      const free = +(stObj.qty - reservedByStockId(stObj.id)).toFixed(2);
+      if (qty > free) return alert(`Недостаточно свободного остатка (${free} ${stObj.unit}).`);
+      const lim = findStageLimit(stageIdx, stObj.name);
+      const overLimit = lim ? (lim.issued + qty) > lim.limit : false;
+      state.issuePending.unshift({ id: "iss-" + Date.now(), stockId: stObj.id, name: stObj.name, unit: stObj.unit, source: stObj.source, stageIdx, qty, note: $("issueNote").value.trim(), overLimit, date: new Date().toISOString().slice(0, 10) });
+      $("issueQty").value = ""; $("issueNote").value = ""; saveState(); renderMto();
+    };
 
-    function renderMtoStandardDoc() {
-      const st = STAGES_DATA[state.stageIdx] || STAGES_DATA[0];
-      const c = st.contours.find(x => x.id === state.contour) || st.contours[0];
-      const geo = getGeoBinding();
-      const rows = (state.mtoDraftItems.length ? state.mtoDraftItems : [{ name: c.mtoDefault, qty: "1", unit: "компл" }])
-        .map((it, idx) => `<tr><td>${idx + 1}</td><td>${it.name}</td><td>${it.qty}</td><td>${it.unit}</td></tr>`).join("");
-      $("mtoStandardDoc").innerHTML = `
-        <h3>Заявка МТО — Единый стандарт (${STANDARD_VERSION})</h3>
-        <div><b>Организация:</b> ${state.profile.org || "ООО «FIRST INTENSE GROUP»"} | <b>Объект:</b> ${state.profile.site || st.labels.ru}</div>
-        <div><b>Этап / Контур:</b> ${st.labels.ru} / ${c.label} | <b>Оси:</b> ${geo.axes || "—"} (${geo.elevFrom}..${geo.elevTo})</div>
-        <div><b>Дата поставки:</b> ${$("mtoNeedDate").value || "по графику"} | <b>Примечание:</b> ${$("mtoNote").value || "100% давальческое / учёт по факту"}</div>
-        <table><thead><tr><th>№</th><th>Наименование</th><th>Кол-во</th><th>Ед.</th></tr></thead><tbody>${rows}</tbody></table>
-      `;
-    }
+    window.acceptIssueByProrab = (idx) => {
+      if (!canAcceptAsProrab()) return alert("Подтвердить приёмку может Прораб / ИТР или Директор.");
+      const it = state.issuePending[idx]; if (!it) return;
+      const stObj = state.stock.find(s => s.id === it.stockId);
+      if (stObj) stObj.qty = Math.max(0, +(stObj.qty - it.qty).toFixed(2));
+      let lim = findStageLimit(it.stageIdx, it.name);
+      if (!lim) { lim = { stageIdx: it.stageIdx, name: it.name, limit: it.qty, issued: 0, unit: it.unit }; state.stageLimits.push(lim); }
+      lim.issued = +(lim.issued + it.qty).toFixed(2);
+      state.mtoDocs.unshift({
+        code: "M11-" + Math.floor(1000 + Math.random() * 9000),
+        stage: STAGES_DATA[it.stageIdx]?.labels.ru || `Этап ${it.stageIdx + 1}`,
+        name: it.name, qty: it.qty, unit: it.unit, source: it.source,
+        remLimit: +(lim.limit - lim.issued).toFixed(2), overLimit: lim.issued > lim.limit,
+        acceptedBy: state.profile.actor || dict().roles[state.roleIdx], date: new Date().toISOString().slice(0, 16).replace("T", " ")
+      });
+      state.issuePending.splice(idx, 1); saveState(); renderMto();
+    };
+    window.cancelIssue = (idx) => { if (!isViewer() && !state.conserved) { state.issuePending.splice(idx, 1); saveState(); renderMto(); } };
 
-    window.removeMtoItem = (idx) => { if (isViewer() || state.conserved) return; state.mtoDraftItems.splice(idx, 1); saveState(); renderMto(); };
+    $("saveLimitBtn").onclick = () => {
+      if (isViewer() || state.conserved) return;
+      const stageIdx = Number($("limitStageSelect").value || 0), name = $("limitMatName").value.trim(), limit = Number($("limitQty").value), unit = ($("limitUnit").value || "шт").trim();
+      if (!name || !limit || limit <= 0) return alert("Укажите материал и лимит.");
+      const ex = findStageLimit(stageIdx, name);
+      if (ex) { ex.limit = limit; ex.unit = unit; } else state.stageLimits.push({ stageIdx, name, limit, issued: 0, unit });
+      $("limitMatName").value = ""; $("limitQty").value = ""; saveState(); renderMto();
+    };
+
+    function renderKs() {
+      const rows = state.ksRecords.map((r, i) => `<tr><td>${i + 1}</td><td>${r.doc}</td><td>${r.stage}</td><td>${r.volPct}%</td><td>${r.status}</td></tr>`).join("");
+      $("ksDocView").innerHTML = `<h3>Свод объёмов КС-2 / КС-3 (без бухгалтерии)</h3><div><b>Объект:</b> ${state.profile.site || "—"} • <b>Организация:</b> ${state.profile.org || "—"}</div><table><thead><tr><th>№</th><th>Документ</th><th>Этап</th><th>Готовность</th><th>Статус</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+    $("addKsFromStageBtn").onclick = () => { if (!isViewer() && !state.conserved) { const st = STAGES_DATA[state.stageIdx] || STAGES_DATA[0]; state.ksRecords.unshift({ doc: `КС-2 / КС-3 №${state.ksRecords.length + 1}`, stage: st.labels.ru, volPct: st.factVol, status: "Сформировано по журналу" }); saveState(); renderKs(); } };
 
     function renderNetworks() {
-      const net = NETWORKS.find(n => n.id === state.selectedNet) || NETWORKS[0];
-      const fl = FLOORS.find(f => f.id === state.selectedFloor) || FLOORS[0];
+      const net = NETWORKS.find(n => n.id === state.selectedNet) || NETWORKS[0], fl = FLOORS.find(f => f.id === state.selectedFloor) || FLOORS[0];
       $("netTiles").innerHTML = NETWORKS.map(n => `<button type="button" class="net-tile ${n.id === net.id ? "active" : ""}" onclick="state.selectedNet='${n.id}';renderNetworks();saveState();"><b>${n.title}</b></button>`).join("");
-      $("netTitle").textContent = net.title;
-      $("netSubtitle").textContent = net.code;
+      $("netTitle").textContent = net.title; $("netSubtitle").textContent = net.code;
       $("toggleEntryBtn").textContent = state.entryMode === "external" ? `Ввод: ${net.entry}` : "Ввод: внутренний узел";
       $("floorButtons").innerHTML = FLOORS.map(f => `<button type="button" class="floor-btn ${f.id === fl.id ? "active" : ""}" onclick="state.selectedFloor='${f.id}';renderNetworks();saveState();">${f.label}</button>`).join("");
-      $("floorSummaryTitle").textContent = `${net.title} — ${fl.label}`;
-      $("floorExitInfo").textContent = `Выход: ${fl.next}`;
+      $("floorSummaryTitle").textContent = `${net.title} — ${fl.label}`; $("floorExitInfo").textContent = `Выход: ${fl.next}`;
       syncLocks();
     }
 
     function renderDwg() {
-      const canvas = $("dwgCanvas");
-      canvas.querySelectorAll(".pin").forEach(x => x.remove());
+      const canvas = $("dwgCanvas"); canvas.querySelectorAll(".pin").forEach(x => x.remove());
       const q = $("dwgSearch").value.trim().toLowerCase();
       const list = SLEEVES.filter(s => (!q || (s.title + s.axis + s.net).toLowerCase().includes(q)) && (!state.filterByNetContext || (s.net === state.selectedNet && s.floor === state.selectedFloor)));
       $("dwgContextLabel").textContent = state.filterByNetContext ? `${state.selectedNet} • ${state.selectedFloor}` : "Все сети";
-      $("dwgInfo").textContent = list.length ? "Нажмите на гильзу." : "Нет гильз по фильтру.";
-      list.forEach(s => {
-        const [x, y] = state.dwgLayer === "plan" ? s.plan : s.fact;
-        const pin = document.createElement("div");
-        pin.className = "pin " + state.dwgLayer;
-        pin.style.left = x + "%"; pin.style.top = y + "%"; pin.textContent = s.title;
-        pin.onclick = () => { $("dwgInfo").textContent = `${s.title} • ${s.axis} • ${s.dia} • ${s.elev} • Δ ${s.delta}`; };
-        canvas.appendChild(pin);
-      });
+      $("dwgInfo").textContent = list.length ? "Нажмите на гильзу." : "Нет гильз.";
+      list.forEach(s => { const [x, y] = state.dwgLayer === "plan" ? s.plan : s.fact; const pin = document.createElement("div"); pin.className = "pin " + state.dwgLayer; pin.style.left = x + "%"; pin.style.top = y + "%"; pin.textContent = s.title; pin.onclick = () => { $("dwgInfo").textContent = `${s.title} • ${s.axis} • ${s.dia} • ${s.elev} • Δ ${s.delta}`; }; canvas.appendChild(pin); });
     }
 
     function renderJournal() {
-      const d = dict(), total = Math.max(1, state.journal.length);
-      state.sheetIdx = Math.min(state.sheetIdx, total - 1);
-      const item = state.journal[state.sheetIdx];
+      const d = dict(), total = Math.max(1, state.journal.length); state.sheetIdx = Math.min(state.sheetIdx, total - 1); const item = state.journal[state.sheetIdx];
       $("sheetCounter").textContent = d.sheetCounter(state.sheetIdx + 1, total);
-      $("journalSheetView").innerHTML = item ? `<h3>#${state.sheetIdx + 1} (${item.std || STANDARD_VERSION})</h3><div><b>${state.profile.org || "Организация"}</b> • ${state.profile.site || "Объект"}</div><div>${item.axes} | ${item.elevFrom}..${item.elevTo}</div><p>${item.text}</p>` : "—";
-      $("sheetSignStatus").textContent = item && item.signed ? d.signed : d.unsigned;
-      syncLocks();
+      $("journalSheetView").innerHTML = item ? `<h3>#${state.sheetIdx + 1} (${item.std || STANDARD_VERSION})</h3><div><b>${state.profile.org || "—"}</b> • ${state.profile.site || "—"}</div><div>${item.axes} | ${item.elevFrom}..${item.elevTo}</div><p>${item.text}</p>` : "—";
+      $("sheetSignStatus").textContent = item && item.signed ? d.signed : d.unsigned; syncLocks();
     }
 
     function renderApprovals() {
       const d = dict(), canDecide = canApproveDocs();
-      $("approvalList").innerHTML = state.approvals.length ? state.approvals.map((doc, i) => {
-        const ok = doc.kind === "mto" ? true : Boolean(doc.axes && doc.elevFrom && doc.elevTo);
-        return `<div class="card"><b>${doc.title}</b> <span class="pill">${doc.status}</span><p>${doc.text}</p><button class="ok" type="button" ${(!ok || !canDecide) ? "disabled" : ""} onclick="decideDoc(${i},'approved')">${d.confirmBtn}</button> <button class="bad" type="button" ${!canDecide ? "disabled" : ""} onclick="decideDoc(${i},'rejected')">${d.rejectBtn}</button></div>`;
-      }).join("") : `<p style="color:var(--muted);">${d.noApprovals}</p>`;
+      $("approvalList").innerHTML = state.approvals.length ? state.approvals.map((doc, i) => `<div class="card"><b>${doc.title}</b> <span class="pill">${doc.status}</span><p>${doc.text}</p><button class="ok" type="button" ${!canDecide ? "disabled" : ""} onclick="decideDoc(${i},'approved')">${d.confirmBtn}</button> <button class="bad" type="button" ${!canDecide ? "disabled" : ""} onclick="decideDoc(${i},'rejected')">${d.rejectBtn}</button></div>`).join("") : `<p style="color:var(--muted);">${d.noApprovals}</p>`;
     }
     window.decideDoc = (i, s) => { if (canApproveDocs()) { state.approvals[i].status = s; renderApprovals(); saveState(); } };
 
     function renderBilling() {
       const allowed = canManageBilling(), calc = calcPackageCost(state.draftSeats);
-      $("paidMonthsVal").textContent = `${state.paidMonths} мес.`;
-      $("consMonthsVal").textContent = `${state.frozenMonths} мес.`;
+      $("paidMonthsVal").textContent = `${state.paidMonths} мес.`; $("consMonthsVal").textContent = `${state.frozenMonths} мес.`;
       $("seatsKpiVal").textContent = `${activeWorkSeatsUsed()}/${state.paidWorkSeats} • ${activeViewersUsed()}/${viewerLimit()}`;
       $("discountPill").textContent = `Скидка: ${Math.round(calc.rate * 100)}% (MAX 20%)`;
       $("pricingCalc").textContent = `Черновик: ${state.draftSeats} мест = ${calc.total} у.е. (активно: ${state.paidWorkSeats}).`;
-      $("consStatusText").textContent = state.conserved ? "Статус: Консервация (архив). Новые акты и голосовые отчёты приостановлены." : "Статус: Активна.";
-      $("openConservationBtn").classList.toggle("hidden", state.conserved);
-      $("openActivateBtn").classList.toggle("hidden", !state.conserved);
-      $("openConservationBtn").disabled = !allowed;
-      $("openActivateBtn").disabled = !allowed;
+      $("consStatusText").textContent = state.conserved ? "Статус: Консервация (архив)." : "Статус: Активна.";
+      $("openConservationBtn").classList.toggle("hidden", state.conserved); $("openActivateBtn").classList.toggle("hidden", !state.conserved);
+      $("openConservationBtn").disabled = !allowed; $("openActivateBtn").disabled = !allowed;
       $("invitesList").innerHTML = state.invites.length ? state.invites.map((inv, idx) => `<div class="row" style="justify-content:space-between; margin-bottom:6px;"><span><b>${inv.code}</b> — ${inv.role} (${inv.active ? "активен" : "отозван"})</span>${allowed && inv.active ? `<button class="bad" type="button" onclick="revokeInvite(${idx})">Отозвать</button>` : ""}</div>`).join("") : `<div style="color:var(--muted);">Кодов нет.</div>`;
-      $("extendSubBtn").disabled = !allowed;
-      $("openAddMemberBtn").disabled = !allowed || state.conserved;
+      $("extendSubBtn").disabled = !allowed; $("openAddMemberBtn").disabled = !allowed || state.conserved;
       document.querySelectorAll(".seat-btn").forEach(b => { b.disabled = !allowed; });
     }
-
     window.adjustDraftSeats = (d) => { if (canManageBilling()) { state.draftSeats = Math.max(2, state.draftSeats + d); renderBilling(); saveState(); } };
     window.resetDraftSeats = () => { if (canManageBilling()) { state.draftSeats = state.paidWorkSeats; renderBilling(); saveState(); } };
     window.applyDraftSeats = () => { if (canManageBilling()) { state.paidWorkSeats = Math.max(2, state.draftSeats); renderBilling(); saveState(); } };
@@ -1130,55 +1258,20 @@
 
     function syncLocks() {
       const d = dict(), viewer = isViewer(), locked = state.conserved, geo = getGeoBinding();
+      $("directorWindowBtn").classList.toggle("hidden", !isDirector());
+      $("directorWindowBtn").textContent = state.directorAsViewer ? "Процесс" : "СМР-мониторинг";
       if (activeRec && viewer) { try { activeRec.stop(); } catch {} activeRec = null; }
       $("viewerBanner").style.display = viewer ? "block" : "none";
-      $("dockItrBtn").classList.toggle("hidden", viewer);
-      $("dockAiVoiceBtn").classList.toggle("hidden", viewer);
-      $("dockEditorBtn").classList.toggle("hidden", viewer);
+      $("dockItrBtn").classList.toggle("hidden", viewer); $("dockAiVoiceBtn").classList.toggle("hidden", viewer); $("dockEditorBtn").classList.toggle("hidden", viewer);
       $("topSubBtn").classList.toggle("hidden", viewer);
-      if (viewer && (state.view === "home" || state.view === "stage")) {
-        showView("client-forecast");
-      }
-      if (viewer && state.view === "subpage" && (state.subpage === "itr" || state.subpage === "work" || state.subpage === "mto" || state.subpage === "billing")) {
-        showView("client-forecast");
-      }
-      $("topSubBtn").textContent = locked ? d.topSubCons : d.topSub;
-      $("topSubBtn").classList.toggle("conserved", locked);
+      if (viewer && (state.view === "home" || state.view === "stage")) showView("client-forecast");
+      if (viewer && state.view === "subpage" && (state.subpage === "itr" || state.subpage === "work" || state.subpage === "billing")) showView("client-forecast");
+      $("topSubBtn").textContent = locked ? d.topSubCons : d.topSub; $("topSubBtn").classList.toggle("conserved", locked);
       $("conservationBanner").style.display = locked ? "block" : "none";
-
-      [
-        "workDesc", "photoInput", "axesInput", "elevFrom", "elevTo",
-        "mtoItemName", "mtoItemQty", "mtoItemUnit", "mtoNeedDate", "mtoNote",
-        "orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput",
-        "ownerTokenInput", "gasnUrlInput"
-      ].forEach(id => { const el = $(id); if (el) el.disabled = viewer || (id === "workDesc" && locked); });
-
-      $("addKsFromStageBtn").disabled = viewer || locked;
+      ["workDesc", "photoInput", "axesInput", "elevFrom", "elevTo", "stockName", "stockQty", "stockUnit", "stockSource", "planDeliveryDate", "factDeliveryDate", "issueQty", "issueNote", "limitMatName", "limitQty", "limitUnit", "orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = viewer || (id === "workDesc" && locked); });
+      ["addStockBtn", "createIssueBtn", "saveLimitBtn", "addKsFromStageBtn", "makeHiddenActBtn", "makeDoneActBtn", "reworkActBtn", "sendToSupervisorBtn", "signSheetBtn", "itrSendBtn", "axesMicBtn", "voiceAttachActBtn", "aiSaveMemoryBtn", "aiAttachMtoBtn", "aiBuildMtoReqBtn", "aiBuildHiddenActBtn", "aiBuildDoneActBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn"].forEach(id => { const el = $(id); if (el) el.disabled = viewer || locked; });
       $("addToJournalBtn").disabled = locked || viewer || !geo.valid;
       $("finishStageBtn").disabled = locked || viewer || !geo.valid;
-      $("makeHiddenActBtn").disabled = locked || viewer;
-      $("makeDoneActBtn").disabled = locked || viewer;
-      $("reworkActBtn").disabled = locked || viewer;
-      $("sendToSupervisorBtn").disabled = locked || viewer;
-      $("signSheetBtn").disabled = locked || viewer;
-      $("itrSendBtn").disabled = locked || viewer;
-      $("dockAiVoiceBtn").disabled = viewer || locked;
-      $("dockEditorBtn").disabled = viewer;
-      $("axesMicBtn").disabled = viewer || locked;
-      $("voiceAttachActBtn").disabled = viewer || locked;
-      $("aiSaveMemoryBtn").disabled = viewer;
-      $("aiAttachMtoBtn").disabled = viewer || locked;
-      $("aiBuildMtoReqBtn").disabled = viewer;
-      $("aiBuildHiddenActBtn").disabled = viewer || locked;
-      $("aiBuildDoneActBtn").disabled = viewer || locked;
-      $("mtoAddItemBtn").disabled = locked || viewer;
-      $("mtoSaveMemoryBtn").disabled = viewer;
-      $("mtoRenderStandardBtn").disabled = viewer;
-      $("mtoSendApprovalBtn").disabled = locked || viewer;
-      $("toggleEntryBtn").disabled = viewer;
-      $("saveProfileBtn").disabled = viewer;
-      $("saveTokenBtn").disabled = viewer;
-      $("saveGasnUrlBtn").disabled = viewer;
     }
 
     function applyI18n() {
@@ -1186,14 +1279,13 @@
       $("langSelect").value = state.lang;
       $("roleSelect").innerHTML = d.roles.map((r, i) => `<option value="${i}">${r}</option>`).join("");
       $("roleSelect").value = String(state.roleIdx);
+      $("headerMeta").textContent = state.profile.org ? `• ${state.profile.org}` : "";
       $("conservationBanner").textContent = d.conservationBanner;
-      $("dockItrBtn").textContent = d.dockItr;
-      $("dockAiVoiceBtn").textContent = activeRec ? d.dockVoiceStop : d.dockVoice;
-      $("dockEditorBtn").textContent = d.dockEditor;
+      $("dockItrBtn").textContent = d.dockItr; $("dockAiVoiceBtn").textContent = activeRec ? d.dockVoiceStop : d.dockVoice; $("dockEditorBtn").textContent = d.dockEditor;
       $("axesAssistBtn").textContent = d.axesAssistBtn; $("axesPanelBadge").textContent = d.axesPanelBadge;
       $("modeVoiceBtn").textContent = d.modeVoice; $("modeManualBtn").textContent = d.modeManual;
-      $("axesMicBtn").textContent = d.axesMicBtn; $("axesStopBtn").textContent = d.stopBtn;
-      $("demoGklPhraseBtn").textContent = d.demoGklBtn; $("aiTranscriptLog").textContent = state.lastParsedRaw || d.axesHintDefault;
+      $("axesMicBtn").textContent = d.axesMicBtn; $("axesStopBtn").textContent = d.stopBtn; $("demoGklPhraseBtn").textContent = d.demoGklBtn;
+      $("aiTranscriptLog").textContent = state.lastParsedRaw || d.axesHintDefault;
       $("lblAxes").textContent = d.lblAxes; $("lblElevFrom").textContent = d.lblElevFrom; $("lblElevTo").textContent = d.lblElevTo;
       $("workModeAiBtn").textContent = d.workModeAi; $("workModeWriteBtn").textContent = d.workModeWrite;
       $("voiceAttachActBtn").textContent = d.voiceAttachActBtn; $("workDesc").placeholder = d.workDescPh;
@@ -1209,8 +1301,7 @@
       $("consCancelBtn").textContent = d.consCancel; $("consNextBtn").textContent = state.consStep === 3 ? d.consConfirm : d.consNext;
       $("actModalTitle").textContent = d.actModalTitle; $("actModalDesc").textContent = d.actModalDesc; $("actModalCheckLabel").textContent = d.actModalCheckLabel;
       $("actCancelBtn").textContent = d.actCancelBtn; $("actConfirmBtn").textContent = d.actConfirmBtn;
-      $("layerPlanBtn").textContent = "Слой: Проект"; $("layerFactBtn").textContent = "Слой: Факт"; $("dwgSearch").placeholder = "Поиск: V1, K1, E1, G1...";
-      $("openSleevesProjBtn").textContent = "Гильзы (DWG)";
+      $("layerPlanBtn").textContent = "Слой: Проект"; $("layerFactBtn").textContent = "Слой: Факт"; $("dwgSearch").placeholder = "Поиск: V1, K1, E1, G1..."; $("openSleevesProjBtn").textContent = "Гильзы (DWG)";
     }
 
     function parseVoice(phrase) {
@@ -1221,182 +1312,72 @@
       if (ax) $("axesInput").value = ax[1].trim();
       const marks = raw.match(/[+-]?\d+[.,]\d{2,3}/g);
       if (marks && marks.length >= 2) { $("elevFrom").value = marks[0].replace(",", "."); $("elevTo").value = marks[1].replace(",", "."); }
-      const mat = raw.match(/(?:гкл|арматур\w*|бетон\w*|профил\w*|гильз\w*|мембран\w*)\s*[\d.,]*/i);
-      if (mat) {
-        const qtyMatch = raw.match(/(\d+)\s*(?:шт|м2|м|компл|dona)/i);
-        state.mtoDraftItems.push({ name: mat[0].trim(), qty: qtyMatch ? qtyMatch[1] : "1", unit: "шт" });
-      }
-      $("aiSmartText").textContent = `AI распознал: «${state.lastParsedRaw}». Предлагаю: сохранить в память, прикрепить МТО (${state.mtoDraftItems.length} поз.) или собрать золотой стандарт акта/заявки.`;
-      saveState();
+      $("aiSmartText").textContent = `AI распознал: «${state.lastParsedRaw}».`; saveState();
       if (/акт|dalolatnoma|act/i.test(raw) && getGeoBinding().valid) buildAct(/скрыт|yaşirin|yashirin|concealed/i.test(raw) ? "hidden" : "done", state.lastParsedRaw);
     }
 
     function buildAct(type, customText) {
       if (isViewer() || state.conserved) return;
-      const d = dict(), geo = getGeoBinding();
-      if (!geo.valid) return alert(d.alertNeedGeo);
+      const d = dict(), geo = getGeoBinding(); if (!geo.valid) return alert(d.alertNeedGeo);
       const st = STAGES_DATA[state.stageIdx], rawText = (customText || $("workDesc").value).trim() || st.labels[state.lang];
       const text = state.lang === "uz" ? toNewUzLatin(rawText) : rawText;
       const qr = "ACT-" + Math.floor(1000 + Math.random() * 9000);
-      const mtoSummary = state.mtoDraftItems.length ? state.mtoDraftItems.map(x => `${x.name} (${x.qty} ${x.unit})`).join(", ") : "по ведомости";
       draftAct = { kind: "act", title: type === "hidden" ? d.makeHiddenActBtn : d.makeDoneActBtn, axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, qr, status: d.statusPending };
       $("actQrPill").textContent = "QR: " + qr;
-      $("actDocBody").innerHTML = `<h3>${draftAct.title} • ${STANDARD_VERSION}</h3><div>${state.profile.org || "Организация"} • ${state.profile.site || st.labels[state.lang]}</div><div>${geo.axes} | ${geo.elevFrom}..${geo.elevTo}</div><div><b>МТО:</b> ${mtoSummary}</div><hr style="border-color:#111;" /><p>${text}</p>`;
+      $("actDocBody").innerHTML = `<h3>${draftAct.title} • ${STANDARD_VERSION}</h3><div>${state.profile.org || "—"} • ${state.profile.site || st.labels[state.lang]}</div><div>${geo.axes} | ${geo.elevFrom}..${geo.elevTo}</div><hr style="border-color:#111;" /><p>${text}</p>`;
       $("actPreviewCard").classList.remove("hidden");
     }
 
     function toggleVoiceRecognition(targetInputId) {
       if (isViewer() || state.conserved) return;
-      if (activeRec) {
-        try { activeRec.stop(); } catch {}
-        activeRec = null;
-        $("axesStopBtn").disabled = true;
-        $("dockAiVoiceBtn").classList.remove("listening");
-        applyI18n();
-        return;
-      }
-      if (!SR) {
-        const p = dict().demoPhrase;
-        const el = $(targetInputId || "workDesc");
-        if (el) el.value += (el.value ? " " : "") + p;
-        $("voiceStatusLine").textContent = "Браузер без Web Speech API — подставлена тестовая фраза.";
-        parseVoice(p);
-        renderSubpage();
-        return;
-      }
+      if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; $("axesStopBtn").disabled = true; $("dockAiVoiceBtn").classList.remove("listening"); applyI18n(); return; }
+      if (!SR) { const p = dict().demoPhrase; const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + p; parseVoice(p); renderSubpage(); return; }
       try {
-        activeRec = new SR();
-        activeRec.lang = dict().speechLang;
-        activeRec.onstart = () => {
-          $("axesStopBtn").disabled = false;
-          $("dockAiVoiceBtn").classList.add("listening");
-          $("dockAiVoiceBtn").textContent = dict().dockVoiceStop;
-          $("voiceStatusLine").textContent = dict().voiceListening;
-        };
-        activeRec.onresult = (ev) => {
-          const rawTxt = ev.results[ev.results.length - 1][0].transcript.trim();
-          const txt = state.lang === "uz" ? toNewUzLatin(rawTxt) : rawTxt;
-          const el = $(targetInputId || "workDesc");
-          if (el) el.value += (el.value ? " " : "") + txt;
-          $("aiTranscriptLog").textContent = txt;
-          $("voiceStatusLine").textContent = dict().voiceAdded;
-          parseVoice(txt);
-          renderSubpage();
-        };
-        activeRec.onerror = (e) => {
-          activeRec = null;
-          $("axesStopBtn").disabled = true;
-          $("dockAiVoiceBtn").classList.remove("listening");
-          $("voiceStatusLine").textContent = "Микрофон: " + (e.error || "нет доступа");
-          applyI18n();
-        };
-        activeRec.onend = () => {
-          activeRec = null;
-          $("axesStopBtn").disabled = true;
-          $("dockAiVoiceBtn").classList.remove("listening");
-          applyI18n();
-        };
+        activeRec = new SR(); activeRec.lang = dict().speechLang;
+        activeRec.onstart = () => { $("axesStopBtn").disabled = false; $("dockAiVoiceBtn").classList.add("listening"); $("dockAiVoiceBtn").textContent = dict().dockVoiceStop; $("voiceStatusLine").textContent = dict().voiceListening; };
+        activeRec.onresult = (ev) => { const rawTxt = ev.results[ev.results.length - 1][0].transcript.trim(); const txt = state.lang === "uz" ? toNewUzLatin(rawTxt) : rawTxt; const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + txt; $("aiTranscriptLog").textContent = txt; $("voiceStatusLine").textContent = dict().voiceAdded; parseVoice(txt); renderSubpage(); };
+        activeRec.onerror = () => { activeRec = null; $("axesStopBtn").disabled = true; $("dockAiVoiceBtn").classList.remove("listening"); applyI18n(); };
+        activeRec.onend = () => { activeRec = null; $("axesStopBtn").disabled = true; $("dockAiVoiceBtn").classList.remove("listening"); applyI18n(); };
         activeRec.start();
-      } catch {
-        const p = dict().demoPhrase;
-        $("workDesc").value += ($("workDesc").value ? " " : "") + p;
-        parseVoice(p);
-        renderSubpage();
-      }
+      } catch { const p = dict().demoPhrase; $("workDesc").value += ($("workDesc").value ? " " : "") + p; parseVoice(p); renderSubpage(); }
     }
+
+    $("directorWindowBtn").onclick = () => {
+      if (!isDirector()) return;
+      state.directorAsViewer = !state.directorAsViewer;
+      saveState();
+      showView(state.directorAsViewer ? "client-forecast" : "home");
+      syncLocks();
+    };
 
     $("backHomeBtn").onclick = () => showView(isViewer() ? "client-forecast" : "home");
     $("backToStageBtn").onclick = () => showView(isViewer() ? "client-forecast" : "stage");
     $("topSubBtn").onclick = () => openSubPage("billing");
     $("dockItrBtn").onclick = () => openSubPage("itr");
-    $("dockEditorBtn").onclick = () => { if (isViewer()) return; state.workMode = "write"; openSubPage("work"); $("workDesc").focus(); };
-    $("dockAiVoiceBtn").onclick = () => { if (isViewer() || state.conserved) return; openSubPage("work"); toggleVoiceRecognition("workDesc"); };
+    $("dockEditorBtn").onclick = () => { if (!isViewer()) { state.workMode = "write"; openSubPage("work"); $("workDesc").focus(); } };
+    $("dockAiVoiceBtn").onclick = () => { if (!isViewer() && !state.conserved) { openSubPage("work"); toggleVoiceRecognition("workDesc"); } };
     $("axesMicBtn").onclick = () => toggleVoiceRecognition("workDesc");
     $("axesStopBtn").onclick = () => { if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; $("axesStopBtn").disabled = true; $("dockAiVoiceBtn").classList.remove("listening"); applyI18n(); } };
 
-    $("aiSaveMemoryBtn").onclick = () => {
-      if (isViewer()) return;
-      const rawNote = ($("workDesc").value || state.lastParsedRaw || "").trim();
-      if (!rawNote) return;
-      state.aiMemoryNotes.unshift(state.lang === "uz" ? toNewUzLatin(rawNote) : rawNote);
-      saveState(); renderSubpage();
-    };
-    $("aiAttachMtoBtn").onclick = () => {
-      if (isViewer() || state.conserved) return;
-      const st = STAGES_DATA[state.stageIdx] || STAGES_DATA[0];
-      const c = st.contours.find(x => x.id === state.contour) || st.contours[0];
-      state.mtoDraftItems.push({ name: c.mtoDefault, qty: "1", unit: "компл" });
-      saveState(); renderSubpage();
-    };
-    $("aiBuildMtoReqBtn").onclick = () => openSubPage("mto");
+    $("aiSaveMemoryBtn").onclick = () => { if (!isViewer()) { const rawNote = ($("workDesc").value || state.lastParsedRaw || "").trim(); if (!rawNote) return; state.aiMemoryNotes.unshift(state.lang === "uz" ? toNewUzLatin(rawNote) : rawNote); saveState(); renderSubpage(); } };
+    $("aiAttachMtoBtn").onclick = () => { state.mtoTab = "stock"; openSubPage("mto"); };
+    $("aiBuildMtoReqBtn").onclick = () => { state.mtoTab = "docs"; openSubPage("mto"); };
     $("aiBuildHiddenActBtn").onclick = () => buildAct("hidden");
     $("aiBuildDoneActBtn").onclick = () => buildAct("done");
 
-    $("mtoAddItemBtn").onclick = () => {
-      if (isViewer() || state.conserved) return;
-      const name = $("mtoItemName").value.trim();
-      if (!name) return;
-      state.mtoDraftItems.push({ name, qty: ($("mtoItemQty").value || "1").trim(), unit: ($("mtoItemUnit").value || "шт").trim() });
-      $("mtoItemName").value = ""; $("mtoItemQty").value = "";
-      saveState(); renderMto();
-    };
-    $("mtoSaveMemoryBtn").onclick = () => {
-      if (isViewer()) return;
-      state.mtoDraftItems.forEach(x => state.mtoMemoryPresets.unshift(`${x.name} (${x.qty} ${x.unit})`));
-      saveState(); alert("Набор МТО сохранён в память AI.");
-    };
-    $("mtoRenderStandardBtn").onclick = () => renderMtoStandardDoc();
-    $("mtoSendApprovalBtn").onclick = () => {
-      if (state.conserved || isViewer()) return;
-      const st = STAGES_DATA[state.stageIdx] || STAGES_DATA[0];
-      const code = "MTO-" + Math.floor(1000 + Math.random() * 9000);
-      const items = state.mtoDraftItems.slice();
-      state.mtoArchive.unshift({ code, status: dict().statusPending, stage: st.labels.ru, items, date: new Date().toISOString().slice(0, 10) });
-      state.approvals.unshift({
-        kind: "mto",
-        title: `Заявка МТО ${code} (${STANDARD_VERSION})`,
-        axes: getGeoBinding().axes || "—",
-        elevFrom: getGeoBinding().elevFrom || "—",
-        elevTo: getGeoBinding().elevTo || "—",
-        text: items.map(x => `${x.name}: ${x.qty} ${x.unit}`).join("; ") || "По ведомости",
-        status: dict().statusPending
-      });
-      saveState(); openSubPage("approval");
-    };
-
     $("langSelect").onchange = (e) => { state.lang = e.target.value; saveState(); applyI18n(); renderHome(); renderStage(); renderSubpage(); syncLocks(); };
-    $("roleSelect").onchange = (e) => {
-      state.roleIdx = Number(e.target.value || 0);
-      saveState();
-      if (isViewer()) {
-        showView("client-forecast");
-      } else {
-        showView("home");
-        if (isMtoRole()) openSubPage("mto");
-      }
-      syncLocks();
-      renderBilling();
-    };
+    $("roleSelect").onchange = (e) => { state.roleIdx = Number(e.target.value || 0); if (!isDirector()) state.directorAsViewer = false; saveState(); if (isViewer()) showView("client-forecast"); else { showView("home"); if (isMtoRole()) openSubPage("mto"); } syncLocks(); renderBilling(); };
     $("axesAssistBtn").onclick = () => { state.axesOpen = !state.axesOpen; renderStage(); saveState(); };
     $("modeVoiceBtn").onclick = () => { state.axesMode = "voice"; renderStage(); };
     $("modeManualBtn").onclick = () => { state.axesMode = "manual"; renderStage(); };
-    $("demoGklPhraseBtn").onclick = () => { if (isViewer() || state.conserved) return; $("workDesc").value = dict().demoPhrase; parseVoice(dict().demoPhrase); openSubPage("work"); };
-    $("voiceAttachActBtn").onclick = () => { if (isViewer() || state.conserved) return; const t = $("workDesc").value.trim() || dict().demoPhrase; parseVoice(t); buildAct("hidden", t); };
-    $("addToJournalBtn").onclick = () => {
-      if (isViewer() || state.conserved) return;
-      const d = dict(), geo = getGeoBinding(), rawText = $("workDesc").value.trim();
-      if (!geo.valid) return alert(d.alertNeedGeo); if (!rawText) return alert(d.alertNeedText);
-      const text = state.lang === "uz" ? toNewUzLatin(rawText) : rawText;
-      state.journal.push({ stageIdx: state.stageIdx, contourId: state.contour, axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, signed: false, std: STANDARD_VERSION });
-      state.sheetIdx = state.journal.length - 1; $("workDesc").value = ""; photos.length = 0; $("photoThumbs").innerHTML = "";
-      saveState(); renderJournal(); alert(d.alertJournalOk);
-    };
+    $("demoGklPhraseBtn").onclick = () => { if (!isViewer() && !state.conserved) { $("workDesc").value = dict().demoPhrase; parseVoice(dict().demoPhrase); openSubPage("work"); } };
+    $("voiceAttachActBtn").onclick = () => { if (!isViewer() && !state.conserved) { const t = $("workDesc").value.trim() || dict().demoPhrase; parseVoice(t); buildAct("hidden", t); } };
+    $("addToJournalBtn").onclick = () => { if (isViewer() || state.conserved) return; const d = dict(), geo = getGeoBinding(), rawText = $("workDesc").value.trim(); if (!geo.valid) return alert(d.alertNeedGeo); if (!rawText) return alert(d.alertNeedText); const text = state.lang === "uz" ? toNewUzLatin(rawText) : rawText; state.journal.push({ stageIdx: state.stageIdx, contourId: state.contour, axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, signed: false, std: STANDARD_VERSION }); state.sheetIdx = state.journal.length - 1; $("workDesc").value = ""; photos.length = 0; $("photoThumbs").innerHTML = ""; saveState(); renderJournal(); alert(d.alertJournalOk); };
     $("finishStageBtn").onclick = () => { if (isViewer() || state.conserved) return; if (!getGeoBinding().valid) return alert(dict().alertNoClose); state.stageClosed = true; $("closeStageBox").classList.remove("hidden"); saveState(); };
-    $("makeHiddenActBtn").onclick = () => buildAct("hidden");
-    $("makeDoneActBtn").onclick = () => buildAct("done");
-    $("reworkActBtn").onclick = () => { if (isViewer() || state.conserved) return; draftAct = null; $("actPreviewCard").classList.add("hidden"); };
-    $("sendToSupervisorBtn").onclick = () => { if (isViewer() || state.conserved || !draftAct) return; state.approvals.unshift({ ...draftAct }); draftAct = null; $("actPreviewCard").classList.add("hidden"); saveState(); openSubPage("approval"); };
-    $("toggleEntryBtn").onclick = () => { if (isViewer()) return; state.entryMode = state.entryMode === "external" ? "internal" : "external"; renderNetworks(); saveState(); };
+    $("makeHiddenActBtn").onclick = () => buildAct("hidden"); $("makeDoneActBtn").onclick = () => buildAct("done");
+    $("reworkActBtn").onclick = () => { if (!isViewer() && !state.conserved) { draftAct = null; $("actPreviewCard").classList.add("hidden"); } };
+    $("sendToSupervisorBtn").onclick = () => { if (!isViewer() && !state.conserved && draftAct) { state.approvals.unshift({ ...draftAct }); draftAct = null; $("actPreviewCard").classList.add("hidden"); saveState(); openSubPage("approval"); } };
+    $("toggleEntryBtn").onclick = () => { if (!isViewer()) { state.entryMode = state.entryMode === "external" ? "internal" : "external"; renderNetworks(); saveState(); } };
     $("openSleevesProjBtn").onclick = () => { state.filterByNetContext = true; openSubPage("dwg"); };
     $("layerPlanBtn").onclick = () => { state.dwgLayer = "plan"; $("layerPlanBtn").classList.add("primary"); $("layerFactBtn").classList.remove("primary"); renderDwg(); };
     $("layerFactBtn").onclick = () => { state.dwgLayer = "fact"; $("layerFactBtn").classList.add("primary"); $("layerPlanBtn").classList.remove("primary"); renderDwg(); };
@@ -1405,41 +1386,26 @@
     $("nextSheetBtn").onclick = () => { state.sheetIdx = Math.min(state.journal.length - 1, state.sheetIdx + 1); renderJournal(); saveState(); };
     $("signSheetBtn").onclick = () => { if (isViewer() || state.conserved) return; const it = state.journal[state.sheetIdx]; if (!it || !it.axes) return alert(dict().alertNoSign); it.signed = true; renderJournal(); saveState(); };
     $("itrSendBtn").onclick = () => { if (isViewer() || state.conserved) return; const rawV = $("itrInput").value.trim(); if (!rawV) return; const v = state.lang === "uz" ? toNewUzLatin(rawV) : rawV; state.itrChat.push({ roleIdx: state.roleIdx, text: v }); $("itrInput").value = ""; renderSubpage(); saveState(); };
-    $("photoInput").onchange = (e) => { if (isViewer()) return; Array.from(e.target.files || []).forEach(f => { const u = URL.createObjectURL(f); photos.push(u); const img = document.createElement("img"); img.src = u; $("photoThumbs").appendChild(img); }); };
+    $("photoInput").onchange = (e) => { if (!isViewer()) Array.from(e.target.files || []).forEach(f => { const u = URL.createObjectURL(f); photos.push(u); const img = document.createElement("img"); img.src = u; $("photoThumbs").appendChild(img); }); };
 
     $("orgNameInput").value = state.profile.org; $("orgInnInput").value = state.profile.inn; $("siteNameInput").value = state.profile.site;
     $("siteAddrInput").value = state.profile.addr; $("clientNameInput").value = state.profile.client; $("actorFioInput").value = state.profile.actor;
     $("ownerTokenInput").value = state.masterToken; $("gasnUrlInput").value = state.gasnUrl;
 
-    $("saveProfileBtn").onclick = () => {
-      if (isViewer()) return;
-      state.profile = { org: $("orgNameInput").value.trim(), inn: $("orgInnInput").value.trim(), site: $("siteNameInput").value.trim(), addr: $("siteAddrInput").value.trim(), client: $("clientNameInput").value.trim(), actor: $("actorFioInput").value.trim() };
-      $("profileSavedNote").textContent = "Сохранено"; saveState();
-    };
-    $("saveTokenBtn").onclick = () => { if (isViewer()) return; state.masterToken = $("ownerTokenInput").value.trim(); saveState(); };
-    $("saveGasnUrlBtn").onclick = () => { if (isViewer()) return; state.gasnUrl = $("gasnUrlInput").value.trim(); saveState(); };
-    $("gasnBtn").onclick = () => { if (!state.gasnUrl) { if (isViewer()) return; openSubPage("billing"); setSubMenu("profile"); return alert(dict().gasnMissingAlert); } window.open(state.gasnUrl, "_blank", "noopener,noreferrer"); };
+    $("saveProfileBtn").onclick = () => { if (!isViewer()) { state.profile = { org: $("orgNameInput").value.trim(), inn: $("orgInnInput").value.trim(), site: $("siteNameInput").value.trim(), addr: $("siteAddrInput").value.trim(), client: $("clientNameInput").value.trim(), actor: $("actorFioInput").value.trim() }; $("headerMeta").textContent = state.profile.org ? `• ${state.profile.org}` : ""; $("profileSavedNote").textContent = "Сохранено"; saveState(); } };
+    $("saveTokenBtn").onclick = () => { if (!isViewer()) { state.masterToken = $("ownerTokenInput").value.trim(); saveState(); } };
+    $("saveGasnUrlBtn").onclick = () => { if (!isViewer()) { state.gasnUrl = $("gasnUrlInput").value.trim(); saveState(); } };
+    $("gasnBtn").onclick = () => { if (!state.gasnUrl) { if (!isViewer()) { openSubPage("billing"); setSubMenu("profile"); return alert(dict().gasnMissingAlert); } return; } window.open(state.gasnUrl, "_blank", "noopener,noreferrer"); };
     $("extendSubBtn").onclick = () => { if (canManageBilling()) { state.paidMonths += 1; state.conserved = false; saveState(); renderBilling(); syncLocks(); } };
 
     $("openAddMemberBtn").onclick = () => { if (canManageBilling() && !state.conserved) { $("memberModalHint").textContent = `Рабочих: ${activeWorkSeatsUsed()}/${state.paidWorkSeats}. Зрителей: ${activeViewersUsed()}/${viewerLimit()}.`; $("addMemberModal").style.display = "flex"; } };
     $("closeMemberModalBtn").onclick = () => { $("addMemberModal").style.display = "none"; };
-    $("confirmAddMemberBtn").onclick = () => {
-      if (!canManageBilling()) return;
-      const role = $("newMemberRole").value;
-      if (role === "VIEWER") { if (activeViewersUsed() >= viewerLimit()) return alert("Лимит зрителей исчерпан."); }
-      else if (activeWorkSeatsUsed() >= state.paidWorkSeats) return alert("Нет свободных рабочих слотов.");
-      state.invites.unshift({ code: "STROY-" + Math.random().toString(36).slice(2, 7).toUpperCase(), role, active: true });
-      $("addMemberModal").style.display = "none"; saveState(); renderBilling();
-    };
+    $("confirmAddMemberBtn").onclick = () => { if (!canManageBilling()) return; const role = $("newMemberRole").value; if (role === "VIEWER") { if (activeViewersUsed() >= viewerLimit()) return alert("Лимит зрителей исчерпан."); } else if (activeWorkSeatsUsed() >= state.paidWorkSeats) return alert("Нет свободных рабочих слотов."); state.invites.unshift({ code: "STROY-" + Math.random().toString(36).slice(2, 7).toUpperCase(), role, active: true }); $("addMemberModal").style.display = "none"; saveState(); renderBilling(); };
 
     $("openConservationBtn").onclick = () => { if (canManageBilling()) { state.consStep = 1; $("consCheck").checked = false; applyI18n(); $("consModal").style.display = "flex"; } };
     $("openActivateBtn").onclick = () => { if (canManageBilling()) { $("actConfirmCheck").checked = false; $("activateModal").style.display = "flex"; } };
     $("consCancelBtn").onclick = () => { $("consModal").style.display = "none"; };
-    $("consNextBtn").onclick = () => {
-      if (!canManageBilling()) return;
-      if (state.consStep < 3) { state.consStep++; applyI18n(); }
-      else { if (!$("consCheck").checked) return alert(dict().alertCheckCons); state.conserved = true; state.frozenMonths += Number($("consMonths").value || 1); $("consModal").style.display = "none"; saveState(); syncLocks(); renderBilling(); }
-    };
+    $("consNextBtn").onclick = () => { if (!canManageBilling()) return; if (state.consStep < 3) { state.consStep++; applyI18n(); } else { if (!$("consCheck").checked) return alert(dict().alertCheckCons); state.conserved = true; state.frozenMonths += Number($("consMonths").value || 1); $("consModal").style.display = "none"; saveState(); syncLocks(); renderBilling(); } };
     $("actCancelBtn").onclick = () => { $("activateModal").style.display = "none"; };
     $("actConfirmBtn").onclick = () => { if (!canManageBilling()) return; if (!$("actConfirmCheck").checked) return alert(dict().alertCheckCons); state.conserved = false; $("activateModal").style.display = "none"; saveState(); syncLocks(); renderBilling(); };
 
