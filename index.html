@@ -241,12 +241,12 @@
 </head>
 <body>
   <div id="conservationBanner" class="banner"></div>
-  <div id="viewerBanner" class="viewer-banner">СМР-мониторинг (факт, без правки): графики прихода/расхода, остатков, задержек доставки и темпа циклов строятся только по реальным данным.</div>
+  <div id="viewerBanner" class="viewer-banner">Мониторинг (факт, без правки): графики прихода/расхода, остатков, задержек доставки и темпа циклов строятся только по реальным данным.</div>
 
   <header>
     <div class="brand">Stroy AI Pro <span id="headerMeta"></span></div>
     <div class="controls">
-      <button id="directorWindowBtn" class="gasn hidden" type="button">СМР-мониторинг</button>
+      <button id="directorWindowBtn" class="gasn hidden" type="button">Мониторинг</button>
       <select id="langSelect" aria-label="Language">
         <option value="ru">Русский</option>
         <option value="uz">Oʻzbek (lotin)</option>
@@ -262,10 +262,10 @@
     <section id="view-client-forecast" class="hidden">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <span class="pill ai-pill">СМР-МОНИТОРИНГ (БЕЗ ПРАВКИ)</span>
+          <span class="pill ai-pill">МОНИТОРИНГ (БЕЗ ПРАВКИ)</span>
           <span class="pill ok-pill">Источник: Склад + Расход + Доставки + КС-2/КС-3</span>
         </div>
-        <h2 style="margin:0 0 6px;">СМР-мониторинг: приход, расход, остатки и задержки</h2>
+        <h2 style="margin:0 0 6px;">Мониторинг: приход, расход, остатки и задержки</h2>
         <div style="color:var(--muted); font-size:13px;">Графики заблокированы от ручного изменения и отражают все позиции, которые вносит МТО, плюс актуальные названия циклов.</div>
       </div>
 
@@ -682,10 +682,10 @@
     <div class="modal">
       <h3 style="margin-top:0;">Добавить участника</h3>
       <select id="newMemberRole" style="width:100%; margin-bottom:10px;">
-        <option value="PRORAB">Прораб / ИТР (рабочий слот)</option>
+        <option value="PRORAB">Прораб (рабочий слот)</option>
         <option value="MTO">МТО (рабочий слот)</option>
         <option value="SUPERVISOR">Технадзор (рабочий слот)</option>
-        <option value="VIEWER">СМР-мониторинг (1 в базе, 2 с 4+)</option>
+        <option value="VIEWER">Мониторинг (1 в базе, 2 с 4+)</option>
       </select>
       <div id="memberModalHint" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></div>
       <div class="row" style="justify-content:flex-end;">
@@ -696,19 +696,24 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_8stages_mto_uz_v13";
+    const STORAGE_KEY = "stroy_ai_pro_8stages_mto_uz_v14";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     function toNewUzLatin(str) {
       if (!str) return str;
-      return str.replace(/Sh/g, "Ş").replace(/sh/g, "ş").replace(/Ch/g, "Ç").replace(/ch/g, "ç");
+      return str
+        .replace(/Sh/g, "Ş")
+        .replace(/sh/g, "ş")
+        .replace(/Ch/g, "Ç")
+        .replace(/ch/g, "ç");
     }
 
     const I18N = {
       ru: {
         speechLang: "ru-RU",
-        roles: ["Прораб / ИТР", "МТО", "Технадзор", "Директор", "СМР-мониторинг"],
-        viewerRoleIdx: 4, directorRoleIdx: 3, mtoRoleIdx: 1, prorabRoleIdx: 0,
+        roles: ["Прораб", "МТО", "Технадзор", "Директор"],
+        directorRoleIdx: 3, mtoRoleIdx: 1, prorabRoleIdx: 0,
+        btnToMonitoring: "Мониторинг", btnToSmr: "СМР",
         topSub: "Подписка", topSubCons: "Подписка (Архив)",
         conservationBanner: "РЕЖИМ КОНСЕРВАЦИИ (архив). Откройте «Подписка → Консервация» для активации.",
         dockVoice: "AI голос", dockVoiceStop: "Стоп", dockEditor: "Редактор", dockItr: "Чат ИТР",
@@ -743,17 +748,19 @@
         alertCheckCons: "Отметьте подтверждение."
       },
       uz: {
-        speechLang: "uz-UZ", roles: ["Prorab / ITR", "MTO", "Texnazorat", "Direktor", "SMR-monitoring"],
-        viewerRoleIdx: 4, directorRoleIdx: 3, mtoRoleIdx: 1, prorabRoleIdx: 0,
+        speechLang: "uz-UZ",
+        roles: ["içki nazorat", "MTT", "texnazorat", "rahbar"],
+        directorRoleIdx: 3, mtoRoleIdx: 1, prorabRoleIdx: 0,
+        btnToMonitoring: "Monitoring", btnToSmr: "SMR",
         topSub: "Obuna", topSubCons: "Obuna (Arxiv)", conservationBanner: "KONSERVATSIYA REJIMI.",
-        dockVoice: "AI ovoz", dockVoiceStop: "Toʻxtatiş", dockEditor: "Muharrir", dockItr: "ITR çati",
+        dockVoice: "AI ovoz", dockVoiceStop: "Töxtatiş", dockEditor: "Muharrir", dockItr: "ITR çati",
         gasnMissingAlert: "GASN URL kiriting.", axesAssistBtn: "Öqlar", axesPanelBadge: "Öqlar",
-        modeVoice: "Ovozli AI", modeManual: "Qölda", axesMicBtn: "Mikrofon", stopBtn: "Toʻxtatiş", demoGklBtn: "Test",
+        modeVoice: "Ovozli AI", modeManual: "Qölda", axesMicBtn: "Mikrofon", stopBtn: "Töxtatiş", demoGklBtn: "Test",
         axesHintDefault: "Öqlarni ayting.", lblAxes: "Öqlar *", lblElevFrom: "Dan *", lblElevTo: "Gaça *",
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Öqlar yöq", geoLockHint: "Öqlarni kiriting.",
         statusInWork: "Jarayonda", statusClosed: "Yakunlandi", workModeAi: "Ovozli AI", workModeWrite: "Yozuvçi",
         voiceAttachActBtn: "Dalolatnomaga", workDescPh: "Tavsif...", voiceListening: "Eşitmoqdaman...", voiceAdded: "Qöşildi.",
-        addToJournalBtn: "Jurnalga", finishStageBtn: "Yakunlash", stageClosedLabel: "Yopildi:",
+        addToJournalBtn: "Jurnalga", finishStageBtn: "Yakunlaş", stageClosedLabel: "Yopildi:",
         makeHiddenActBtn: "Yaşirin işlar", makeDoneActBtn: "Bajarilgan işlar", actCardTitle: "Dalolatnoma",
         actLockReason: "Öqlar yöq.", reworkActBtn: "Qayta", sendToSupervisorBtn: "YuboriŞ",
         prevSheet: "← Varaq", nextSheet: "Varaq →", sheetCounter: (i, n) => `${i} / ${n}`,
@@ -768,8 +775,10 @@
         alertNoClose: "Öqlarsiz bölmaydi.", alertNoSign: "Öqlarsiz bölmaydi.", alertCheckCons: "Tasdiqlang."
       },
       en: {
-        speechLang: "en-US", roles: ["Foreman / Eng", "MTO", "Supervisor", "Director", "SMR Monitoring"],
-        viewerRoleIdx: 4, directorRoleIdx: 3, mtoRoleIdx: 1, prorabRoleIdx: 0,
+        speechLang: "en-US",
+        roles: ["Foreman", "MTO", "Supervisor", "Director"],
+        directorRoleIdx: 3, mtoRoleIdx: 1, prorabRoleIdx: 0,
+        btnToMonitoring: "Monitoring", btnToSmr: "SMR",
         topSub: "Subscription", topSubCons: "Subscription (Archive)", conservationBanner: "CONSERVATION MODE.",
         dockVoice: "AI Voice", dockVoiceStop: "Stop", dockEditor: "Editor", dockItr: "Eng Chat",
         gasnMissingAlert: "Set GASN URL.", axesAssistBtn: "Axes", axesPanelBadge: "Axes",
@@ -795,14 +804,14 @@
     };
 
     const BASE_STAGES = [
-      { elevFrom: "-3.200", elevTo: "0.000", defaultContour: "earth", factVol: 95, planDays: 25, factDays: 25, title: "Нулевой цикл (ниже нуля)", contours: [{ id: "earth", label: "1. Земляные работы" }, { id: "construct", label: "2. Конструктив подземных уровней" }] },
-      { elevFrom: "-1.200", elevTo: "0.000", defaultContour: "construct", factVol: 82, planDays: 20, factDays: 22, title: "Цоколь", contours: [{ id: "construct", label: "Конструктив и перекрытия" }, { id: "install", label: "Монтаж дверей" }, { id: "finish", label: "Отделка и укладка" }] },
-      { elevFrom: "0.000", elevTo: "12.600", defaultContour: "finish", factVol: 58, planDays: 45, factDays: 50, title: "Типовые этажи", contours: [{ id: "finish", label: "Отделка / ГКЛ / плитка" }, { id: "install", label: "Монтаж проёмов" }, { id: "construct", label: "Конструктив" }] },
-      { elevFrom: "12.600", elevTo: "16.200", defaultContour: "finish", factVol: 25, planDays: 20, factDays: 20, title: "Мансарда / Верх", contours: [{ id: "finish", label: "Отделка" }, { id: "install", label: "Монтаж" }] },
-      { elevFrom: "15.800", elevTo: "18.500", defaultContour: "roof", factVol: 40, planDays: 18, factDays: 21, title: "Кровля", contours: [{ id: "roof", label: "Кровельный контур" }, { id: "install", label: "Люки и доборы" }] },
-      { elevFrom: "-2.800", elevTo: "16.000", defaultContour: "nets", factVol: 65, planDays: 30, factDays: 33, title: "Инженерные сети", contours: [{ id: "nets", label: "Вводы и стояки" }] },
-      { elevFrom: "0.000", elevTo: "17.400", defaultContour: "facade", factVol: 30, planDays: 35, factDays: 35, title: "Фасады", contours: [{ id: "facade", label: "Облицовка и узлы" }] },
-      { elevFrom: "-0.600", elevTo: "0.400", defaultContour: "site", factVol: 15, planDays: 20, factDays: 20, title: "Благоустройство", contours: [{ id: "site", label: "Покрытия и дренаж" }] }
+      { elevFrom: "-3.200", elevTo: "0.000", defaultContour: "earth", factVol: 95, planDays: 25, factDays: 25, title: "Нулевой цикл (ниже нуля)", uzTitle: "Nol sikl (yer va poydevor)", contours: [{ id: "earth", label: "1. Земляные работы" }, { id: "construct", label: "2. Конструктив подземных уровней" }] },
+      { elevFrom: "-1.200", elevTo: "0.000", defaultContour: "construct", factVol: 82, planDays: 20, factDays: 22, title: "Цоколь", uzTitle: "Tsokol", contours: [{ id: "construct", label: "Конструктив и перекрытия" }, { id: "install", label: "Монтаж дверей" }, { id: "finish", label: "Отделка и укладка" }] },
+      { elevFrom: "0.000", elevTo: "12.600", defaultContour: "finish", factVol: 58, planDays: 45, factDays: 50, title: "Типовые этажи", uzTitle: "Tipovoy qavatlar", contours: [{ id: "finish", label: "Отделка / ГКЛ / плитка" }, { id: "install", label: "Монтаж проёмов" }, { id: "construct", label: "Конструктив" }] },
+      { elevFrom: "12.600", elevTo: "16.200", defaultContour: "finish", factVol: 25, planDays: 20, factDays: 20, title: "Мансарда / Верх", uzTitle: "Mansarda / Yuqori", contours: [{ id: "finish", label: "Отделка" }, { id: "install", label: "Монтаж" }] },
+      { elevFrom: "15.800", elevTo: "18.500", defaultContour: "roof", factVol: 40, planDays: 18, factDays: 21, title: "Кровля", uzTitle: "Tom yopma", contours: [{ id: "roof", label: "Кровельный контур" }, { id: "install", label: "Люки и доборы" }] },
+      { elevFrom: "-2.800", elevTo: "16.000", defaultContour: "nets", factVol: 65, planDays: 30, factDays: 33, title: "Инженерные сети", uzTitle: "Muhandislik tarmoqlari", contours: [{ id: "nets", label: "Вводы и стояки" }] },
+      { elevFrom: "0.000", elevTo: "17.400", defaultContour: "facade", factVol: 30, planDays: 35, factDays: 35, title: "Фасады", uzTitle: "Fasadlar", contours: [{ id: "facade", label: "Облицовка и узлы" }] },
+      { elevFrom: "-0.600", elevTo: "0.400", defaultContour: "site", factVol: 15, planDays: 20, factDays: 20, title: "Благоустройство", uzTitle: "Obodonlaştiriş", contours: [{ id: "site", label: "Покрытия и дренаж" }] }
     ];
 
     const NETWORKS = [
@@ -834,7 +843,7 @@
         stageClosed: false, dwgLayer: "plan", consStep: 1, lastParsedRaw: "", masterToken: "", gasnUrl: "",
         profile: { org: "", inn: "", site: "", addr: "", client: "", actor: "" },
         invites: [],
-        cycles: BASE_STAGES.map(s => ({ title: s.title, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays })),
+        cycles: BASE_STAGES.map(s => ({ title: s.title, uzTitle: s.uzTitle, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays })),
         journal: [{ stageIdx: 0, contourId: "earth", axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "Проверка осей.", signed: false, std: STANDARD_VERSION }],
         ksRecords: [
           { doc: "КС-2 / КС-3 №1", stageIdx: 0, volPct: 95, status: "Принято по объёму" },
@@ -873,7 +882,7 @@
           paidWorkSeats: Math.max(2, Number(p.paidWorkSeats) || 2),
           draftSeats: Math.max(2, Number(p.draftSeats || p.paidWorkSeats) || 2)
         });
-        merged.roleIdx = Math.min(4, Math.max(0, Number(merged.roleIdx) || 0));
+        merged.roleIdx = Math.min(3, Math.max(0, Number(merged.roleIdx) || 0));
         return merged;
       } catch { return base; }
     }
@@ -888,9 +897,12 @@
 
     function getCycleTitle(idx) {
       const c = state.cycles[idx];
-      const base = BASE_STAGES[idx]?.title || `Цикл ${idx + 1}`;
-      const raw = (c && c.title) ? c.title : base;
-      return state.lang === "uz" ? toNewUzLatin(raw) : raw;
+      const base = BASE_STAGES[idx] || BASE_STAGES[0];
+      if (state.lang === "uz") {
+        const uz = (c && c.uzTitle) ? c.uzTitle : base.uzTitle;
+        return toNewUzLatin(uz);
+      }
+      return (c && c.title) ? c.title : base.title;
     }
 
     function getStageMeta(idx) {
@@ -919,7 +931,7 @@
     function activeViewersUsed() { return state.invites.filter(i => i && i.role === "VIEWER" && i.active).length; }
     function viewerLimit() { return (state.paidWorkSeats + activeWorkSeatsUsed()) >= 4 ? 2 : 1; }
     function isDirector() { return state.roleIdx === dict().directorRoleIdx; }
-    function isViewer() { return state.roleIdx === dict().viewerRoleIdx || (isDirector() && state.directorAsViewer); }
+    function isViewer() { return isDirector() && state.directorAsViewer; }
     function isMtoRole() { return !isViewer() && state.roleIdx === dict().mtoRoleIdx; }
     function canAcceptAsProrab() { return !isViewer() && !state.conserved && (state.roleIdx === dict().prorabRoleIdx || isDirector()); }
     function canManageBilling() { return !isViewer() && (isDirector() || state.roleIdx === 0); }
@@ -1118,7 +1130,8 @@
       $("cycleEditorList").innerHTML = state.cycles.map((c, i) => `
         <div class="row" style="margin-bottom:8px;">
           <span class="pill">0${i + 1}</span>
-          <input class="cycle-title-input" data-idx="${i}" value="${(c.title || "").replace(/"/g, "&quot;")}" style="flex:1; min-width:220px;" />
+          <input class="cycle-title-input" data-idx="${i}" value="${(c.title || "").replace(/"/g, "&quot;")}" style="flex:1; min-width:200px;" placeholder="RU" />
+          <input class="cycle-uz-input" data-idx="${i}" value="${(c.uzTitle || BASE_STAGES[i].uzTitle || "").replace(/"/g, "&quot;")}" style="flex:1; min-width:200px;" placeholder="UZ (lotin)" />
         </div>
       `).join("");
     }
@@ -1134,11 +1147,16 @@
         const v = inp.value.trim();
         if (v && state.cycles[i]) state.cycles[i].title = v;
       });
+      document.querySelectorAll(".cycle-uz-input").forEach(inp => {
+        const i = Number(inp.dataset.idx);
+        const v = inp.value.trim();
+        if (v && state.cycles[i]) state.cycles[i].uzTitle = toNewUzLatin(v);
+      });
       saveState(); renderHome(); renderStage(); renderSubpage();
     };
     $("resetCyclesBtn").onclick = () => {
       if (!isDirector() || state.conserved) return;
-      state.cycles = BASE_STAGES.map(s => ({ title: s.title, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays }));
+      state.cycles = BASE_STAGES.map(s => ({ title: s.title, uzTitle: s.uzTitle, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays }));
       saveState(); renderHome(); renderStage(); renderSubpage();
     };
 
@@ -1166,7 +1184,7 @@
       ["work", "ks", "mto", "networks", "dwg", "journal", "approval", "itr", "billing"].forEach(k => $("sub-" + k).classList.toggle("hidden", k !== p));
       const titles = { work: "Редактор и акты", ks: "КС-2 / КС-3", mto: "МТО — Склад, расход и лимиты", networks: "Инженерные сети", dwg: "Проект / Факт (DWG)", journal: "Журнал и листы", approval: "На проверке", itr: d.itrTitle, billing: "Подписка" };
       $("subpageTitle").textContent = titles[p] || p;
-      $("subpageBadge").textContent = isViewer() ? "СМР-мониторинг" : (p === "billing" ? (state.conserved ? "Архив" : "Активна") : `0${state.stageIdx + 1}`);
+      $("subpageBadge").textContent = isViewer() ? d.btnToMonitoring : (p === "billing" ? (state.conserved ? "Архив" : "Активна") : `0${state.stageIdx + 1}`);
       if (p === "work") {
         const meta = getStageMeta(state.stageIdx);
         const c = meta.contours.find(x => x.id === state.contour) || meta.contours[0];
@@ -1261,7 +1279,7 @@
     };
 
     window.acceptIssueByProrab = (idx) => {
-      if (!canAcceptAsProrab()) return alert("Подтвердить приёмку может Прораб / ИТР или Директор.");
+      if (!canAcceptAsProrab()) return alert("Подтвердить приёмку может Прораб или Директор.");
       const it = state.issuePending[idx]; if (!it) return;
       const stObj = state.stock.find(s => s.id === it.stockId);
       if (stObj) stObj.qty = Math.max(0, +(stObj.qty - it.qty).toFixed(2));
@@ -1346,7 +1364,7 @@
     function syncLocks() {
       const d = dict(), viewer = isViewer(), locked = state.conserved, geo = getGeoBinding();
       $("directorWindowBtn").classList.toggle("hidden", !isDirector());
-      $("directorWindowBtn").textContent = state.directorAsViewer ? "Процесс" : "СМР-мониторинг";
+      $("directorWindowBtn").textContent = state.directorAsViewer ? d.btnToSmr : d.btnToMonitoring;
       if (activeRec && viewer) { try { activeRec.stop(); } catch {} activeRec = null; }
       $("viewerBanner").style.display = viewer ? "block" : "none";
       $("dockItrBtn").classList.toggle("hidden", viewer); $("dockAiVoiceBtn").classList.toggle("hidden", viewer); $("dockEditorBtn").classList.toggle("hidden", viewer);
