@@ -47,9 +47,9 @@
       top: 0;
       z-index: 20;
     }
-    .brand { font-weight: 700; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
-    .brand span { color: var(--muted); font-weight: 500; font-size: 13px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .brand { font-weight: 700; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand span { color: var(--muted); font-weight: 500; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; }
     select, button, input, textarea {
       background: var(--panel-2);
       color: var(--text);
@@ -57,6 +57,7 @@
       border-radius: 10px;
       padding: 8px 12px;
       font-size: 14px;
+      max-width: 100%;
     }
     button { cursor: pointer; font-weight: 600; }
     button:active { transform: scale(0.99); }
@@ -82,7 +83,7 @@
     .card { background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent), var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 15px; margin-bottom: 14px; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .top-bar-nav { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
-    .top-bar-nav h2 { margin: 0; text-align: center; font-size: 18px; }
+    .top-bar-nav h2 { margin: 0; text-align: center; font-size: 18px; overflow-wrap: anywhere; }
     .two-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .stage-actions-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
     .stage-actions-row > button { flex: 1 1 175px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -104,7 +105,7 @@
     .pin { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; cursor: pointer; border: 2px solid #fff; }
     .pin.plan { background: #64748b; }
     .pin.fact { background: #2563eb; }
-    .mono-doc { background: #fff; color: #111; border: 2px solid #111; border-radius: 8px; padding: 16px; font-family: "Times New Roman", Georgia, serif; }
+    .mono-doc { background: #fff; color: #111; border: 2px solid #111; border-radius: 8px; padding: 16px; font-family: "Times New Roman", Georgia, serif; overflow-wrap: anywhere; }
     .mono-doc h3 { margin: 0 0 8px; text-transform: uppercase; font-size: 16px; }
     .stamp-rect { display: inline-block; margin-top: 10px; padding: 7px 18px; border: 3px solid #16a34a; color: #16a34a; border-radius: 4px; font-family: Arial, sans-serif; font-weight: 800; letter-spacing: 2px; font-size: 15px; background: rgba(22, 163, 74, 0.06); }
     .stamp-meta { font-size: 11px; font-weight: 600; letter-spacing: 0; margin-top: 2px; }
@@ -115,7 +116,7 @@
     .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; max-width: 560px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto; }
     .msg { padding: 9px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-soft); margin-bottom: 8px; }
     .chat-feed { max-height: 58vh; overflow-y: auto; padding-right: 4px; }
-    .chat-line { padding: 6px 2px; border-bottom: 1px solid rgba(148,163,184,0.14); font-size: 14px; line-height: 1.4; }
+    .chat-line { padding: 6px 2px; border-bottom: 1px solid rgba(148,163,184,0.14); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
     .chat-line b { color: #93c5fd; font-weight: 600; }
     .req-hint { font-size: 13px; color: #fca5a5; margin-top: 8px; }
     .ai-box { background: #121c29; border: 1px solid rgba(96,165,250,0.45); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
@@ -283,6 +284,7 @@
           <button id="requestMatBtn" class="warn" type="button"></button>
         </div>
         <div id="photoThumbs" class="photo-thumbs"></div>
+        <div id="photoNote" style="font-size:12px; color:var(--muted); margin-top:4px;"></div>
         <div id="roleWorkLockNote" class="req-hint hidden"></div>
         <div class="two-btn-row">
           <button id="voiceSaveDraftBtn" class="primary" type="button"></button>
@@ -463,7 +465,7 @@
     <div class="modal">
       <div class="row" style="justify-content:space-between; margin-bottom:8px;">
         <h3 style="margin:0;">AI</h3>
-        <button id="closeAiModalBtn" type="button" onclick="$('aiHelperModal').style.display='none'"></button>
+        <button id="closeAiModalBtn" type="button" onclick="document.getElementById('aiHelperModal').style.display='none'"></button>
       </div>
       <div class="row" style="margin-bottom:8px;">
         <button id="helperMicBtn" class="ok" type="button"></button>
@@ -524,7 +526,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_v28";
+    const STORAGE_KEY = "stroy_ai_pro_v29";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     const CODE_USERS = {
@@ -558,6 +560,7 @@
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Нет осей", geoLockHint: "Укажите оси.",
         statusInWork: "В работе", statusClosed: "Завершён", workDescPh: "Работы и расход материалов...",
         matNamePh: "Материал (например: кирпич)", matQtyPh: "Кол-во", requestMatBtn: "Заявка НУ",
+        photoNote: "Превью только для текущей сессии (в экспорт не сохраняются).",
         supervisorNotePh: "Замечания Технадзора...",
         backBtn: "← Назад", prevSheet: "← Лист", nextSheet: "Лист →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Не подтверждён", confirmed: "ПОДТВЕРЖДЕНО", noApprovals: "Нет.",
@@ -604,6 +607,7 @@
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "O'qlar yo'q", geoLockHint: "O'qlarni kiriting.",
         statusInWork: "Jarayonda", statusClosed: "Yakunlandi", workDescPh: "Ishlar va material sarfi...",
         matNamePh: "Material (masalan: g'isht)", matQtyPh: "Soni", requestMatBtn: "UBga buyurtma",
+        photoNote: "Faqat joriy sessiya uchun (eksportga kirmaydi).",
         supervisorNotePh: "Texnazorat izohlari...",
         backBtn: "← Ortga", prevSheet: "← Varaq", nextSheet: "Varaq →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Tasdiqlanmagan", confirmed: "TASDIQLANDI", noApprovals: "Yo'q.",
@@ -650,6 +654,7 @@
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "No axes", geoLockHint: "Enter axes.",
         statusInWork: "In progress", statusClosed: "Closed", workDescPh: "Works and material usage...",
         matNamePh: "Material (e.g. brick)", matQtyPh: "Qty", requestMatBtn: "Request SM",
+        photoNote: "Session preview only (not saved to export).",
         supervisorNotePh: "Supervisor notes...",
         backBtn: "← Back", prevSheet: "← Sheet", nextSheet: "Sheet →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Unconfirmed", confirmed: "CONFIRMED", noApprovals: "None.",
@@ -709,6 +714,8 @@
       { id: "g1", net: "gas", floor: "basement", title: "G1", axis: "A5", dia: "Ø89", plan: [78, 34], fact: [75, 36], delta: "-40 mm X", elev: "-0.450" }
     ];
 
+    const DOC_CATALOG = new Map();
+
     function makeDefaultState() {
       return {
         session: null, lang: "ru", roleIdx: 0, directorAsViewer: false,
@@ -730,8 +737,9 @@
     function loadState() {
       const base = makeDefaultState();
       try {
-        const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (!p) return base;
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        const p = raw ? JSON.parse(raw) : null;
+        if (!p || typeof p !== "object") return base;
         return Object.assign(base, p, {
           profile: Object.assign(base.profile, p.profile || {}),
           invites: Array.isArray(p.invites) ? p.invites : [],
@@ -752,7 +760,7 @@
     }
 
     const state = loadState();
-    const photos = [];
+    const photoUrls = [];
     const $ = (id) => document.getElementById(id);
     const setText = (id, val) => { const el = $(id); if (el) el.textContent = val; };
     const setPh = (id, val) => { const el = $(id); if (el) el.placeholder = val; };
@@ -777,7 +785,9 @@
         planDays: Number(c.planDays ?? b.planDays), factDays: Number(c.factDays ?? b.factDays), contours: b.contours
       };
     }
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function saveState() {
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
     function nowStamp() { return new Date().toISOString().slice(0, 16).replace("T", " "); }
 
     function isDirector() { return Boolean(state.session && state.session.roleIdx === 3 && !state.session.viewer); }
@@ -847,6 +857,7 @@
       state.session = user;
       state.roleIdx = user.roleIdx;
       state.directorAsViewer = false;
+      state.sheetIdx = 0;
       $("codeAuthMsg").classList.add("hidden");
       $("participantsDrawer").classList.add("hidden");
       $("codeInput").value = "";
@@ -862,6 +873,7 @@
     $("logoutBtn").onclick = () => {
       state.session = null;
       state.directorAsViewer = false;
+      state.sheetIdx = 0;
       $("codeInput").value = "";
       saveState();
       showView("auth");
@@ -870,9 +882,13 @@
     function renderDemoCodes() {
       const d = dict();
       $("demoCodeButtons").innerHTML = Object.values(CODE_USERS).map(u =>
-        `<button type="button" onclick="applyCodeLogin('${u.code}')">${u.code} — ${d[u.labelKey]}</button>`
+        `<button type="button" data-code="${u.code}">${u.code} — ${d[u.labelKey]}</button>`
       ).join("");
     }
+    $("demoCodeButtons").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-code]");
+      if (btn) applyCodeLogin(btn.dataset.code);
+    });
 
     function getGeoBinding() {
       const axes = ($("quickAxesInput").value || $("axesInput").value || "").trim();
@@ -889,6 +905,51 @@
     function activeWorkSeatsUsed() { return state.invites.filter(i => i && i.role !== "VIEWER" && i.active).length; }
     function activeViewersUsed() { return state.invites.filter(i => i && i.role === "VIEWER" && i.active).length; }
     function viewerLimit() { return (state.paidWorkSeats + activeWorkSeatsUsed()) >= 4 ? 2 : 1; }
+
+    function registerDoc(token, title, keyIdx) {
+      DOC_CATALOG.set(token, { title, keyIdx });
+      return token;
+    }
+
+    function assignVoiceToDoc(docTitle, keyIdx) {
+      if (!canFormatSmr()) return;
+      syncGeoInputs(true);
+      const text = $("workDesc").value.trim() || docTitle;
+      const matName = $("workMatNameInput").value.trim();
+      const matQty = Math.max(0, Number($("workMatQtyInput").value || 0));
+      state.journal.push({
+        ownerCode: state.session.code,
+        stageIdx: state.stageIdx,
+        contourId: state.contour,
+        journalKey: typeof keyIdx === "number" ? keyIdx : undefined,
+        journalName: docTitle,
+        axes: $("quickAxesInput").value.trim() || "—",
+        elevFrom: $("quickElevFrom").value.trim() || "—",
+        elevTo: $("quickElevTo").value.trim() || "—",
+        text,
+        matName,
+        matQty,
+        supervisorNote: "",
+        stamps: [],
+        sentToSupervisor: false,
+        std: STANDARD_VERSION
+      });
+      state.sheetIdx = state.journal.length - 1;
+      $("designModal").style.display = "none";
+      saveState();
+      openSubPage("journal");
+    }
+
+    function handleDocListClick(e) {
+      const btn = e.target.closest("button[data-doc-token]");
+      if (!btn) return;
+      const entry = DOC_CATALOG.get(btn.dataset.docToken);
+      if (entry) assignVoiceToDoc(entry.title, entry.keyIdx);
+    }
+    $("modalJournalsList").addEventListener("click", handleDocListClick);
+    $("modalActsList").addEventListener("click", handleDocListClick);
+    $("designJournalsList").addEventListener("click", handleDocListClick);
+    $("designActsList").addEventListener("click", handleDocListClick);
 
     $("requestMatBtn").onclick = () => {
       if (!canFormatSmr() || !state.session) return;
@@ -922,60 +983,31 @@
     $("voiceOpenFormatBtn").onclick = () => { if (!canFormatSmr()) return; syncGeoInputs(true); renderDesignModal(); $("designModal").style.display = "flex"; };
     $("closeDesignModalBtn").onclick = () => { $("designModal").style.display = "none"; };
 
-    window.assignVoiceToDoc = (docTitle, keyIdx) => {
-      if (!canFormatSmr()) return;
-      syncGeoInputs(true);
-      const text = $("workDesc").value.trim() || docTitle;
-      const matName = $("workMatNameInput").value.trim();
-      const matQty = Math.max(0, Number($("workMatQtyInput").value || 0));
-      state.journal.push({
-        ownerCode: state.session.code,
-        stageIdx: state.stageIdx,
-        contourId: state.contour,
-        journalKey: typeof keyIdx === "number" ? keyIdx : undefined,
-        journalName: docTitle,
-        axes: $("quickAxesInput").value.trim() || "—",
-        elevFrom: $("quickElevFrom").value.trim() || "—",
-        elevTo: $("quickElevTo").value.trim() || "—",
-        text,
-        matName,
-        matQty,
-        supervisorNote: "",
-        stamps: [],
-        sentToSupervisor: false,
-        std: STANDARD_VERSION
-      });
-      state.sheetIdx = state.journal.length - 1;
-      $("designModal").style.display = "none";
-      saveState();
-      openSubPage("journal");
-    };
-
     function renderDesignModal() {
       const activeJournals = getAllJournals().filter(j => !state.archivedJournals.includes(j.id));
-      $("modalJournalsList").innerHTML = activeJournals.map(j =>
-        `<button type="button" class="sub-card" onclick="assignVoiceToDoc('${j.title.replace(/'/g, "\\'")}', ${typeof j.keyIdx === "number" ? j.keyIdx : "null"})"><span>${j.title}</span><span class="pill">${j.kind === "base" ? "STD" : "DIR"}</span></button>`
-      ).join("");
-      const actsBox = $("modalActsList"); actsBox.innerHTML = "";
-      [...getStandardActs(), ...state.customActs.map(a => ({ id: a.id, label: a.title }))].forEach(act => {
-        const b = document.createElement("button"); b.type = "button"; b.className = "primary"; b.textContent = act.label;
-        b.onclick = () => window.assignVoiceToDoc(act.label, null);
-        actsBox.appendChild(b);
-      });
+      $("modalJournalsList").innerHTML = activeJournals.map((j, idx) => {
+        const tok = registerDoc("mj-" + idx + "-" + j.id, j.title, typeof j.keyIdx === "number" ? j.keyIdx : null);
+        return `<button type="button" class="sub-card" data-doc-token="${tok}"><span>${j.title}</span><span class="pill">${j.kind === "base" ? "STD" : "DIR"}</span></button>`;
+      }).join("");
+      const acts = [...getStandardActs(), ...state.customActs.map(a => ({ id: a.id, label: a.title }))];
+      $("modalActsList").innerHTML = acts.map((act, idx) => {
+        const tok = registerDoc("ma-" + idx + "-" + act.id, act.label, null);
+        return `<button type="button" class="primary" data-doc-token="${tok}">${act.label}</button>`;
+      }).join("");
     }
 
     function renderDesignPage() {
       const all = getAllJournals();
-      $("designJournalsList").innerHTML = all.map(j => {
+      $("designJournalsList").innerHTML = all.map((j, idx) => {
         const arch = state.archivedJournals.includes(j.id);
-        return `<div class="msg row" style="justify-content:space-between; opacity:${arch ? 0.55 : 1};"><span><b>${j.title}</b></span><div class="row"><button type="button" ${!canFormatSmr() ? "disabled" : ""} onclick="assignVoiceToDoc('${j.title.replace(/'/g, "\\'")}', ${typeof j.keyIdx === "number" ? j.keyIdx : "null"})">${dict().openFormat}</button><button type="button" ${!isDirector() || state.conserved ? "disabled" : ""} onclick="toggleArchiveJournal('${j.id}')">${arch ? dict().resetBtn : dict().consCancel}</button></div></div>`;
+        const tok = registerDoc("dj-" + idx + "-" + j.id, j.title, typeof j.keyIdx === "number" ? j.keyIdx : null);
+        return `<div class="msg row" style="justify-content:space-between; opacity:${arch ? 0.55 : 1};"><span><b>${j.title}</b></span><div class="row"><button type="button" ${!canFormatSmr() ? "disabled" : ""} data-doc-token="${tok}">${dict().openFormat}</button><button type="button" ${!isDirector() || state.conserved ? "disabled" : ""} onclick="toggleArchiveJournal('${j.id}')">${arch ? dict().resetBtn : dict().consCancel}</button></div></div>`;
       }).join("");
-      const actsBox = $("designActsList"); actsBox.innerHTML = "";
-      [...getStandardActs(), ...state.customActs.map(a => ({ id: a.id, label: a.title }))].forEach(act => {
-        const b = document.createElement("button"); b.type = "button"; b.className = "primary"; b.disabled = !canFormatSmr(); b.textContent = act.label;
-        b.onclick = () => window.assignVoiceToDoc(act.label, null);
-        actsBox.appendChild(b);
-      });
+      const acts = [...getStandardActs(), ...state.customActs.map(a => ({ id: a.id, label: a.title }))];
+      $("designActsList").innerHTML = acts.map((act, idx) => {
+        const tok = registerDoc("da-" + idx + "-" + act.id, act.label, null);
+        return `<button type="button" class="primary" ${!canFormatSmr() ? "disabled" : ""} data-doc-token="${tok}">${act.label}</button>`;
+      }).join("");
     }
 
     window.toggleArchiveJournal = (id) => { if (!isDirector() || state.conserved) return; const idx = state.archivedJournals.indexOf(id); if (idx >= 0) state.archivedJournals.splice(idx, 1); else state.archivedJournals.push(id); saveState(); renderDesignPage(); };
@@ -1136,6 +1168,17 @@
       openSubPage("work");
     };
 
+    function consumeInUseToUsed(matName, matQty, target, code, at) {
+      if (!matName || matQty <= 0) return;
+      const idx = state.inUseLog.findIndex(x => x.item === matName);
+      const movedQty = idx >= 0 ? Math.min(state.inUseLog[idx].qty, matQty) : matQty;
+      if (idx >= 0) {
+        state.inUseLog[idx].qty -= movedQty;
+        if (state.inUseLog[idx].qty <= 0) state.inUseLog.splice(idx, 1);
+      }
+      state.usedLog.unshift({ item: matName, qty: movedQty, target, by: code, at });
+    }
+
     $("confirmSheetBtn").onclick = () => {
       if (!canStampDocs() || !state.session) return;
       const item = state.journal[state.sheetIdx]; if (!item) return;
@@ -1144,14 +1187,8 @@
       if (note) item.supervisorNote = note;
       item.stamps = item.stamps || [];
       item.stamps.push({ roleIdx: state.session.roleIdx, role: dict().roles[state.session.roleIdx], code: state.session.code, at });
-      if (isSupervisorRole() && item.matName && item.matQty > 0) {
-        const idx = state.inUseLog.findIndex(x => x.item === item.matName);
-        const movedQty = idx >= 0 ? Math.min(state.inUseLog[idx].qty, item.matQty) : item.matQty;
-        if (idx >= 0) {
-          state.inUseLog[idx].qty -= movedQty;
-          if (state.inUseLog[idx].qty <= 0) state.inUseLog.splice(idx, 1);
-        }
-        state.usedLog.unshift({ item: item.matName, qty: movedQty, target: getCycleTitle(item.stageIdx ?? 0), by: state.session.code, at });
+      if (isSupervisorRole()) {
+        consumeInUseToUsed(item.matName, item.matQty, getCycleTitle(item.stageIdx ?? 0), state.session.code, at);
       }
       saveState();
       renderJournal();
@@ -1178,8 +1215,8 @@
         doc.stamps = doc.stamps || [];
         doc.stamps.push({ roleIdx: state.session.roleIdx, role: dict().roles[state.session.roleIdx], code: state.session.code, at });
         doc.status = isSupervisorRole() ? dict().statusUsed : dict().confirmed;
-        if (isSupervisorRole() && doc.matName && doc.matQty > 0) {
-          state.usedLog.unshift({ item: doc.matName, qty: doc.matQty, target: getCycleTitle(state.stageIdx), by: state.session.code, at });
+        if (isSupervisorRole()) {
+          consumeInUseToUsed(doc.matName, doc.matQty, getCycleTitle(state.stageIdx), state.session.code, at);
         }
       } else {
         doc.status = dict().rejectBtn;
@@ -1294,6 +1331,7 @@
       ["workDesc", "workMatNameInput", "workMatQtyInput", "quickAxesInput", "quickElevFrom", "quickElevTo", "newJournalNameInput", "newActNameInput", "photoInput", "axesInput", "elevFrom", "elevTo"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
       ["orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = !canManageBilling(); });
       ["voiceSaveDraftBtn", "voiceOpenFormatBtn", "requestMatBtn", "axesMicBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
+      $("axesStopBtn").disabled = !activeRec;
       $("confirmSheetBtn").disabled = !canStampDocs();
       $("supervisorNoteInput").disabled = !isSupervisorRole() || locked;
       $("whAddBtn").disabled = !isMtoRole() || locked;
@@ -1321,6 +1359,7 @@
       setPh("workMatNameInput", d.matNamePh);
       setPh("workMatQtyInput", d.matQtyPh);
       setText("requestMatBtn", d.requestMatBtn);
+      setText("photoNote", d.photoNote);
       setPh("supervisorNoteInput", d.supervisorNotePh);
       setText("workGasnBtn", d.gasnBtn);
       setText("designGasnBtn", d.gasnBtn);
@@ -1398,9 +1437,11 @@
     $("dockAiVoiceBtn").onclick = openAiHelper;
     $("helperMicBtn").onclick = () => {
       if (!SR) { setText("helperLiveTranscript", "—"); return; }
+      try { helperRec?.stop(); } catch {}
       helperRec = new SR(); helperRec.lang = dict().speechLang; helperRec.interimResults = true;
       helperRec.onresult = (ev) => { const txt = Array.from(ev.results).map(r => r[0].transcript).join(""); setText("helperLiveTranscript", txt); if (ev.results[ev.results.length - 1].isFinal) openAiHelper(); };
-      helperRec.start();
+      helperRec.onerror = () => { setText("helperLiveTranscript", "—"); };
+      try { helperRec.start(); } catch {}
     };
     $("helperStopBtn").onclick = () => { try { helperRec?.stop(); } catch {} };
 
@@ -1415,10 +1456,34 @@
       saveState();
     }
 
+    function stopVoiceRecognition() {
+      if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; }
+      setText("dockAiVoiceBtn", dict().dockVoice);
+      syncLocks();
+    }
+
     function toggleVoiceRecognition(targetInputId) {
       if (!canFormatSmr()) return;
       if (!SR) { const p = dict().demoPhrase; const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + p; parseVoice(p); renderSubpage(); return; }
-      try { activeRec = new SR(); activeRec.lang = dict().speechLang; activeRec.onresult = (ev) => { const txt = ev.results[ev.results.length - 1][0].transcript.trim(); const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + txt; setText("aiTranscriptLog", txt); parseVoice(txt); renderSubpage(); }; activeRec.start(); } catch {}
+      stopVoiceRecognition();
+      try {
+        const rec = new SR();
+        activeRec = rec;
+        rec.lang = dict().speechLang;
+        setText("dockAiVoiceBtn", dict().dockVoiceStop);
+        syncLocks();
+        rec.onresult = (ev) => {
+          const txt = ev.results[ev.results.length - 1][0].transcript.trim();
+          const el = $(targetInputId || "workDesc");
+          if (el) el.value += (el.value ? " " : "") + txt;
+          setText("aiTranscriptLog", txt);
+          parseVoice(txt);
+          renderSubpage();
+        };
+        rec.onerror = () => { if (activeRec === rec) stopVoiceRecognition(); };
+        rec.onend = () => { if (activeRec === rec) stopVoiceRecognition(); };
+        rec.start();
+      } catch { stopVoiceRecognition(); }
     }
 
     $("workGasnBtn").onclick = openGasn;
@@ -1430,7 +1495,7 @@
     $("topSubBtn").onclick = () => { if (canManageBilling()) openSubPage("billing"); };
     $("dockItrBtn").onclick = () => openSubPage("itr");
     $("axesMicBtn").onclick = () => toggleVoiceRecognition("workDesc");
-    $("axesStopBtn").onclick = () => { if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; } };
+    $("axesStopBtn").onclick = stopVoiceRecognition;
     $("langSelect").onchange = (e) => setLanguage(e.target.value);
     $("axesAssistBtn").onclick = () => { state.axesOpen = !state.axesOpen; renderStage(); saveState(); };
     $("modeVoiceBtn").onclick = () => { state.axesMode = "voice"; renderStage(); };
@@ -1446,7 +1511,19 @@
     $("prevSheetBtn").onclick = () => { state.sheetIdx = Math.max(0, state.sheetIdx - 1); renderJournal(); saveState(); };
     $("nextSheetBtn").onclick = () => { state.sheetIdx = Math.min(state.journal.length - 1, state.sheetIdx + 1); renderJournal(); saveState(); };
     $("itrSendBtn").onclick = () => { if (isViewer() || state.conserved || !state.session) return; const v = $("itrInput").value.trim(); if (!v) return; state.itrChat.push({ roleIdx: state.session.roleIdx, code: state.session.code, text: v }); $("itrInput").value = ""; renderSubpage(); saveState(); };
-    $("photoInput").onchange = (e) => { if (canFormatSmr()) Array.from(e.target.files || []).forEach(f => { const u = URL.createObjectURL(f); photos.push(u); const img = document.createElement("img"); img.src = u; $("photoThumbs").appendChild(img); }); };
+    $("photoInput").onchange = (e) => {
+      if (!canFormatSmr()) return;
+      while (photoUrls.length) { const old = photoUrls.pop(); try { URL.revokeObjectURL(old); } catch {} }
+      $("photoThumbs").innerHTML = "";
+      Array.from(e.target.files || []).forEach(f => {
+        const u = URL.createObjectURL(f);
+        photoUrls.push(u);
+        const img = document.createElement("img");
+        img.src = u;
+        img.alt = f.name || "photo";
+        $("photoThumbs").appendChild(img);
+      });
+    };
 
     $("orgNameInput").value = state.profile.org; $("orgInnInput").value = state.profile.inn; $("siteNameInput").value = state.profile.site;
     $("siteAddrInput").value = state.profile.addr; $("clientNameInput").value = state.profile.client; $("actorFioInput").value = state.profile.actor;
