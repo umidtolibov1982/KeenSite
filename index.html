@@ -201,7 +201,7 @@
       padding: 16px;
       z-index: 50;
     }
-    .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; max-width: 520px; width: 100%; padding: 18px; }
+    .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; max-width: 560px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto; }
     .msg { padding: 9px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-soft); margin-bottom: 8px; }
     .req-hint { font-size: 13px; color: #fca5a5; margin-top: 8px; }
     .ai-box { background: #121c29; border: 1px solid rgba(96,165,250,0.45); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
@@ -394,6 +394,18 @@
         <div id="voiceStatusLine" style="font-size:12px; color:var(--muted); margin-top:4px;"></div>
         <div id="photoThumbs" class="photo-thumbs"></div>
 
+        <div id="voicePostStopCard" class="ai-box hidden" style="margin-top:10px;">
+          <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+            <span class="pill ai-pill">Распознанный текст (без привязки к адресу)</span>
+            <span class="pill">Маршрутизация после голоса</span>
+          </div>
+          <textarea id="voicePostStopText" rows="2" style="width:100%; margin-bottom:8px;"></textarea>
+          <div class="row">
+            <button id="voiceSaveDraftBtn" class="primary" type="button">Черновик</button>
+            <button id="voiceOpenFormatBtn" class="ok" type="button">Оформление</button>
+          </div>
+        </div>
+
         <div id="aiSmartBox" class="ai-box" style="margin-top:10px;">
           <div class="row" style="justify-content:space-between;">
             <span class="pill ai-pill">AI Память и подсказки</span>
@@ -431,6 +443,24 @@
             <button id="reworkActBtn" class="bad" type="button"></button>
             <button id="sendToSupervisorBtn" class="ok" type="button"></button>
           </div>
+        </div>
+      </div>
+
+      <div id="sub-design" class="card hidden">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <span class="pill ai-pill">Оформление (сквозные журналы и акты)</span>
+          <div class="row">
+            <input id="newJournalNameInput" placeholder="Новый журнал директора" style="width:230px;" />
+            <button id="addJournalBtn" class="ok" type="button">+ Добавить журнал</button>
+          </div>
+        </div>
+        <h3 style="margin:8px 0 6px;">Журналы (сквозные, без жёсткой привязки к циклу)</h3>
+        <div id="designJournalsList"></div>
+        <h3 style="margin:14px 0 6px;">Акты</h3>
+        <div id="designActsList" class="row"></div>
+        <div class="row" style="margin-top:12px;">
+          <input id="newActNameInput" placeholder="Название настроенного акта" style="width:230px;" />
+          <button id="addCustomActBtn" type="button">+ Добавить акт</button>
         </div>
       </div>
 
@@ -653,6 +683,20 @@
     <button id="dockEditorBtn" class="dock-btn primary" type="button">Редактор</button>
   </div>
 
+  <div id="designModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h3 style="margin:0;">Оформление</h3>
+        <button id="closeDesignModalBtn" type="button">Закрыть</button>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Без привязки к адресу объекта на этапе маршрутизации после голоса.</div>
+      <h4 style="margin:8px 0 6px;">Журналы (сквозные)</h4>
+      <div id="modalJournalsList"></div>
+      <h4 style="margin:12px 0 6px;">Акты</h4>
+      <div id="modalActsList" class="row"></div>
+    </div>
+  </div>
+
   <div id="consModal" class="modal-backdrop">
     <div class="modal">
       <h3 id="consModalTitle" style="margin-top:0;"></h3>
@@ -696,8 +740,16 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_8stages_mto_uz_v14";
+    const STORAGE_KEY = "stroy_ai_pro_8stages_mto_uz_v15";
     const STANDARD_VERSION = "GOLD-STD-1.0";
+
+    const BASE_JOURNALS = [
+      "Общий журнал работ",
+      "Журнал производства бетонных работ",
+      "Журнал сварочных работ",
+      "Журнал по технике безопасности / охране труда",
+      "Журнал входного контроля и качества материалов"
+    ];
 
     function toNewUzLatin(str) {
       if (!str) return str;
@@ -706,6 +758,15 @@
         .replace(/sh/g, "ş")
         .replace(/Ch/g, "Ç")
         .replace(/ch/g, "ç");
+    }
+
+    function guardNewUzText(text) {
+      if (state.lang !== "uz" || !text) return text;
+      if (/(?:sh|ch)/i.test(text)) {
+        console.warn("[uz-Latn guard] Обнаружены sh/ch в новой вставке:", text);
+        return toNewUzLatin(text);
+      }
+      return text;
     }
 
     const I18N = {
@@ -844,7 +905,11 @@
         profile: { org: "", inn: "", site: "", addr: "", client: "", actor: "" },
         invites: [],
         cycles: BASE_STAGES.map(s => ({ title: s.title, uzTitle: s.uzTitle, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays })),
-        journal: [{ stageIdx: 0, contourId: "earth", axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "Проверка осей.", signed: false, std: STANDARD_VERSION }],
+        journal: [{ stageIdx: 0, contourId: "earth", journalName: "Общий журнал работ", axes: "A1-A4", elevFrom: "-3.200", elevTo: "0.000", text: "Проверка осей.", signed: false, std: STANDARD_VERSION }],
+        customJournals: [],
+        archivedJournals: [],
+        customActs: [],
+        voiceDrafts: [],
         ksRecords: [
           { doc: "КС-2 / КС-3 №1", stageIdx: 0, volPct: 95, status: "Принято по объёму" },
           { doc: "КС-2 / КС-3 №2", stageIdx: 1, volPct: 82, status: "В работе" }
@@ -870,6 +935,10 @@
           invites: Array.isArray(p.invites) ? p.invites : [],
           cycles: Array.isArray(p.cycles) && p.cycles.length === 8 ? p.cycles : base.cycles,
           journal: Array.isArray(p.journal) && p.journal.length ? p.journal : base.journal,
+          customJournals: Array.isArray(p.customJournals) ? p.customJournals : [],
+          archivedJournals: Array.isArray(p.archivedJournals) ? p.archivedJournals : [],
+          customActs: Array.isArray(p.customActs) ? p.customActs : [],
+          voiceDrafts: Array.isArray(p.voiceDrafts) ? p.voiceDrafts : [],
           ksRecords: Array.isArray(p.ksRecords) && p.ksRecords.length ? p.ksRecords : base.ksRecords,
           stock: Array.isArray(p.stock) ? p.stock : [],
           deliveries: Array.isArray(p.deliveries) ? p.deliveries : [],
@@ -961,6 +1030,168 @@
       if (!viewer && v === "stage") renderStage();
       if (v === "subpage") renderSubpage();
     }
+
+    function getAllJournals() {
+      return [
+        ...BASE_JOURNALS.map((title, i) => ({ id: "base-" + i, title, kind: "base" })),
+        ...state.customJournals.map(j => ({ id: j.id, title: j.title, kind: "custom" }))
+      ];
+    }
+
+    function onVoiceStopSignal(rawText) {
+      if (isViewer()) return;
+      const txt = guardNewUzText((rawText || $("workDesc").value || "").trim());
+      if (!txt) return;
+      state.lastParsedRaw = txt;
+      $("voicePostStopText").value = txt;
+      $("voicePostStopCard").classList.remove("hidden");
+      saveState();
+    }
+
+    $("voiceSaveDraftBtn").onclick = () => {
+      if (isViewer() || state.conserved) return;
+      const text = guardNewUzText($("voicePostStopText").value.trim());
+      if (!text) return;
+      state.voiceDrafts.unshift({ text, date: new Date().toISOString().slice(0, 16).replace("T", " ") });
+      $("voicePostStopCard").classList.add("hidden");
+      saveState();
+    };
+
+    $("voiceOpenFormatBtn").onclick = () => {
+      if (isViewer()) return;
+      const text = guardNewUzText($("voicePostStopText").value.trim());
+      if (text) $("workDesc").value = text;
+      renderDesignModal();
+      $("designModal").style.display = "flex";
+    };
+
+    $("closeDesignModalBtn").onclick = () => { $("designModal").style.display = "none"; };
+
+    window.assignVoiceToJournal = (journalTitle) => {
+      const text = guardNewUzText(($("voicePostStopText").value || $("workDesc").value || "").trim());
+      state.journal.push({
+        stageIdx: state.stageIdx,
+        contourId: state.contour,
+        journalName: journalTitle,
+        axes: $("axesInput").value.trim() || "—",
+        elevFrom: $("elevFrom").value.trim() || "—",
+        elevTo: $("elevTo").value.trim() || "—",
+        text: text || journalTitle,
+        signed: false,
+        std: STANDARD_VERSION
+      });
+      state.sheetIdx = state.journal.length - 1;
+      $("voicePostStopCard").classList.add("hidden");
+      $("designModal").style.display = "none";
+      saveState();
+      openSubPage("journal");
+    };
+
+    window.assignVoiceToAct = (kind, customTitle) => {
+      const text = guardNewUzText(($("voicePostStopText").value || $("workDesc").value || "").trim());
+      if (text) $("workDesc").value = text;
+      $("designModal").style.display = "none";
+      openSubPage("work");
+      if (customTitle) {
+        draftAct = {
+          kind: "act",
+          title: customTitle,
+          axes: $("axesInput").value.trim() || "—",
+          elevFrom: $("elevFrom").value.trim() || "—",
+          elevTo: $("elevTo").value.trim() || "—",
+          text: text || customTitle,
+          qr: "ACT-" + Math.floor(1000 + Math.random() * 9000),
+          status: dict().statusPending
+        };
+        $("actQrPill").textContent = "QR: " + draftAct.qr;
+        $("actDocBody").innerHTML = `<h3>${draftAct.title} • ${STANDARD_VERSION}</h3><div>${state.profile.org || "—"}</div><div>${draftAct.axes} | ${draftAct.elevFrom}..${draftAct.elevTo}</div><hr style="border-color:#111;" /><p>${draftAct.text}</p>`;
+        $("actPreviewCard").classList.remove("hidden");
+      } else {
+        buildAct(kind, text);
+      }
+    };
+
+    function renderDesignModal() {
+      const activeJournals = getAllJournals().filter(j => !state.archivedJournals.includes(j.id));
+      $("modalJournalsList").innerHTML = activeJournals.map(j =>
+        `<button type="button" class="sub-card" onclick="assignVoiceToJournal('${j.title.replace(/'/g, "\\'")}')"><span>${j.title}</span><span class="pill">${j.kind === "base" ? "базовый" : "директора"}</span></button>`
+      ).join("");
+
+      const actsBox = $("modalActsList");
+      actsBox.innerHTML = "";
+      const actItems = [
+        { label: "Акт скрытых работ", fn: () => assignVoiceToAct("hidden") },
+        { label: "Акт выполненных работ", fn: () => assignVoiceToAct("done") },
+        ...state.customActs.map(a => ({ label: a.title, fn: () => assignVoiceToAct("done", a.title) }))
+      ];
+      actItems.forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "primary";
+        b.textContent = item.label;
+        b.onclick = item.fn;
+        actsBox.appendChild(b);
+      });
+    }
+
+    function renderDesignPage() {
+      const all = getAllJournals();
+      $("designJournalsList").innerHTML = all.map(j => {
+        const arch = state.archivedJournals.includes(j.id);
+        return `<div class="msg row" style="justify-content:space-between; opacity:${arch ? 0.55 : 1};">
+          <span><b>${j.title}</b> <span class="pill">${j.kind === "base" ? "базовый" : "директора"}</span> ${arch ? '<span class="pill warn-pill">в архиве</span>' : ""}</span>
+          <div class="row">
+            <button type="button" onclick="assignVoiceToJournal('${j.title.replace(/'/g, "\\'")}')">Открыть / Записать</button>
+            <button type="button" ${isViewer() || state.conserved ? "disabled" : ""} onclick="toggleArchiveJournal('${j.id}')">${arch ? "Вернуть" : "В архив"}</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      const actsBox = $("designActsList");
+      actsBox.innerHTML = "";
+      const actItems = [
+        { label: "Акт скрытых работ", fn: () => assignVoiceToAct("hidden") },
+        { label: "Акт выполненных работ", fn: () => assignVoiceToAct("done") },
+        ...state.customActs.map(a => ({ label: a.title, fn: () => assignVoiceToAct("done", a.title) }))
+      ];
+      actItems.forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "primary";
+        b.textContent = item.label;
+        b.onclick = item.fn;
+        actsBox.appendChild(b);
+      });
+    }
+
+    window.toggleArchiveJournal = (id) => {
+      if (isViewer() || state.conserved) return;
+      const idx = state.archivedJournals.indexOf(id);
+      if (idx >= 0) state.archivedJournals.splice(idx, 1);
+      else state.archivedJournals.push(id);
+      saveState();
+      renderDesignPage();
+    };
+
+    $("addJournalBtn").onclick = () => {
+      if (isViewer() || state.conserved) return;
+      const title = guardNewUzText($("newJournalNameInput").value.trim());
+      if (!title) return;
+      state.customJournals.push({ id: "j-" + Date.now(), title });
+      $("newJournalNameInput").value = "";
+      saveState();
+      renderDesignPage();
+    };
+
+    $("addCustomActBtn").onclick = () => {
+      if (isViewer() || state.conserved) return;
+      const title = guardNewUzText($("newActNameInput").value.trim());
+      if (!title) return;
+      state.customActs.push({ id: "a-" + Date.now(), title });
+      $("newActNameInput").value = "";
+      saveState();
+      renderDesignPage();
+    };
 
     function renderCharts() {
       const stockMap = new Map();
@@ -1150,7 +1381,7 @@
       document.querySelectorAll(".cycle-uz-input").forEach(inp => {
         const i = Number(inp.dataset.idx);
         const v = inp.value.trim();
-        if (v && state.cycles[i]) state.cycles[i].uzTitle = toNewUzLatin(v);
+        if (v && state.cycles[i]) state.cycles[i].uzTitle = guardNewUzText(v);
       });
       saveState(); renderHome(); renderStage(); renderSubpage();
     };
@@ -1181,8 +1412,8 @@
 
     function renderSubpage() {
       const p = state.subpage, d = dict();
-      ["work", "ks", "mto", "networks", "dwg", "journal", "approval", "itr", "billing"].forEach(k => $("sub-" + k).classList.toggle("hidden", k !== p));
-      const titles = { work: "Редактор и акты", ks: "КС-2 / КС-3", mto: "МТО — Склад, расход и лимиты", networks: "Инженерные сети", dwg: "Проект / Факт (DWG)", journal: "Журнал и листы", approval: "На проверке", itr: d.itrTitle, billing: "Подписка" };
+      ["work", "design", "ks", "mto", "networks", "dwg", "journal", "approval", "itr", "billing"].forEach(k => $("sub-" + k).classList.toggle("hidden", k !== p));
+      const titles = { work: "Редактор и акты", design: "Оформление", ks: "КС-2 / КС-3", mto: "МТО — Склад, расход и лимиты", networks: "Инженерные сети", dwg: "Проект / Факт (DWG)", journal: "Журнал и листы", approval: "На проверке", itr: d.itrTitle, billing: "Подписка" };
       $("subpageTitle").textContent = titles[p] || p;
       $("subpageBadge").textContent = isViewer() ? d.btnToMonitoring : (p === "billing" ? (state.conserved ? "Архив" : "Активна") : `0${state.stageIdx + 1}`);
       if (p === "work") {
@@ -1191,6 +1422,7 @@
         $("contourHeading").textContent = `${meta.title} — ${c.label}`; $("closeStageBox").classList.toggle("hidden", !state.stageClosed);
         $("aiMemoryCount").textContent = `Память: ${state.aiMemoryNotes.length} • Склад: ${state.stock.length}`;
       }
+      if (p === "design") renderDesignPage();
       if (p === "ks") renderKs();
       if (p === "mto") setMtoTab(state.mtoTab || "stock");
       if (p === "networks") renderNetworks();
@@ -1333,7 +1565,7 @@
     function renderJournal() {
       const d = dict(), total = Math.max(1, state.journal.length); state.sheetIdx = Math.min(state.sheetIdx, total - 1); const item = state.journal[state.sheetIdx];
       $("sheetCounter").textContent = d.sheetCounter(state.sheetIdx + 1, total);
-      $("journalSheetView").innerHTML = item ? `<h3>#${state.sheetIdx + 1} (${item.std || STANDARD_VERSION})</h3><div><b>${state.profile.org || "—"}</b> • ${getCycleTitle(item.stageIdx ?? 0)}</div><div>${item.axes} | ${item.elevFrom}..${item.elevTo}</div><p>${item.text}</p>` : "—";
+      $("journalSheetView").innerHTML = item ? `<h3>#${state.sheetIdx + 1} (${item.std || STANDARD_VERSION})</h3><div><b>${item.journalName || "Общий журнал работ"}</b> • ${state.profile.org || "—"} • ${getCycleTitle(item.stageIdx ?? 0)}</div><div>${item.axes} | ${item.elevFrom}..${item.elevTo}</div><p>${item.text}</p>` : "—";
       $("sheetSignStatus").textContent = item && item.signed ? d.signed : d.unsigned; syncLocks();
     }
 
@@ -1373,8 +1605,8 @@
       if (viewer && state.view === "subpage" && (state.subpage === "itr" || state.subpage === "work" || state.subpage === "billing")) showView("client-forecast");
       $("topSubBtn").textContent = locked ? d.topSubCons : d.topSub; $("topSubBtn").classList.toggle("conserved", locked);
       $("conservationBanner").style.display = locked ? "block" : "none";
-      ["workDesc", "photoInput", "axesInput", "elevFrom", "elevTo", "stockName", "stockQty", "stockUnit", "stockSource", "planDeliveryDate", "factDeliveryDate", "issueQty", "issueNote", "limitMatName", "limitQty", "limitUnit", "orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = viewer || (id === "workDesc" && locked); });
-      ["addStockBtn", "createIssueBtn", "saveLimitBtn", "addKsFromStageBtn", "makeHiddenActBtn", "makeDoneActBtn", "reworkActBtn", "sendToSupervisorBtn", "signSheetBtn", "itrSendBtn", "axesMicBtn", "voiceAttachActBtn", "aiSaveMemoryBtn", "aiAttachMtoBtn", "aiBuildMtoReqBtn", "aiBuildHiddenActBtn", "aiBuildDoneActBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn", "saveCyclesBtn", "resetCyclesBtn"].forEach(id => { const el = $(id); if (el) el.disabled = viewer || locked; });
+      ["workDesc", "voicePostStopText", "newJournalNameInput", "newActNameInput", "photoInput", "axesInput", "elevFrom", "elevTo", "stockName", "stockQty", "stockUnit", "stockSource", "planDeliveryDate", "factDeliveryDate", "issueQty", "issueNote", "limitMatName", "limitQty", "limitUnit", "orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = viewer || (id === "workDesc" && locked); });
+      ["addJournalBtn", "addCustomActBtn", "addStockBtn", "createIssueBtn", "saveLimitBtn", "addKsFromStageBtn", "makeHiddenActBtn", "makeDoneActBtn", "reworkActBtn", "sendToSupervisorBtn", "signSheetBtn", "itrSendBtn", "axesMicBtn", "voiceAttachActBtn", "aiSaveMemoryBtn", "aiAttachMtoBtn", "aiBuildMtoReqBtn", "aiBuildHiddenActBtn", "aiBuildDoneActBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn", "saveCyclesBtn", "resetCyclesBtn"].forEach(id => { const el = $(id); if (el) el.disabled = viewer || locked; });
       $("addToJournalBtn").disabled = locked || viewer || !geo.valid;
       $("finishStageBtn").disabled = locked || viewer || !geo.valid;
     }
@@ -1412,7 +1644,7 @@
     function parseVoice(phrase) {
       if (isViewer() || state.conserved) return;
       const raw = (phrase || "").trim(); if (!raw) return;
-      state.lastParsedRaw = state.lang === "uz" ? toNewUzLatin(raw) : raw;
+      state.lastParsedRaw = guardNewUzText(raw);
       const ax = raw.match(/(?:оси?|axes?|öqlar|o'qlar)\s*([a-zа-яё\d]+\s*[–—-]\s*[a-zа-яё\d]+)/i);
       if (ax) $("axesInput").value = ax[1].trim();
       const marks = raw.match(/[+-]?\d+[.,]\d{2,3}/g);
@@ -1425,7 +1657,7 @@
       if (isViewer() || state.conserved) return;
       const d = dict(), geo = getGeoBinding(); if (!geo.valid) return alert(d.alertNeedGeo);
       const st = getStageMeta(state.stageIdx), rawText = (customText || $("workDesc").value).trim() || st.title;
-      const text = state.lang === "uz" ? toNewUzLatin(rawText) : rawText;
+      const text = guardNewUzText(rawText);
       const qr = "ACT-" + Math.floor(1000 + Math.random() * 9000);
       draftAct = { kind: "act", title: type === "hidden" ? d.makeHiddenActBtn : d.makeDoneActBtn, axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, qr, status: d.statusPending };
       $("actQrPill").textContent = "QR: " + qr;
@@ -1435,16 +1667,34 @@
 
     function toggleVoiceRecognition(targetInputId) {
       if (isViewer() || state.conserved) return;
-      if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; $("axesStopBtn").disabled = true; $("dockAiVoiceBtn").classList.remove("listening"); applyI18n(); return; }
-      if (!SR) { const p = dict().demoPhrase; const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + p; parseVoice(p); renderSubpage(); return; }
+      if (activeRec) {
+        try { activeRec.stop(); } catch {}
+        activeRec = null; $("axesStopBtn").disabled = true; $("dockAiVoiceBtn").classList.remove("listening"); applyI18n();
+        onVoiceStopSignal($(targetInputId || "workDesc").value);
+        return;
+      }
+      if (!SR) {
+        const p = dict().demoPhrase;
+        const el = $(targetInputId || "workDesc");
+        if (el) el.value += (el.value ? " " : "") + p;
+        parseVoice(p); renderSubpage(); onVoiceStopSignal(p);
+        return;
+      }
       try {
         activeRec = new SR(); activeRec.lang = dict().speechLang;
         activeRec.onstart = () => { $("axesStopBtn").disabled = false; $("dockAiVoiceBtn").classList.add("listening"); $("dockAiVoiceBtn").textContent = dict().dockVoiceStop; $("voiceStatusLine").textContent = dict().voiceListening; };
-        activeRec.onresult = (ev) => { const rawTxt = ev.results[ev.results.length - 1][0].transcript.trim(); const txt = state.lang === "uz" ? toNewUzLatin(rawTxt) : rawTxt; const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + txt; $("aiTranscriptLog").textContent = txt; $("voiceStatusLine").textContent = dict().voiceAdded; parseVoice(txt); renderSubpage(); };
+        activeRec.onresult = (ev) => { const rawTxt = ev.results[ev.results.length - 1][0].transcript.trim(); const txt = guardNewUzText(rawTxt); const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + txt; $("aiTranscriptLog").textContent = txt; $("voiceStatusLine").textContent = dict().voiceAdded; parseVoice(txt); renderSubpage(); };
         activeRec.onerror = () => { activeRec = null; $("axesStopBtn").disabled = true; $("dockAiVoiceBtn").classList.remove("listening"); applyI18n(); };
-        activeRec.onend = () => { activeRec = null; $("axesStopBtn").disabled = true; $("dockAiVoiceBtn").classList.remove("listening"); applyI18n(); };
+        activeRec.onend = () => {
+          activeRec = null; $("axesStopBtn").disabled = true; $("dockAiVoiceBtn").classList.remove("listening"); applyI18n();
+          onVoiceStopSignal($(targetInputId || "workDesc").value);
+        };
         activeRec.start();
-      } catch { const p = dict().demoPhrase; $("workDesc").value += ($("workDesc").value ? " " : "") + p; parseVoice(p); renderSubpage(); }
+      } catch {
+        const p = dict().demoPhrase;
+        $("workDesc").value += ($("workDesc").value ? " " : "") + p;
+        parseVoice(p); renderSubpage(); onVoiceStopSignal(p);
+      }
     }
 
     $("directorWindowBtn").onclick = () => {
@@ -1462,9 +1712,12 @@
     $("dockEditorBtn").onclick = () => { if (!isViewer()) { state.workMode = "write"; openSubPage("work"); $("workDesc").focus(); } };
     $("dockAiVoiceBtn").onclick = () => { if (!isViewer() && !state.conserved) { openSubPage("work"); toggleVoiceRecognition("workDesc"); } };
     $("axesMicBtn").onclick = () => toggleVoiceRecognition("workDesc");
-    $("axesStopBtn").onclick = () => { if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; $("axesStopBtn").disabled = true; $("dockAiVoiceBtn").classList.remove("listening"); applyI18n(); } };
+    $("axesStopBtn").onclick = () => {
+      if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; $("axesStopBtn").disabled = true; $("dockAiVoiceBtn").classList.remove("listening"); applyI18n(); }
+      onVoiceStopSignal($("workDesc").value);
+    };
 
-    $("aiSaveMemoryBtn").onclick = () => { if (!isViewer()) { const rawNote = ($("workDesc").value || state.lastParsedRaw || "").trim(); if (!rawNote) return; state.aiMemoryNotes.unshift(state.lang === "uz" ? toNewUzLatin(rawNote) : rawNote); saveState(); renderSubpage(); } };
+    $("aiSaveMemoryBtn").onclick = () => { if (!isViewer()) { const rawNote = ($("workDesc").value || state.lastParsedRaw || "").trim(); if (!rawNote) return; state.aiMemoryNotes.unshift(guardNewUzText(rawNote)); saveState(); renderSubpage(); } };
     $("aiAttachMtoBtn").onclick = () => { state.mtoTab = "stock"; openSubPage("mto"); };
     $("aiBuildMtoReqBtn").onclick = () => { state.mtoTab = "docs"; openSubPage("mto"); };
     $("aiBuildHiddenActBtn").onclick = () => buildAct("hidden");
@@ -1475,9 +1728,9 @@
     $("axesAssistBtn").onclick = () => { state.axesOpen = !state.axesOpen; renderStage(); saveState(); };
     $("modeVoiceBtn").onclick = () => { state.axesMode = "voice"; renderStage(); };
     $("modeManualBtn").onclick = () => { state.axesMode = "manual"; renderStage(); };
-    $("demoGklPhraseBtn").onclick = () => { if (!isViewer() && !state.conserved) { $("workDesc").value = dict().demoPhrase; parseVoice(dict().demoPhrase); openSubPage("work"); } };
+    $("demoGklPhraseBtn").onclick = () => { if (!isViewer() && !state.conserved) { $("workDesc").value = dict().demoPhrase; parseVoice(dict().demoPhrase); openSubPage("work"); onVoiceStopSignal(dict().demoPhrase); } };
     $("voiceAttachActBtn").onclick = () => { if (!isViewer() && !state.conserved) { const t = $("workDesc").value.trim() || dict().demoPhrase; parseVoice(t); buildAct("hidden", t); } };
-    $("addToJournalBtn").onclick = () => { if (isViewer() || state.conserved) return; const d = dict(), geo = getGeoBinding(), rawText = $("workDesc").value.trim(); if (!geo.valid) return alert(d.alertNeedGeo); if (!rawText) return alert(d.alertNeedText); const text = state.lang === "uz" ? toNewUzLatin(rawText) : rawText; state.journal.push({ stageIdx: state.stageIdx, contourId: state.contour, axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, signed: false, std: STANDARD_VERSION }); state.sheetIdx = state.journal.length - 1; $("workDesc").value = ""; photos.length = 0; $("photoThumbs").innerHTML = ""; saveState(); renderJournal(); alert(d.alertJournalOk); };
+    $("addToJournalBtn").onclick = () => { if (isViewer() || state.conserved) return; const d = dict(), geo = getGeoBinding(), rawText = $("workDesc").value.trim(); if (!geo.valid) return alert(d.alertNeedGeo); if (!rawText) return alert(d.alertNeedText); const text = guardNewUzText(rawText); state.journal.push({ stageIdx: state.stageIdx, contourId: state.contour, journalName: BASE_JOURNALS[0], axes: geo.axes, elevFrom: geo.elevFrom, elevTo: geo.elevTo, text, signed: false, std: STANDARD_VERSION }); state.sheetIdx = state.journal.length - 1; $("workDesc").value = ""; photos.length = 0; $("photoThumbs").innerHTML = ""; saveState(); renderJournal(); alert(d.alertJournalOk); };
     $("finishStageBtn").onclick = () => { if (isViewer() || state.conserved) return; if (!getGeoBinding().valid) return alert(dict().alertNoClose); state.stageClosed = true; $("closeStageBox").classList.remove("hidden"); saveState(); };
     $("makeHiddenActBtn").onclick = () => buildAct("hidden"); $("makeDoneActBtn").onclick = () => buildAct("done");
     $("reworkActBtn").onclick = () => { if (!isViewer() && !state.conserved) { draftAct = null; $("actPreviewCard").classList.add("hidden"); } };
@@ -1490,7 +1743,7 @@
     $("prevSheetBtn").onclick = () => { state.sheetIdx = Math.max(0, state.sheetIdx - 1); renderJournal(); saveState(); };
     $("nextSheetBtn").onclick = () => { state.sheetIdx = Math.min(state.journal.length - 1, state.sheetIdx + 1); renderJournal(); saveState(); };
     $("signSheetBtn").onclick = () => { if (isViewer() || state.conserved) return; const it = state.journal[state.sheetIdx]; if (!it || !it.axes) return alert(dict().alertNoSign); it.signed = true; renderJournal(); saveState(); };
-    $("itrSendBtn").onclick = () => { if (isViewer() || state.conserved) return; const rawV = $("itrInput").value.trim(); if (!rawV) return; const v = state.lang === "uz" ? toNewUzLatin(rawV) : rawV; state.itrChat.push({ roleIdx: state.roleIdx, text: v }); $("itrInput").value = ""; renderSubpage(); saveState(); };
+    $("itrSendBtn").onclick = () => { if (isViewer() || state.conserved) return; const rawV = $("itrInput").value.trim(); if (!rawV) return; const v = guardNewUzText(rawV); state.itrChat.push({ roleIdx: state.roleIdx, text: v }); $("itrInput").value = ""; renderSubpage(); saveState(); };
     $("photoInput").onchange = (e) => { if (!isViewer()) Array.from(e.target.files || []).forEach(f => { const u = URL.createObjectURL(f); photos.push(u); const img = document.createElement("img"); img.src = u; $("photoThumbs").appendChild(img); }); };
 
     $("orgNameInput").value = state.profile.org; $("orgInnInput").value = state.profile.inn; $("siteNameInput").value = state.profile.site;
