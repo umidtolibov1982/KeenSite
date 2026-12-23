@@ -31,7 +31,7 @@
       padding-bottom: 112px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background:
-        radial-gradient(circle at 50% 34%, rgba(37, 99, 235, 0.24), transparent 52%),
+        radial-gradient(circle at 50% 42%, rgba(37, 99, 235, 0.24), transparent 55%),
         radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 45%),
         var(--bg);
       color: var(--text);
@@ -77,15 +77,15 @@
     .viewer-banner { padding: 8px 16px; background: #172554; border-bottom: 1px solid #3b82f6; color: #dbeafe; font-size: 13px; display: none; }
     main { max-width: 980px; margin: 0 auto; padding: 16px; }
 
-    /* Чистый неоновый 360° каркас только для экрана входа */
+    /* Объёмный 3D-рентген центр экрана входа */
     .auth-stage {
-      min-height: calc(100vh - 185px);
+      min-height: calc(100vh - 170px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
-      padding: 6px 0 12px;
+      gap: 14px;
+      padding: 4px 0 8px;
     }
     .auth-top-panel {
       width: 100%;
@@ -96,55 +96,33 @@
       border-radius: 16px;
       padding: 14px;
       box-shadow: 0 0 32px rgba(37, 99, 235, 0.16);
+      z-index: 2;
     }
     .neon-hero {
       position: relative;
       width: 100%;
-      max-width: 440px;
-      aspect-ratio: 1 / 1;
+      max-width: 560px;
+      flex: 1 1 auto;
+      min-height: 360px;
+      height: min(56vh, 520px);
       display: grid;
       place-items: center;
-      perspective: 900px;
-      pointer-events: none;
+      touch-action: pan-y;
     }
     .neon-halo {
       position: absolute;
-      width: 78%;
-      height: 78%;
+      width: 76%;
+      height: 76%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(37,99,235,0.08) 55%, transparent 72%);
-      filter: blur(14px);
+      background: radial-gradient(circle, rgba(56,189,248,0.2) 0%, rgba(37,99,235,0.08) 55%, transparent 74%);
+      filter: blur(18px);
+      pointer-events: none;
     }
-    .neon-ring {
-      position: absolute;
-      width: 82%;
-      height: 82%;
-      border-radius: 50%;
-      border: 1px dashed rgba(56, 189, 248, 0.38);
-      transform: rotateX(72deg);
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.25);
-    }
-    .xray-rotor {
-      width: 72%;
-      height: 84%;
-      transform-style: preserve-3d;
-      animation: spin360Xray 22s linear infinite;
-      filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.55));
-    }
-    .xray-rotor svg {
+    #xrayCanvas {
       width: 100%;
       height: 100%;
-      overflow: visible;
-    }
-    @keyframes spin360Xray {
-      0%   { transform: rotateY(0deg) scale(1); }
-      25%  { transform: rotateY(90deg) scale(0.94); }
-      50%  { transform: rotateY(180deg) scale(1); }
-      75%  { transform: rotateY(270deg) scale(0.94); }
-      100% { transform: rotateY(360deg) scale(1); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .xray-rotor { animation: none; }
+      display: block;
+      border-radius: 18px;
     }
 
     .stages-grid { display: flex; flex-direction: column; gap: 10px; }
@@ -248,39 +226,7 @@
 
         <div class="neon-hero" aria-hidden="true">
           <div class="neon-halo"></div>
-          <div class="neon-ring"></div>
-          <div class="xray-rotor">
-            <svg viewBox="0 0 320 380" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="neonGrad" x1="40" y1="20" x2="280" y2="360" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#7dd3fc"/>
-                  <stop offset="50%" stop-color="#38bdf8"/>
-                  <stop offset="100%" stop-color="#2563eb"/>
-                </linearGradient>
-              </defs>
-              <!-- Основание / фундамент -->
-              <polygon points="160,338 56,288 160,242 264,288" stroke="url(#neonGrad)" stroke-width="2.4" fill="rgba(37,99,235,0.08)"/>
-              <!-- Рентген-каркас башни -->
-              <polygon points="160,64 96,96 96,274 160,308 224,274 224,96" stroke="url(#neonGrad)" stroke-width="2" fill="rgba(56,189,248,0.05)"/>
-              <line x1="160" y1="64" x2="160" y2="308" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="5 5"/>
-              <line x1="96" y1="96" x2="160" y2="128" stroke="#38bdf8" stroke-width="1.8"/>
-              <line x1="224" y1="96" x2="160" y2="128" stroke="#38bdf8" stroke-width="1.8"/>
-              <!-- Этажи-перекрытия (скелет) -->
-              <path d="M96 138 L160 170 L224 138" stroke="#38bdf8" stroke-width="1.6"/>
-              <path d="M96 180 L160 212 L224 180" stroke="#38bdf8" stroke-width="1.6"/>
-              <path d="M96 222 L160 254 L224 222" stroke="#38bdf8" stroke-width="1.6"/>
-              <!-- Вертикальные стойки и связи -->
-              <line x1="128" y1="112" x2="128" y2="290" stroke="rgba(125,211,252,0.55)" stroke-width="1.2"/>
-              <line x1="192" y1="112" x2="192" y2="290" stroke="rgba(125,211,252,0.55)" stroke-width="1.2"/>
-              <line x1="96" y1="138" x2="160" y2="106" stroke="rgba(56,189,248,0.4)" stroke-width="1"/>
-              <line x1="224" y1="138" x2="160" y2="106" stroke="rgba(56,189,248,0.4)" stroke-width="1"/>
-              <line x1="96" y1="180" x2="224" y2="222" stroke="rgba(56,189,248,0.35)" stroke-width="1"/>
-              <line x1="224" y1="180" x2="96" y2="222" stroke="rgba(56,189,248,0.35)" stroke-width="1"/>
-              <!-- Шпиль -->
-              <line x1="160" y1="22" x2="160" y2="64" stroke="#bae6fd" stroke-width="2.4"/>
-              <circle cx="160" cy="22" r="4" fill="#7dd3fc"/>
-            </svg>
-          </div>
+          <canvas id="xrayCanvas"></canvas>
         </div>
       </div>
     </section>
@@ -688,6 +634,7 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
     const STORAGE_KEY = "stroy_ai_pro_v33";
     const STANDARD_VERSION = "GOLD-STD-1.0";
@@ -977,6 +924,126 @@
     let helperRec = null;
     let helperPaused = false;
 
+    /* Three.js 3D-рентген каркас только для экрана входа */
+    let xrayInitDone = false;
+    let xrayGroup = null;
+    let xrayDragYaw = 0;
+    let xrayLastX = null;
+
+    function initXray3D() {
+      if (xrayInitDone) return;
+      const canvas = $("xrayCanvas");
+      if (!canvas || !window.THREE) return;
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "default" });
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+        camera.position.set(0, 3.2, 11.2);
+        camera.lookAt(0, 1.35, 0);
+
+        const building = new THREE.Group();
+        building.position.y = -0.35;
+        scene.add(building);
+        xrayGroup = building;
+
+        const edgeMat = new THREE.LineBasicMaterial({ color: 0x56ccf2, transparent: true, opacity: 0.92 });
+        const coreMat = new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.45 });
+        const slabMat = new THREE.MeshBasicMaterial({
+          color: 0x2563eb,
+          transparent: true,
+          opacity: 0.08,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        // Фундаментная плита
+        const baseGeo = new THREE.BoxGeometry(3.5, 0.28, 3.5);
+        const baseEdges = new THREE.EdgesGeometry(baseGeo);
+        const baseWire = new THREE.LineSegments(baseEdges, edgeMat);
+        baseWire.position.y = -1.65;
+        building.add(baseWire);
+
+        // Многоэтажный рентген-каркас (6 этажей + внутреннее ядро)
+        const floors = 6;
+        const floorH = 0.72;
+        for (let i = 0; i < floors; i++) {
+          const y = -1.2 + i * floorH;
+          const boxGeo = new THREE.BoxGeometry(2.55, floorH * 0.96, 2.55);
+          const edges = new THREE.EdgesGeometry(boxGeo);
+          const wire = new THREE.LineSegments(edges, edgeMat);
+          wire.position.y = y;
+          building.add(wire);
+
+          const slabGeo = new THREE.PlaneGeometry(2.45, 2.45);
+          slabGeo.rotateX(Math.PI / 2);
+          const slab = new THREE.Mesh(slabGeo, slabMat);
+          slab.position.y = y - floorH * 0.46;
+          building.add(slab);
+        }
+
+        // Внутренний лифтовой/инженерный ствол
+        const coreGeo = new THREE.BoxGeometry(0.75, floors * floorH + 0.7, 0.75);
+        const coreWire = new THREE.LineSegments(new THREE.EdgesGeometry(coreGeo), coreMat);
+        coreWire.position.y = -1.2 + (floors - 1) * floorH * 0.5 + 0.1;
+        building.add(coreWire);
+
+        // Шпиль
+        const spireGeo = new THREE.CylinderGeometry(0.03, 0.07, 1.35, 6);
+        const spireWire = new THREE.LineSegments(new THREE.EdgesGeometry(spireGeo), edgeMat);
+        spireWire.position.y = -1.2 + floors * floorH + 0.2;
+        building.add(spireWire);
+
+        // Неоновое кольцо-основание на полу
+        const ringPts = [];
+        const segs = 72;
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          ringPts.push(new THREE.Vector3(Math.cos(a) * 3.8, -1.85, Math.sin(a) * 3.8));
+        }
+        const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
+        const ringLine = new THREE.LineLoop(ringGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 }));
+        scene.add(ringLine);
+
+        // Лёгкий свайп для ручного доворота
+        canvas.addEventListener("pointerdown", (e) => { xrayLastX = e.clientX; });
+        window.addEventListener("pointermove", (e) => {
+          if (xrayLastX === null) return;
+          xrayDragYaw += (e.clientX - xrayLastX) * 0.012;
+          xrayLastX = e.clientX;
+        });
+        window.addEventListener("pointerup", () => { xrayLastX = null; });
+
+        function resize() {
+          const rect = canvas.getBoundingClientRect();
+          const w = Math.max(1, Math.floor(rect.width));
+          const h = Math.max(1, Math.floor(rect.height));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+            renderer.setPixelRatio(dpr);
+            renderer.setSize(w, h, false);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+          }
+        }
+
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let autoYaw = 0.45;
+        function animate() {
+          requestAnimationFrame(animate);
+          if (state.view !== "auth") return;
+          resize();
+          if (!reduced) autoYaw += 0.0065;
+          building.rotation.y = autoYaw + xrayDragYaw;
+          renderer.render(scene, camera);
+        }
+        resize();
+        animate();
+        xrayInitDone = true;
+      } catch {
+        xrayInitDone = false;
+      }
+    }
+
     function getContourLabel(c) {
       const m = CONTOUR_LABELS[c.id];
       if (!m) return c.label;
@@ -1055,6 +1122,7 @@
       $("view-stage").classList.toggle("hidden", mon || v !== "stage");
       $("view-subpage").classList.toggle("hidden", v !== "subpage");
       saveState();
+      if (v === "auth") initXray3D();
       if (mon && v === "client-forecast") renderClientForecast();
       if (!mon && v === "home") renderHome();
       if (!mon && v === "stage") renderStage();
