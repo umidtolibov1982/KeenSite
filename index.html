@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stroy AI Pro</title>
+  <meta name="description" content="KeenSite (keensite.app) — фиксация задач, фотоконтроль и приёмка СМР на объекте." />
+  <title>KeenSite</title>
   <style>
     :root {
       --bg: #070d18;
@@ -254,7 +255,7 @@
   <div id="viewerBanner" class="viewer-banner"></div>
 
   <header>
-    <div class="brand">Stroy AI Pro <span id="headerMeta"></span></div>
+    <div class="brand">KeenSite <span id="headerMeta"></span></div>
     <div class="controls">
       <span id="roleBadge" class="pill ai-pill"></span>
       <button id="directorWindowBtn" class="gasn hidden" type="button"></button>
@@ -722,7 +723,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
-    const STORAGE_KEY = "stroy_ai_pro_v33";
+    const STORAGE_KEY = "keensite_app_v33";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     const CODE_USERS = {
@@ -973,7 +974,7 @@
     function loadState() {
       const base = makeDefaultState();
       try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
+        const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem("stroy_ai_pro_v33");
         const p = raw ? JSON.parse(raw) : null;
         if (!p || typeof p !== "object") return base;
         const cycles = Array.isArray(p.cycles) && p.cycles.length ? p.cycles.map((c, i) => Object.assign({ roles: [0, 4, 2, 5] }, BASE_STAGES[i] || BASE_STAGES[0], c)) : base.cycles;
@@ -2035,7 +2036,7 @@
       const role = $("newMemberRole").value;
       if (role === "VIEWER") { if (activeViewersUsed() >= viewerLimit()) { setText("membersFeedback", "LIMIT"); $("membersFeedback").classList.remove("hidden"); return; } }
       else if (activeWorkSeatsUsed() >= state.paidWorkSeats) { setText("membersFeedback", "LIMIT"); $("membersFeedback").classList.remove("hidden"); return; }
-      state.invites.unshift({ code: "STROY-" + Math.random().toString(36).slice(2, 7).toUpperCase(), role, active: true });
+      state.invites.unshift({ code: "KEEN-" + Math.random().toString(36).slice(2, 7).toUpperCase(), role, active: true });
       $("membersFeedback").classList.add("hidden"); $("addMemberModal").style.display = "none"; saveState(); renderBilling();
     };
 
