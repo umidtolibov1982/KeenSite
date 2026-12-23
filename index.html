@@ -85,6 +85,7 @@
     button:disabled, input:disabled, textarea:disabled { opacity: 0.45; cursor: not-allowed; }
     .banner { padding: 10px 16px; background: #3b2606; border-bottom: 1px solid #92400e; color: #fde68a; font-size: 14px; display: none; }
     .viewer-banner { padding: 8px 16px; background: #172554; border-bottom: 1px solid #3b82f6; color: #dbeafe; font-size: 13px; display: none; }
+    .toast-ok { margin-top: 8px; padding: 9px 12px; border-radius: 10px; background: var(--ok-soft); border: 1px solid rgba(74, 222, 128, 0.65); color: #bbf7d0; font-size: 13px; font-weight: 600; }
     main { max-width: 1180px; margin: 0 auto; padding: 16px; }
 
     .auth-stage {
@@ -127,20 +128,9 @@
       filter: blur(18px);
       pointer-events: none;
     }
-    #xrayCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border-radius: 18px;
-    }
+    #xrayCanvas { width: 100%; height: 100%; display: block; border-radius: 18px; }
 
-    .home-split {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      max-width: 640px;
-      margin: 0 auto;
-    }
+    .home-split { display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 640px; margin: 0 auto; }
     .stages-grid { display: flex; flex-direction: column; gap: 9px; }
     .stage-card {
       width: 100%; text-align: left; padding: 12px 14px; border-radius: 13px;
@@ -167,6 +157,9 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .grid-net { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .docs-layout { display: grid; grid-template-columns: 280px 1fr; gap: 14px; align-items: start; }
+    .docs-sidebar { background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px; position: sticky; top: 76px; }
+    @media (max-width: 860px) { .docs-layout { grid-template-columns: 1fr; } .docs-sidebar { position: static; } }
     @media (max-width: 720px) { .grid-2, .grid-3, .two-btn-row { grid-template-columns: 1fr; } }
     .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: var(--panel-2); }
     .pill.warn-pill { border-color: #f59e0b; color: #fde68a; background: var(--warn-soft); }
@@ -184,11 +177,11 @@
     .pin.fact { background: #2563eb; }
     .mono-doc { background: #fff; color: #111; border: 2px solid #111; border-radius: 8px; padding: 16px; font-family: "Times New Roman", Georgia, serif; overflow-wrap: anywhere; }
     .mono-doc h3 { margin: 0 0 8px; text-transform: uppercase; font-size: 16px; }
-    .a4-sheet { background: #fff; color: #111; border: 1px solid #cbd5e1; border-radius: 6px; padding: 24px; font-family: "Times New Roman", Georgia, serif; line-height: 1.45; }
-    .a4-header { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 14px; font-size: 13px; }
-    .a4-grid { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
-    .a4-grid th, .a4-grid td { border: 1px solid #334155; padding: 6px 8px; text-align: left; }
-    .a4-sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; font-size: 13px; }
+    .a4-sheet { background: #fff; color: #111; border: 1px solid #cbd5e1; border-radius: 6px; padding: 18px; font-family: "Times New Roman", Georgia, serif; line-height: 1.35; page-break-inside: avoid; }
+    .a4-header { display: flex; justify-content: space-between; gap: 12px; border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 10px; font-size: 12.5px; }
+    .a4-grid { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12.5px; }
+    .a4-grid th, .a4-grid td { border: 1px solid #334155; padding: 5px 7px; text-align: left; }
+    .a4-sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; font-size: 12.5px; }
     .stamp-rect { display: inline-block; margin-top: 10px; padding: 7px 18px; border: 3px solid #16a34a; color: #16a34a; border-radius: 4px; font-family: Arial, sans-serif; font-weight: 800; letter-spacing: 2px; font-size: 15px; background: rgba(22, 163, 74, 0.06); }
     .stamp-meta { font-size: 11px; font-weight: 600; letter-spacing: 0; margin-top: 2px; }
     .photo-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -217,13 +210,14 @@
     .role-checks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .role-checks label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; background: var(--panel-3); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); }
 
+    @page { size: A4 portrait; margin: 10mm; }
     @media print {
       body { background: #fff !important; color: #111 !important; padding: 0 !important; }
       header, .banner, .viewer-banner, .sticky-dock, main, #inputModeModal, #aiHelperModal, #designModal, #consModal, #activateModal, #addMemberModal { display: none !important; }
       #printA4Modal { display: block !important; position: static !important; background: #fff !important; padding: 0 !important; }
       #printA4Modal .no-print { display: none !important; }
       #printA4Modal .modal { max-width: 100% !important; max-height: none !important; border: none !important; background: #fff !important; padding: 0 !important; box-shadow: none !important; }
-      .a4-sheet { border: none !important; padding: 0 !important; }
+      .a4-sheet { border: none !important; padding: 0 !important; font-size: 11.5px; }
     }
   </style>
 </head>
@@ -385,16 +379,23 @@
       </div>
 
       <div id="sub-docs" class="card hidden">
-        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <div class="row" id="docsFilterButtons">
-            <button type="button" class="filter-btn active" data-doc-filter="all">Все</button>
-            <button type="button" class="filter-btn" data-doc-filter="act">Акты</button>
-            <button type="button" class="filter-btn" data-doc-filter="journal">Журналы</button>
-            <button type="button" class="filter-btn" data-doc-filter="request">Заявки</button>
+        <div class="docs-layout">
+          <aside class="docs-sidebar">
+            <div style="font-weight:700; margin-bottom:8px;">Панель заявок и реестра</div>
+            <div id="docsSidebarStats" style="font-size:13px; color:var(--muted); margin-bottom:10px;"></div>
+            <div class="row" style="margin-bottom:10px;" id="docsFilterButtons">
+              <button type="button" class="filter-btn active" data-doc-filter="all">Все</button>
+              <button type="button" class="filter-btn" data-doc-filter="request">Заявки</button>
+              <button type="button" class="filter-btn" data-doc-filter="act">Акты</button>
+              <button type="button" class="filter-btn" data-doc-filter="journal">Журналы</button>
+            </div>
+            <input id="docsSearchInput" type="search" placeholder="Поиск по осям, акту, материалу..." style="width:100%; margin-bottom:10px;" />
+            <div id="docsSelectedBox" class="msg" style="margin:0;">Выберите документ справа.</div>
+          </aside>
+          <div>
+            <div id="docsArchiveList"></div>
           </div>
-          <input id="docsSearchInput" type="search" placeholder="Поиск по осям, акту, материалу..." style="width:240px;" />
         </div>
-        <div id="docsArchiveList"></div>
       </div>
 
       <div id="sub-hse" class="card hidden">
@@ -439,6 +440,8 @@
           <input id="workMatQtyInput" type="number" min="1" style="width:130px;" />
           <button id="requestMatBtn" class="warn" type="button"></button>
         </div>
+        <div id="workReqFeedback" class="toast-ok hidden"></div>
+        <div id="workSentRequestsBox" style="margin-top:10px;"></div>
         <div id="photoThumbs" class="photo-thumbs"></div>
         <div id="photoNote" style="font-size:12px; color:var(--muted); margin-top:4px;"></div>
         <div id="roleWorkLockNote" class="req-hint hidden"></div>
@@ -615,9 +618,15 @@
           <div id="invitesList"></div>
         </div>
         <div id="subMenu-profile" class="hidden">
+          <div style="font-size:13px; color:var(--muted); margin-bottom:8px;">Реквизиты для автоматического подключения во все бланки A4 (если поле пустое — в бланк не подставляется):</div>
           <div class="grid-2" style="margin-bottom:10px;">
-            <input id="orgNameInput" /><input id="orgInnInput" /><input id="siteNameInput" />
-            <input id="siteAddrInput" /><input id="clientNameInput" /><input id="actorFioInput" />
+            <input id="orgNameInput" />
+            <input id="orgInnInput" />
+            <input id="orgAddrInput" />
+            <input id="clientNameInput" />
+            <input id="siteNameInput" />
+            <input id="siteAddrInput" />
+            <input id="actorFioInput" />
           </div>
           <div class="row" style="margin-bottom:10px;"><button id="saveProfileBtn" class="primary" type="button"></button><span id="profileSavedNote" class="pill"></span></div>
           <div class="row" style="margin-bottom:10px;"><input id="ownerTokenInput" type="password" style="flex:1;" /><button id="saveTokenBtn" class="primary" type="button"></button></div>
@@ -731,7 +740,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
-    const STORAGE_KEY = "keensite_app_v33";
+    const STORAGE_KEY = "keensite_app_v34";
     const STANDARD_VERSION = "GOLD-STD-1.0";
 
     const CODE_USERS = {
@@ -778,12 +787,13 @@
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Нет осей", geoLockHint: "Укажите оси.",
         statusInWork: "В работе", statusClosed: "Завершён", workDescPh: "Работы и расход материалов...",
         matNamePh: "Материал (например: кирпич)", matQtyPh: "Кол-во", requestMatBtn: "Заявка НУ",
+        reqSentToast: (id, item, qty) => `Заявка ${id} (${item}, ${qty}) создана и отправлена Начальнику участка.`,
         photoNote: "Фото необязательно. Превью только для текущей сессии (в экспорт не сохраняются).",
         supervisorNotePh: "Замечания Технадзора...",
         backBtn: "← Назад", prevSheet: "← Лист", nextSheet: "Лист →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Не подтверждён", confirmed: "ПОДТВЕРЖДЕНО", noApprovals: "Нет документов на согласовании.",
         confirmBtn: "Подтвердить", rejectBtn: "Отклонить", fixBtn: "Исправить", sendSupervisor: "Передать на согласование (НУ → ТН)",
-        statusPendingNu: "На проверке у НУ", statusPendingTn: "На проверке у Технадзора", statusPending: "На проверке",
+        statusPendingNu: "На рассмотрении у НУ", statusPendingTn: "На проверке у Технадзора", statusPending: "На проверке",
         needNuFirst: "Сначала требуется согласование Начальника участка (НУ).",
         onlyTnFinal: "Финальное подтверждение и списание материалов выполняет Технадзор.",
         docsTitle: "Документы A4",
@@ -798,15 +808,17 @@
         issueBtn: "Передать в расход", issueFormTitle: "Оформление передачи со склада в расход",
         issueQtyPh: "Кол-во", issueTargetPh: "Участок / этап", issueConfirmBtn: "Оформить и передать",
         reqHeading: "Заявки на материалы", whHeading: "На складе (приход)", mtoIssueHeading: "В процессе использования",
-        mtoEmpty: "Пусто.", transferBtn: "Передать в расход", approveReqBtn: "Согласовать НУ",
-        statusReqNu: "На согласовании НУ", statusReqMto: "Готово к выдаче МТО",
+        mtoEmpty: "Пусто.", transferBtn: "Передать в расход", approveReqBtn: "Согласовать → МТО",
+        statusReqNu: "На рассмотрении у НУ", statusReqMto: "Передано в МТО (готово к выдаче)",
+        statusReqRejected: "Отклонено НУ",
         statusInUse: "В процессе использования", statusUsed: "Использовано",
         monitoringMatTitle: "Материалы: склад / в работе / использовано",
         monitoringChartTitle: "Динамика этапов",
         billingTabs: ["Тариф и слоты", "Консервация", "Участники", "Профиль"],
         paidLbl: "Оплачено", consLbl: "Консервация", seatsLbl: "Слоты",
         addMemberBtn: "+ Участник", createCodeBtn: "Создать код", cancelBtn: "Отмена", saveBtn: "Сохранить",
-        orgPh: "Компания", innPh: "ИНН", sitePh: "Объект", addrPh: "Адрес", clientPh: "Заказчик", actorPh: "ФИО",
+        orgPh: "Генподрядчик (название)", innPh: "ИНН генподрядчика", orgAddrPh: "Юр. адрес генподрядчика",
+        clientPh: "Фирма-заказчик", sitePh: "Название проекта / объекта", addrPh: "Адрес проекта / объекта", actorPh: "Ответственный (ФИО)",
         tokenPh: "Токен", gasnUrlPh: "GASN URL",
         consTitle: (s) => `Консервация ${s}/3`, consStep1Desc: "Срок:", consMonths: ["1 мес.", "2 мес.", "3 мес."],
         consStep2Desc: "Приостановка.", consStep3Desc: "Подтверждаю.", consCancel: "Отмена", consNext: "Далее", consConfirm: "Подтвердить",
@@ -837,44 +849,41 @@
         quickAxesPh: "Oʻqlar", quickElevFromPh: "Dan", quickElevToPh: "Gaça",
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "Oʻqlar yoʻq", geoLockHint: "Oʻqlarni kiriting.",
         statusInWork: "Jarayonda", statusClosed: "Yakunlandi", workDescPh: "İşlar va material sarfi...",
-        matNamePh: "Material (masalan: gʻişt)", matQtyPh: "Soni", requestMatBtn: "UBga buyurtma",
-        photoNote: "Rasm majburiy emas. Faqat joriy sessiya uçun (eksportga kirmaydi).",
-        supervisorNotePh: "Texnazorat izohlari...",
+        matNamePh: "Material", matQtyPh: "Soni", requestMatBtn: "UBga buyurtma",
+        reqSentToast: (id, item, qty) => `Buyurtma ${id} (${item}, ${qty}) yaratildi va UBga yuborildi.`,
+        photoNote: "Rasm majburiy emas.", supervisorNotePh: "Texnazorat izohlari...",
         backBtn: "← Ortga", prevSheet: "← Varaq", nextSheet: "Varaq →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Tasdiqlanmagan", confirmed: "TASDİQLANDİ", noApprovals: "Tasdiqlashda hujjat yoʻq.",
         confirmBtn: "Tasdiqlaş", rejectBtn: "Rad", fixBtn: "Tuzatiş", sendSupervisor: "Tasdiqqa yuboriş (UB → TN)",
         statusPendingNu: "UB tekşiruvida", statusPendingTn: "Texnazorat tekşiruvida", statusPending: "Tekşiruvda",
-        needNuFirst: "Avval uçastka boşligʻi (UB) tasdiqlashi kerak.",
-        onlyTnFinal: "Yakuniy tasdiq va hisobdan çiqarişni Texnazorat bajaradi.",
-        docsTitle: "A4 hujjatlar",
-        itrTitle: "İTR çati", itrInputPh: "Xabar / buyruq...", itrSendBtn: "Yuboriş",
+        needNuFirst: "Avval UB tasdiqlashi kerak.", onlyTnFinal: "Yakuniy tasdiqni Texnazorat bajaradi.",
+        docsTitle: "A4 hujjatlar", itrTitle: "İTR çati", itrInputPh: "Xabar...", itrSendBtn: "Yuboriş",
         stageJournal: "Jurnallar", stageApproval: "Tekşiruvda", stageNetworks: "Muhandislik", stageDwg: "DWG",
         cycleEditorTitle: "Sikllar", editCycles: "Oʻzgartiș", applyBtn: "Qoʻllaş", resetBtn: "Tiklaş",
-        newCyclePh: "Yangi sikl", addCycleBtn: "+ Sikl", dirTasksTitle: "Loyiha boʻyiça vazifalar (DWG)",
-        dwgTaskPh: "Loyiha boʻyiça vazifa...", dwgTaskSaveBtn: "Vazifa beriş",
+        newCyclePh: "Yangi sikl", addCycleBtn: "+ Sikl", dirTasksTitle: "Vazifalar (DWG)",
+        dwgTaskPh: "Vazifa...", dwgTaskSaveBtn: "Vazifa beriş",
         designTitle: "Rasmiylaştiriş", actsTitle: "Dalolatnomalar", addJournal: "+ Jurnal", addAct: "+ Dalolatnoma",
         newJournalPh: "Jurnal nomi", newActPh: "Dalolatnoma nomi", closeBtn: "Yopiș", openBtn: "Oçiș",
-        whItemPh: "Material", whQtyPh: "Soni", whTargetPh: "Uçastka / sikl", whAddBtn: "Omborga qabul",
-        issueBtn: "Çiqimga beriş", issueFormTitle: "Ombordan çiqimga rasmiylaştiriş",
-        issueQtyPh: "Soni", issueTargetPh: "Uçastka / sikl", issueConfirmBtn: "Rasmiylaştirib beriş",
-        reqHeading: "Material buyurtmalari", whHeading: "Omborda (kirim)", mtoIssueHeading: "Foydalaniş jarayonida",
-        mtoEmpty: "Boʻş.", transferBtn: "Çiqimga beriş", approveReqBtn: "UB tasdigʻi",
-        statusReqNu: "UB tasdigʻida", statusReqMto: "MTO berişga tayyor",
-        statusInUse: "Foydalaniş jarayonida", statusUsed: "İşlatildi",
-        monitoringMatTitle: "Materiallar: ombor / jarayonda / işlatildi",
-        monitoringChartTitle: "Bosqiçlar dinamikasi",
+        whItemPh: "Material", whQtyPh: "Soni", whTargetPh: "Uçastka", whAddBtn: "Omborga qabul",
+        issueBtn: "Çiqimga beriş", issueFormTitle: "Çiqimga rasmiylaştiriş", issueQtyPh: "Soni", issueTargetPh: "Uçastka", issueConfirmBtn: "Beriş",
+        reqHeading: "Buyurtmalar", whHeading: "Omborda", mtoIssueHeading: "Foydalanişda", mtoEmpty: "Boʻş.",
+        transferBtn: "Çiqimga beriş", approveReqBtn: "Tasdiq → MTO",
+        statusReqNu: "UB tasdigʻida", statusReqMto: "MTOga berildi", statusReqRejected: "UB rad etdi",
+        statusInUse: "Foydalanişda", statusUsed: "İşlatildi",
+        monitoringMatTitle: "Materiallar", monitoringChartTitle: "Dinamika",
         billingTabs: ["Tarif", "Konservatsiya", "İştirokçilar", "Profil"],
         paidLbl: "Toʻlangan", consLbl: "Konservatsiya", seatsLbl: "Oʻrinlar",
         addMemberBtn: "+ İştirokçi", createCodeBtn: "Kod yaratiş", cancelBtn: "Bekor", saveBtn: "Saqlaş",
-        orgPh: "Kompaniya", innPh: "STİR", sitePh: "Obyekt", addrPh: "Manzil", clientPh: "Buyurtmaçi", actorPh: "F.İ.Ş.",
+        orgPh: "Bosh pudratçi", innPh: "STİR", orgAddrPh: "Yuridik manzil",
+        clientPh: "Buyurtmaçi", sitePh: "Loyiha nomi", addrPh: "Loyiha manzili", actorPh: "Masʼul (F.İ.Ş.)",
         tokenPh: "Token", gasnUrlPh: "GASN URL",
         consTitle: (s) => `Konservatsiya ${s}/3`, consStep1Desc: "Muddat:", consMonths: ["1 oy", "2 oy", "3 oy"],
         consStep2Desc: "Toʻxtatiş.", consStep3Desc: "Tasdiqlayman.", consCancel: "Bekor", consNext: "Keyingi", consConfirm: "Tasdiqlaş",
         actModalTitle: "Faollaştiriş", actModalDesc: "Faol.", actModalCheckLabel: "Tasdiqlayman.", actCancelBtn: "Bekor", actConfirmBtn: "Faollaştiriş",
         demoPhrase: "A1-A2, 0.000..+3.800.", alertCheckCons: "Tasdiqlań.",
-        hseTplArrival: "Keliş / yoʻriqnoma va tushuntiriş", hseTplViolation: "TX buzilişi / koʻrsatma / jarima", hseTplPermit: "Ruxsat / ŞHVK (kaska, jilet, kamar)",
-        hsePersonPh: "F.İ.Ş. / brigada / kim keldi", hseAreaPh: "Uçastka / oʻqlar", hsePenaltyPh: "Jarima / çora", hseNotesPh: "Tushuntiriş, izoh, ŞHVK...",
-        hseSaveBtn: "MH va TX yozuvini rasmiylaştiriş", hseBriefingsHeading: "Yoʻriqnoma, ruxsat va tushuntirişlar", hseViolationsHeading: "Buzilişlar, koʻrsatmalar va jarimalar"
+        hseTplArrival: "Keliş / yoʻriqnoma", hseTplViolation: "TX buzilişi", hseTplPermit: "Ruxsat / ŞHVK",
+        hsePersonPh: "F.İ.Ş.", hseAreaPh: "Uçastka", hsePenaltyPh: "Jarima", hseNotesPh: "İzoh...",
+        hseSaveBtn: "Saqlaş", hseBriefingsHeading: "Yoʻriqnoma", hseViolationsHeading: "Buzilişlar"
       },
       en: {
         speechLang: "en-US",
@@ -896,45 +905,42 @@
         lblAxes: "Axes", lblElevFrom: "From", lblElevTo: "To",
         quickAxesPh: "Axes", quickElevFromPh: "From", quickElevToPh: "To",
         geoOk: (a, f, t) => `${a} (${f}..${t})`, geoMissing: "No axes", geoLockHint: "Enter axes.",
-        statusInWork: "In progress", statusClosed: "Closed", workDescPh: "Works and material usage...",
-        matNamePh: "Material (e.g. brick)", matQtyPh: "Qty", requestMatBtn: "Request SM",
-        photoNote: "Optional photos. Session preview only (not saved to export).",
-        supervisorNotePh: "Supervisor notes...",
+        statusInWork: "In progress", statusClosed: "Closed", workDescPh: "Works...",
+        matNamePh: "Material", matQtyPh: "Qty", requestMatBtn: "Request SM",
+        reqSentToast: (id, item, qty) => `Request ${id} (${item}, ${qty}) sent to Site Manager.`,
+        photoNote: "Optional photos.", supervisorNotePh: "Supervisor notes...",
         backBtn: "← Back", prevSheet: "← Sheet", nextSheet: "Sheet →", sheetCounter: (i, n) => `${i} / ${n}`,
         unsigned: "Unconfirmed", confirmed: "CONFIRMED", noApprovals: "No pending documents.",
-        confirmBtn: "Confirm", rejectBtn: "Reject", fixBtn: "Fix", sendSupervisor: "Send for approval (SM → Sup)",
+        confirmBtn: "Confirm", rejectBtn: "Reject", fixBtn: "Fix", sendSupervisor: "Send (SM → Sup)",
         statusPendingNu: "Pending Site Mgr", statusPendingTn: "Pending Supervisor", statusPending: "Pending",
-        needNuFirst: "Site Manager (SM) approval is required first.",
-        onlyTnFinal: "Only Supervisor can apply final approval and consume materials.",
-        docsTitle: "A4 Documents",
-        itrTitle: "Eng Chat", itrInputPh: "Message / command...", itrSendBtn: "Send",
+        needNuFirst: "Site Manager approval required first.", onlyTnFinal: "Only Supervisor can finalize.",
+        docsTitle: "A4 Documents", itrTitle: "Eng Chat", itrInputPh: "Message...", itrSendBtn: "Send",
         stageJournal: "Journals", stageApproval: "Review", stageNetworks: "Networks", stageDwg: "DWG",
         cycleEditorTitle: "Cycles", editCycles: "Edit", applyBtn: "Apply", resetBtn: "Reset",
-        newCyclePh: "New cycle", addCycleBtn: "+ Cycle", dirTasksTitle: "Project tasks (DWG)",
-        dwgTaskPh: "Project task...", dwgTaskSaveBtn: "Assign task",
+        newCyclePh: "New cycle", addCycleBtn: "+ Cycle", dirTasksTitle: "Tasks (DWG)",
+        dwgTaskPh: "Task...", dwgTaskSaveBtn: "Assign",
         designTitle: "Formatting", actsTitle: "Acts", addJournal: "+ Journal", addAct: "+ Act",
         newJournalPh: "Journal name", newActPh: "Act name", closeBtn: "Close", openBtn: "Open",
-        whItemPh: "Material", whQtyPh: "Qty", whTargetPh: "Section / cycle", whAddBtn: "Receive to stock",
-        issueBtn: "Issue to usage", issueFormTitle: "Issue material from stock to usage",
-        issueQtyPh: "Qty", issueTargetPh: "Section / cycle", issueConfirmBtn: "Save & issue",
-        reqHeading: "Material requests", whHeading: "Warehouse stock", mtoIssueHeading: "In use",
-        mtoEmpty: "Empty.", transferBtn: "Issue to usage", approveReqBtn: "Approve SM",
-        statusReqNu: "Pending SM", statusReqMto: "Ready for MTO",
+        whItemPh: "Material", whQtyPh: "Qty", whTargetPh: "Section", whAddBtn: "Receive",
+        issueBtn: "Issue", issueFormTitle: "Issue material", issueQtyPh: "Qty", issueTargetPh: "Section", issueConfirmBtn: "Issue",
+        reqHeading: "Requests", whHeading: "Warehouse", mtoIssueHeading: "In use", mtoEmpty: "Empty.",
+        transferBtn: "Issue", approveReqBtn: "Approve → MTO",
+        statusReqNu: "Pending Site Mgr", statusReqMto: "Sent to MTO", statusReqRejected: "Rejected",
         statusInUse: "In use", statusUsed: "Used",
-        monitoringMatTitle: "Materials: stock / in use / used",
-        monitoringChartTitle: "Stage dynamics",
+        monitoringMatTitle: "Materials", monitoringChartTitle: "Dynamics",
         billingTabs: ["Plan & seats", "Conservation", "Members", "Profile"],
         paidLbl: "Paid", consLbl: "Frozen", seatsLbl: "Seats",
         addMemberBtn: "+ Member", createCodeBtn: "Create code", cancelBtn: "Cancel", saveBtn: "Save",
-        orgPh: "Company", innPh: "Tax ID", sitePh: "Site", addrPh: "Address", clientPh: "Client", actorPh: "Full name",
+        orgPh: "General contractor", innPh: "Tax ID", orgAddrPh: "Legal address",
+        clientPh: "Client company", sitePh: "Project / site name", addrPh: "Project address", actorPh: "Responsible (full name)",
         tokenPh: "Token", gasnUrlPh: "GASN URL",
         consTitle: (s) => `Conservation ${s}/3`, consStep1Desc: "Period:", consMonths: ["1 mo", "2 mo", "3 mo"],
         consStep2Desc: "Paused.", consStep3Desc: "Confirm.", consCancel: "Cancel", consNext: "Next", consConfirm: "Confirm",
         actModalTitle: "Activate", actModalDesc: "Resume.", actModalCheckLabel: "Confirm.", actCancelBtn: "Cancel", actConfirmBtn: "Activate",
         demoPhrase: "Axes A1-A2, 0.000 to +3.800.", alertCheckCons: "Confirm.",
-        hseTplArrival: "Arrival / briefing & explanations", hseTplViolation: "HSE violation / notice / fine", hseTplPermit: "Permit / PPE (helmet, vest, harness)",
-        hsePersonPh: "Name / crew / arrived", hseAreaPh: "Area / axes", hsePenaltyPh: "Fine / action", hseNotesPh: "Explanations, notes, PPE...",
-        hseSaveBtn: "Save HSE record", hseBriefingsHeading: "Briefings, permits & explanations", hseViolationsHeading: "Violations, notices & fines"
+        hseTplArrival: "Arrival / briefing", hseTplViolation: "HSE violation", hseTplPermit: "Permit / PPE",
+        hsePersonPh: "Name", hseAreaPh: "Area", hsePenaltyPh: "Fine", hseNotesPh: "Notes...",
+        hseSaveBtn: "Save", hseBriefingsHeading: "Briefings", hseViolationsHeading: "Violations"
       }
     };
 
@@ -973,12 +979,12 @@
     function makeDefaultState() {
       return {
         session: null, lang: "ru", roleIdx: 0, directorAsSmr: false,
-        view: "auth", subpage: "work", subMenu: "overview", docsFilter: "all",
+        view: "auth", subpage: "work", subMenu: "overview", docsFilter: "all", selectedDocKey: "",
         stageIdx: 0, contour: "earth", axesOpen: false, axesMode: "voice",
         selectedNet: "sewer", entryMode: "external", selectedFloor: "zero", filterByNetContext: false,
         conserved: false, frozenMonths: 0, paidMonths: 3, paidWorkSeats: 6, draftSeats: 6, baseSeatPrice: 15,
         stageClosed: false, dwgLayer: "plan", consStep: 1, lastParsedRaw: "", masterToken: "", gasnUrl: "",
-        profile: { org: "First Intense Group", inn: "", site: "", addr: "г. Пахтакор, Джизакская обл.", client: "", actor: "Толибов" },
+        profile: { org: "", inn: "", orgAddr: "", client: "", site: "", addr: "", actor: "" },
         invites: [],
         cycles: BASE_STAGES.map((s, idx) => ({
           title: s.title, uzTitle: s.uzTitle, enTitle: s.enTitle,
@@ -997,7 +1003,7 @@
     function loadState() {
       const base = makeDefaultState();
       try {
-        const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem("stroy_ai_pro_v33");
+        const raw = window.localStorage.getItem(STORAGE_KEY);
         const p = raw ? JSON.parse(raw) : null;
         if (!p || typeof p !== "object") return base;
         const cycles = Array.isArray(p.cycles) && p.cycles.length ? p.cycles.map((c, i) => Object.assign({ roles: [0, 4, 2, 5] }, BASE_STAGES[i] || BASE_STAGES[0], c)) : base.cycles;
@@ -1035,8 +1041,18 @@
     let helperPaused = false;
     let aiTargetEl = null;
 
+    function reqStatusLabel(status) {
+      const d = dict();
+      if (status === "NU_PENDING") return d.statusReqNu;
+      if (status === "MTO_READY") return d.statusReqMto;
+      if (status === "REJECTED") return d.statusReqRejected;
+      return d.statusInUse;
+    }
+
     function pendingApprovalsCount() {
-      return state.approvals.filter(doc => doc && doc.stage !== "confirmed" && doc.stage !== "rejected").length;
+      const appr = state.approvals.filter(doc => doc && doc.stage !== "confirmed" && doc.stage !== "rejected").length;
+      const reqs = state.requests.filter(r => r && r.status === "NU_PENDING").length;
+      return appr + reqs;
     }
 
     function bindPhotoInput(inputId, thumbsId, bucketKey) {
@@ -1080,7 +1096,6 @@
     bindPhotoInput("supPhotoInput", "supPhotoThumbs", "sup");
     bindPhotoInput("mtoPhotoInput", "mtoPhotoThumbs", "mto");
 
-    // --- Выбор способа ввода (AI голос vs Клавиатура) ---
     let pendingInputEl = null;
     function openInputModeChooser(el) {
       if (!el || el.disabled) return;
@@ -1092,9 +1107,7 @@
       setText("chooseKeyboardModeBtn", d.chooseKeyboard);
       $("inputModeModal").style.display = "flex";
     }
-    function closeInputModeChooser() {
-      $("inputModeModal").style.display = "none";
-    }
+    function closeInputModeChooser() { $("inputModeModal").style.display = "none"; }
     function attachInputModeChooser(el) {
       if (!el || el.dataset.modeChooserAttached === "1") return;
       el.dataset.modeChooserAttached = "1";
@@ -1109,62 +1122,46 @@
         el.blur();
         openInputModeChooser(el);
       });
-      el.addEventListener("blur", () => {
-        delete el.dataset.allowKeyboard;
-      });
+      el.addEventListener("blur", () => { delete el.dataset.allowKeyboard; });
     }
     $("closeInputModeBtn").onclick = closeInputModeChooser;
-    $("chooseVoiceModeBtn").onclick = () => {
-      const target = pendingInputEl;
-      closeInputModeChooser();
-      openAiHelper(target);
-    };
-    $("chooseKeyboardModeBtn").onclick = () => {
-      const target = pendingInputEl;
-      closeInputModeChooser();
-      if (!target) return;
-      target.dataset.allowKeyboard = "1";
-      target.focus();
-    };
-    [
-      "workDesc", "quickAxesInput", "quickElevFrom", "quickElevTo",
-      "axesInput", "elevFrom", "elevTo", "whItemInput", "itrInput"
-    ].forEach((id) => attachInputModeChooser($(id)));
+    $("chooseVoiceModeBtn").onclick = () => { const target = pendingInputEl; closeInputModeChooser(); openAiHelper(target); };
+    $("chooseKeyboardModeBtn").onclick = () => { const target = pendingInputEl; closeInputModeChooser(); if (!target) return; target.dataset.allowKeyboard = "1"; target.focus(); };
+    ["workDesc", "quickAxesInput", "quickElevFrom", "quickElevTo", "axesInput", "elevFrom", "elevTo", "whItemInput", "itrInput"].forEach((id) => attachInputModeChooser($(id)));
 
-    // --- Бланк A4 и печать PDF ---
     function openPrintA4(doc) {
       const d = dict();
-      const org = state.profile.org || "First Intense Group";
-      const site = state.profile.site || getCycleTitle(doc.stageIdx ?? state.stageIdx);
-      const addr = state.profile.addr || "г. Пахтакор, Джизакская обл.";
+      const p = state.profile || {};
+      const headerLines = [];
+      if (p.org) headerLines.push(`<div><b>Генподрядчик:</b> ${p.org}${p.inn ? ` • ИНН ${p.inn}` : ""}</div>`);
+      if (p.orgAddr) headerLines.push(`<div><b>Юр. адрес:</b> ${p.orgAddr}</div>`);
+      if (p.client) headerLines.push(`<div><b>Заказчик:</b> ${p.client}</div>`);
+      if (p.site) headerLines.push(`<div><b>Проект / объект:</b> ${p.site}</div>`);
+      if (p.addr) headerLines.push(`<div><b>Адрес проекта:</b> ${p.addr}</div>`);
+      if (!headerLines.length) headerLines.push(`<div style="color:#64748b;">Реквизиты не заполнены</div>`);
+
       const stampsHtml = (doc.stamps || []).map(st => `<div><b>${st.role}</b> (${st.code}) — ${st.at}</div>`).join("") || d.unsigned;
-      const photosHtml = (doc.photos && doc.photos.length)
-        ? `<div class="photo-thumbs">${doc.photos.map(u => `<img src="${u}" alt="photo" />`).join("")}</div>`
-        : "";
+      const photosHtml = (doc.photos && doc.photos.length) ? `<div class="photo-thumbs">${doc.photos.map(u => `<img src="${u}" alt="photo" />`).join("")}</div>` : "";
       $("printA4Content").innerHTML = `
         <div class="a4-header">
-          <div>
-            <div><b>${org}</b>${state.profile.inn ? ` • ИНН ${state.profile.inn}` : ""}</div>
-            <div>Объект: ${site}</div>
-            <div>Адрес: ${addr}</div>
-          </div>
+          <div>${headerLines.join("")}</div>
           <div style="text-align:right;">
-            <div><b>${doc.title || "Документ"}</b></div>
+            <div><b>${doc.title || ""}</b></div>
             <div>Стандарт: ${STANDARD_VERSION}</div>
             <div>Дата: ${doc.at || nowStamp()}</div>
           </div>
         </div>
         <table class="a4-grid">
-          <tr><th>Оси</th><td>${doc.axes || "—"}</td><th>Отметки</th><td>${doc.elevFrom || "—"} .. ${doc.elevTo || "—"}</td></tr>
-          <tr><th>Материал</th><td>${doc.matName || "—"}</td><th>Кол-во</th><td>${doc.matQty || "—"}</td></tr>
-          <tr><th>Статус</th><td colspan="3">${doc.status || d.unsigned}</td></tr>
+          <tr><th>Оси</th><td>${doc.axes || ""}</td><th>Отметки</th><td>${(doc.elevFrom || doc.elevTo) ? `${doc.elevFrom || ""} .. ${doc.elevTo || ""}` : ""}</td></tr>
+          <tr><th>Материал</th><td>${doc.matName || ""}</td><th>Кол-во</th><td>${doc.matQty || ""}</td></tr>
+          <tr><th>Статус</th><td colspan="3">${doc.status || ""}</td></tr>
         </table>
-        <p><b>Содержание / описание работ:</b><br/>${doc.text || "—"}</p>
-        ${doc.supervisorNote ? `<p><b>Замечания Технадзора:</b> ${doc.supervisorNote}</p>` : ""}
+        <p style="margin:8px 0;"><b>Содержание / описание:</b><br/>${doc.text || ""}</p>
+        ${doc.supervisorNote ? `<p style="margin:6px 0;"><b>Замечания Технадзора:</b> ${doc.supervisorNote}</p>` : ""}
         ${photosHtml}
         <div class="a4-sigs">
           <div><b>Согласования и штампы:</b><br/>${stampsHtml}</div>
-          <div><b>Ответственный:</b> ${state.profile.actor || "Толибов"}<br/>Подпись: ___________________</div>
+          <div><b>Ответственный:</b> ${p.actor || ""}<br/>Подпись: ___________________</div>
         </div>
       `;
       $("printA4Modal").style.display = "flex";
@@ -1175,27 +1172,13 @@
       const item = state.journal[state.sheetIdx];
       if (!item) return;
       openPrintA4({
-        title: resolveJournalTitle(item),
-        stageIdx: item.stageIdx,
-        axes: item.axes,
-        elevFrom: item.elevFrom,
-        elevTo: item.elevTo,
-        matName: item.matName,
-        matQty: item.matQty,
-        text: item.text,
-        supervisorNote: item.supervisorNote,
-        photos: item.photos,
-        stamps: item.stamps,
-        status: (item.stamps && item.stamps.length) ? dict().confirmed : dict().unsigned,
-        at: nowStamp()
+        title: resolveJournalTitle(item), stageIdx: item.stageIdx, axes: item.axes, elevFrom: item.elevFrom, elevTo: item.elevTo,
+        matName: item.matName, matQty: item.matQty, text: item.text, supervisorNote: item.supervisorNote, photos: item.photos,
+        stamps: item.stamps, status: (item.stamps && item.stamps.length) ? dict().confirmed : dict().unsigned, at: nowStamp()
       });
     };
 
-    let xrayInitDone = false;
-    let xrayGroup = null;
-    let xrayDragYaw = 0;
-    let xrayLastX = null;
-
+    let xrayInitDone = false, xrayGroup = null, xrayDragYaw = 0, xrayLastX = null;
     function initXray3D() {
       if (xrayInitDone) return;
       const canvas = $("xrayCanvas");
@@ -1204,125 +1187,54 @@
         const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "default" });
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-        camera.position.set(0, 3.2, 11.2);
-        camera.lookAt(0, 1.35, 0);
-
-        const building = new THREE.Group();
-        building.position.y = -0.35;
-        scene.add(building);
-        xrayGroup = building;
-
+        camera.position.set(0, 3.2, 11.2); camera.lookAt(0, 1.35, 0);
+        const building = new THREE.Group(); building.position.y = -0.35; scene.add(building); xrayGroup = building;
         const edgeMat = new THREE.LineBasicMaterial({ color: 0x56ccf2, transparent: true, opacity: 0.92 });
         const coreMat = new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.45 });
-        const slabMat = new THREE.MeshBasicMaterial({
-          color: 0x2563eb,
-          transparent: true,
-          opacity: 0.08,
-          side: THREE.DoubleSide,
-          depthWrite: false
-        });
-
-        const baseGeo = new THREE.BoxGeometry(3.5, 0.28, 3.5);
-        const baseWire = new THREE.LineSegments(new THREE.EdgesGeometry(baseGeo), edgeMat);
-        baseWire.position.y = -1.65;
-        building.add(baseWire);
-
-        const floors = 6;
-        const floorH = 0.72;
+        const slabMat = new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false });
+        const baseWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.5, 0.28, 3.5)), edgeMat);
+        baseWire.position.y = -1.65; building.add(baseWire);
+        const floors = 6, floorH = 0.72;
         for (let i = 0; i < floors; i++) {
           const y = -1.2 + i * floorH;
-          const boxGeo = new THREE.BoxGeometry(2.55, floorH * 0.96, 2.55);
-          const wire = new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), edgeMat);
-          wire.position.y = y;
-          building.add(wire);
-
-          const slabGeo = new THREE.PlaneGeometry(2.45, 2.45);
-          slabGeo.rotateX(Math.PI / 2);
-          const slab = new THREE.Mesh(slabGeo, slabMat);
-          slab.position.y = y - floorH * 0.46;
-          building.add(slab);
+          const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.55, floorH * 0.96, 2.55)), edgeMat);
+          wire.position.y = y; building.add(wire);
+          const slab = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 2.45).rotateX(Math.PI / 2), slabMat);
+          slab.position.y = y - floorH * 0.46; building.add(slab);
         }
-
-        const coreGeo = new THREE.BoxGeometry(0.75, floors * floorH + 0.7, 0.75);
-        const coreWire = new THREE.LineSegments(new THREE.EdgesGeometry(coreGeo), coreMat);
-        coreWire.position.y = -1.2 + (floors - 1) * floorH * 0.5 + 0.1;
-        building.add(coreWire);
-
-        const spireGeo = new THREE.CylinderGeometry(0.03, 0.07, 1.35, 6);
-        const spireWire = new THREE.LineSegments(new THREE.EdgesGeometry(spireGeo), edgeMat);
-        spireWire.position.y = -1.2 + floors * floorH + 0.2;
-        building.add(spireWire);
-
+        const coreWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.75, floors * floorH + 0.7, 0.75)), coreMat);
+        coreWire.position.y = -1.2 + (floors - 1) * floorH * 0.5 + 0.1; building.add(coreWire);
+        const spireWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.03, 0.07, 1.35, 6)), edgeMat);
+        spireWire.position.y = -1.2 + floors * floorH + 0.2; building.add(spireWire);
         const ringPts = [];
-        const segs = 72;
-        for (let i = 0; i <= segs; i++) {
-          const a = (i / segs) * Math.PI * 2;
-          ringPts.push(new THREE.Vector3(Math.cos(a) * 3.8, -1.85, Math.sin(a) * 3.8));
-        }
-        const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
-        const ringLine = new THREE.LineLoop(ringGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 }));
-        scene.add(ringLine);
-
+        for (let i = 0; i <= 72; i++) { const a = (i / 72) * Math.PI * 2; ringPts.push(new THREE.Vector3(Math.cos(a) * 3.8, -1.85, Math.sin(a) * 3.8)); }
+        scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 })));
         canvas.addEventListener("pointerdown", (e) => { xrayLastX = e.clientX; });
-        window.addEventListener("pointermove", (e) => {
-          if (xrayLastX === null) return;
-          xrayDragYaw += (e.clientX - xrayLastX) * 0.012;
-          xrayLastX = e.clientX;
-        });
+        window.addEventListener("pointermove", (e) => { if (xrayLastX === null) return; xrayDragYaw += (e.clientX - xrayLastX) * 0.012; xrayLastX = e.clientX; });
         window.addEventListener("pointerup", () => { xrayLastX = null; });
-
         function resize() {
           const rect = canvas.getBoundingClientRect();
-          const w = Math.max(1, Math.floor(rect.width));
-          const h = Math.max(1, Math.floor(rect.height));
+          const w = Math.max(1, Math.floor(rect.width)), h = Math.max(1, Math.floor(rect.height));
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-            renderer.setPixelRatio(dpr);
-            renderer.setSize(w, h, false);
-            camera.aspect = w / h;
-            camera.updateProjectionMatrix();
-          }
+          if (canvas.width !== w * dpr || canvas.height !== h * dpr) { renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
         }
-
         const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let autoYaw = 0.45;
-        function animate() {
-          requestAnimationFrame(animate);
-          if (state.view !== "auth") return;
-          resize();
-          if (!reduced) autoYaw += 0.0065;
-          building.rotation.y = autoYaw + xrayDragYaw;
-          renderer.render(scene, camera);
-        }
-        resize();
-        animate();
-        xrayInitDone = true;
-      } catch {
-        xrayInitDone = false;
-      }
+        function animate() { requestAnimationFrame(animate); if (state.view !== "auth") return; resize(); if (!reduced) autoYaw += 0.0065; building.rotation.y = autoYaw + xrayDragYaw; renderer.render(scene, camera); }
+        resize(); animate(); xrayInitDone = true;
+      } catch { xrayInitDone = false; }
     }
 
-    function getContourLabel(c) {
-      const m = CONTOUR_LABELS[c.id];
-      if (!m) return c.label;
-      return m[state.lang] || m.ru || c.label;
-    }
+    function getContourLabel(c) { const m = CONTOUR_LABELS[c.id]; return m ? (m[state.lang] || m.ru || c.label) : c.label; }
     function getCycleTitle(idx) {
-      const c = state.cycles[idx] || {};
-      const b = BASE_STAGES[idx] || BASE_STAGES[0];
+      const c = state.cycles[idx] || {}, b = BASE_STAGES[idx] || BASE_STAGES[0];
       if (state.lang === "uz") return c.uzTitle || b.uzTitle || c.title;
       if (state.lang === "en") return c.enTitle || b.enTitle || c.title;
       return c.title || b.title;
     }
     function getStageMeta(idx) {
-      const b = BASE_STAGES[idx] || BASE_STAGES[0];
-      const c = state.cycles[idx] || {};
-      return {
-        title: getCycleTitle(idx), elevFrom: c.elevFrom || b.elevFrom, elevTo: c.elevTo || b.elevTo,
-        defaultContour: b.defaultContour, factVol: Number(c.factVol ?? b.factVol),
-        planDays: Number(c.planDays ?? b.planDays), factDays: Number(c.factDays ?? b.factDays),
-        contours: b.contours, roles: Array.isArray(c.roles) ? c.roles : [0, 4, 2, 5]
-      };
+      const b = BASE_STAGES[idx] || BASE_STAGES[0], c = state.cycles[idx] || {};
+      return { title: getCycleTitle(idx), elevFrom: c.elevFrom || b.elevFrom, elevTo: c.elevTo || b.elevTo, defaultContour: b.defaultContour, factVol: Number(c.factVol ?? b.factVol), planDays: Number(c.planDays ?? b.planDays), factDays: Number(c.factDays ?? b.factDays), contours: b.contours, roles: Array.isArray(c.roles) ? c.roles : [0, 4, 2, 5] };
     }
     function saveState() { try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
     function nowStamp() { return new Date().toISOString().slice(0, 16).replace("T", " "); }
@@ -1339,32 +1251,11 @@
     function canManageBilling() { return Boolean(state.session && !isViewer() && state.session.roleIdx === 3); }
     function isMonitoringScreen() { return isViewer() || (isDirector() && !state.directorAsSmr); }
 
-    function getStandardActs() {
-      const d = dict();
-      return [
-        { id: "act-hidden", label: d.actHidden },
-        { id: "act-done", label: d.actDone },
-        { id: "act-defect", label: d.actDefect }
-      ];
-    }
-    function getAllJournals() {
-      const d = dict();
-      return [
-        ...d.journals.map((title, i) => ({ id: "base-" + i, keyIdx: i, title, kind: "base" })),
-        ...state.customJournals.map(j => ({ id: j.id, title: j.title, kind: "custom" }))
-      ];
-    }
-    function resolveJournalTitle(item) {
-      if (!item) return "";
-      if (typeof item.journalKey === "number") return dict().journals[item.journalKey] || item.journalName || "";
-      return item.journalName || "";
-    }
+    function getStandardActs() { const d = dict(); return [{ id: "act-hidden", label: d.actHidden }, { id: "act-done", label: d.actDone }, { id: "act-defect", label: d.actDefect }]; }
+    function getAllJournals() { const d = dict(); return [...d.journals.map((title, i) => ({ id: "base-" + i, keyIdx: i, title, kind: "base" })), ...state.customJournals.map(j => ({ id: j.id, title: j.title, kind: "custom" }))]; }
+    function resolveJournalTitle(item) { if (!item) return ""; if (typeof item.journalKey === "number") return dict().journals[item.journalKey] || item.journalName || ""; return item.journalName || ""; }
 
-    function openGasn() {
-      if (!hasGasnAccess()) return;
-      if (!state.gasnUrl) { alert(dict().gasnMissing); return; }
-      window.open(state.gasnUrl, "_blank", "noopener,noreferrer");
-    }
+    function openGasn() { if (!hasGasnAccess()) return; if (!state.gasnUrl) { alert(dict().gasnMissing); return; } window.open(state.gasnUrl, "_blank", "noopener,noreferrer"); }
 
     function showView(v) {
       if (!state.session) v = "auth";
@@ -1392,18 +1283,9 @@
     function applyCodeLogin(code) {
       const clean = (code || "").trim().toUpperCase();
       const user = CODE_USERS[clean];
-      if (!user) {
-        setText("codeAuthMsg", dict().invalidCode);
-        $("codeAuthMsg").classList.remove("hidden");
-        return;
-      }
-      state.session = user;
-      state.roleIdx = user.roleIdx;
-      state.directorAsSmr = false;
-      state.sheetIdx = 0;
-      $("codeAuthMsg").classList.add("hidden");
-      $("participantsDrawer").classList.add("hidden");
-      $("codeInput").value = "";
+      if (!user) { setText("codeAuthMsg", dict().invalidCode); $("codeAuthMsg").classList.remove("hidden"); return; }
+      state.session = user; state.roleIdx = user.roleIdx; state.directorAsSmr = false; state.sheetIdx = 0;
+      $("codeAuthMsg").classList.add("hidden"); $("participantsDrawer").classList.add("hidden"); $("codeInput").value = "";
       applyI18n();
       if (user.viewer || user.roleIdx === 3) showView("client-forecast");
       else if (user.roleIdx === 1) { state.subpage = "mto"; showView("subpage"); }
@@ -1414,25 +1296,10 @@
     $("toggleParticipantsBtn").onclick = () => $("participantsDrawer").classList.toggle("hidden");
     $("codeLoginBtn").onclick = () => applyCodeLogin($("codeInput").value);
     $("codeInput").onkeydown = (e) => { if (e.key === "Enter") applyCodeLogin($("codeInput").value); };
-    $("logoutBtn").onclick = () => {
-      state.session = null;
-      state.directorAsSmr = false;
-      state.sheetIdx = 0;
-      $("codeInput").value = "";
-      saveState();
-      showView("auth");
-    };
+    $("logoutBtn").onclick = () => { state.session = null; state.directorAsSmr = false; state.sheetIdx = 0; $("codeInput").value = ""; saveState(); showView("auth"); };
 
-    function renderDemoCodes() {
-      const d = dict();
-      $("demoCodeButtons").innerHTML = Object.values(CODE_USERS).map(u =>
-        `<button type="button" data-code="${u.code}">${u.code} — ${d[u.labelKey]}</button>`
-      ).join("");
-    }
-    $("demoCodeButtons").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-code]");
-      if (btn) applyCodeLogin(btn.dataset.code);
-    });
+    function renderDemoCodes() { const d = dict(); $("demoCodeButtons").innerHTML = Object.values(CODE_USERS).map(u => `<button type="button" data-code="${u.code}">${u.code} — ${d[u.labelKey]}</button>`).join(""); }
+    $("demoCodeButtons").addEventListener("click", (e) => { const btn = e.target.closest("button[data-code]"); if (btn) applyCodeLogin(btn.dataset.code); });
 
     function getGeoBinding() {
       const axes = ($("quickAxesInput").value || $("axesInput").value || "").trim();
@@ -1449,7 +1316,6 @@
     function activeWorkSeatsUsed() { return state.invites.filter(i => i && i.role !== "VIEWER" && i.active).length; }
     function activeViewersUsed() { return state.invites.filter(i => i && i.role === "VIEWER" && i.active).length; }
     function viewerLimit() { return (state.paidWorkSeats + activeWorkSeatsUsed()) >= 4 ? 2 : 1; }
-
     function registerDoc(token, title, keyIdx) { DOC_CATALOG.set(token, { title, keyIdx }); return token; }
 
     function assignVoiceToDoc(docTitle, keyIdx) {
@@ -1462,21 +1328,15 @@
       state.journal.push({
         ownerCode: state.session.code, stageIdx: state.stageIdx, contourId: state.contour,
         journalKey: typeof keyIdx === "number" ? keyIdx : undefined, journalName: docTitle,
-        axes: $("quickAxesInput").value.trim() || "—", elevFrom: $("quickElevFrom").value.trim() || "—", elevTo: $("quickElevTo").value.trim() || "—",
+        axes: $("quickAxesInput").value.trim() || "", elevFrom: $("quickElevFrom").value.trim() || "", elevTo: $("quickElevTo").value.trim() || "",
         text, matName, matQty, supervisorNote: "", stamps: [], photos, supPhotos: [], sentToSupervisor: false, std: STANDARD_VERSION
       });
       state.sheetIdx = state.journal.length - 1;
       $("designModal").style.display = "none";
-      saveState();
-      openSubPage("journal");
+      saveState(); openSubPage("journal");
     }
 
-    function handleDocListClick(e) {
-      const btn = e.target.closest("button[data-doc-token]");
-      if (!btn) return;
-      const entry = DOC_CATALOG.get(btn.dataset.docToken);
-      if (entry) assignVoiceToDoc(entry.title, entry.keyIdx);
-    }
+    function handleDocListClick(e) { const btn = e.target.closest("button[data-doc-token]"); if (!btn) return; const entry = DOC_CATALOG.get(btn.dataset.docToken); if (entry) assignVoiceToDoc(entry.title, entry.keyIdx); }
     $("modalJournalsList").addEventListener("click", handleDocListClick);
     $("modalActsList").addEventListener("click", handleDocListClick);
     $("designJournalsList").addEventListener("click", handleDocListClick);
@@ -1484,33 +1344,26 @@
 
     $("hseSaveBtn").onclick = () => {
       if (!isHseRole() || state.conserved) return;
-      const tpl = $("hseTemplateSelect").value;
-      const photos = takePhotoSnapshot("hse", "hsePhotoInput", "hsePhotoThumbs");
-      const entry = {
-        tpl,
-        person: $("hsePersonInput").value.trim() || "—",
-        area: $("hseAreaInput").value.trim() || "—",
-        penalty: $("hsePenaltyInput").value.trim(),
-        notes: $("hseNotesInput").value.trim() || "—",
-        photos,
-        by: state.session.code,
-        at: nowStamp()
-      };
-      if (tpl === "violation") state.hseViolations.unshift(entry);
-      else state.hseBriefings.unshift(entry);
-      $("hsePersonInput").value = ""; $("hsePenaltyInput").value = ""; $("hseNotesInput").value = "";
-      saveState(); renderHse();
+      const tpl = $("hseTemplateSelect").value, photos = takePhotoSnapshot("hse", "hsePhotoInput", "hsePhotoThumbs");
+      const entry = { tpl, person: $("hsePersonInput").value.trim() || "", area: $("hseAreaInput").value.trim() || "", penalty: $("hsePenaltyInput").value.trim(), notes: $("hseNotesInput").value.trim() || "", photos, by: state.session.code, at: nowStamp() };
+      if (tpl === "violation") state.hseViolations.unshift(entry); else state.hseBriefings.unshift(entry);
+      $("hsePersonInput").value = ""; $("hsePenaltyInput").value = ""; $("hseNotesInput").value = ""; saveState(); renderHse();
     };
 
     function renderHse() {
-      const d = dict();
-      const tplNames = { arrival: d.hseTplArrival, permit: d.hseTplPermit, violation: d.hseTplViolation };
-      $("hseBriefingsList").innerHTML = state.hseBriefings.length
-        ? state.hseBriefings.map(x => `<div class="msg"><b>${tplNames[x.tpl] || x.tpl}</b> • ${x.person} (${x.area})<div style="font-size:13px; color:var(--muted);">${x.notes}</div>${renderSavedThumbs(x.photos)}<div style="font-size:12px;">${x.by}, ${x.at}</div></div>`).join("")
-        : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
-      $("hseViolationsList").innerHTML = state.hseViolations.length
-        ? state.hseViolations.map(x => `<div class="msg"><b>${x.person}</b> (${x.area}) ${x.penalty ? `<span class="pill bad-pill">${x.penalty}</span>` : ""}<div style="font-size:13px; color:var(--muted);">${x.notes}</div>${renderSavedThumbs(x.photos)}<div style="font-size:12px;">${x.by}, ${x.at}</div></div>`).join("")
-        : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
+      const d = dict(), tplNames = { arrival: d.hseTplArrival, permit: d.hseTplPermit, violation: d.hseTplViolation };
+      $("hseBriefingsList").innerHTML = state.hseBriefings.length ? state.hseBriefings.map(x => `<div class="msg"><b>${tplNames[x.tpl] || x.tpl}</b> • ${x.person} (${x.area})<div style="font-size:13px; color:var(--muted);">${x.notes}</div>${renderSavedThumbs(x.photos)}<div style="font-size:12px;">${x.by}, ${x.at}</div></div>`).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
+      $("hseViolationsList").innerHTML = state.hseViolations.length ? state.hseViolations.map(x => `<div class="msg"><b>${x.person}</b> (${x.area}) ${x.penalty ? `<span class="pill bad-pill">${x.penalty}</span>` : ""}<div style="font-size:13px; color:var(--muted);">${x.notes}</div>${renderSavedThumbs(x.photos)}<div style="font-size:12px;">${x.by}, ${x.at}</div></div>`).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
+    }
+
+    function renderWorkSentRequests() {
+      const box = $("workSentRequestsBox");
+      if (!box) return;
+      const mine = state.requests.slice(0, 4);
+      if (!mine.length) { box.innerHTML = ""; return; }
+      box.innerHTML = `<div style="font-size:12px; color:var(--muted); margin-bottom:4px;">${dict().reqHeading}:</div>` + mine.map(r =>
+        `<div class="msg row" style="justify-content:space-between; margin-bottom:6px;"><span><b>${r.item}</b> (${r.qty}) → ${r.target}</span><span class="pill warn-pill">${reqStatusLabel(r.status)}</span></div>`
+      ).join("");
     }
 
     $("requestMatBtn").onclick = () => {
@@ -1518,18 +1371,20 @@
       const item = $("workMatNameInput").value.trim();
       const qty = Math.max(1, Number($("workMatQtyInput").value || 1));
       if (!item) return;
-      state.requests.unshift({ id: "REQ-" + Date.now(), item, qty, stageIdx: state.stageIdx, target: getCycleTitle(state.stageIdx), by: state.session.code, at: nowStamp(), status: "NU_PENDING" });
+      const id = "REQ-" + Date.now();
+      state.requests.unshift({ id, item, qty, stageIdx: state.stageIdx, target: getCycleTitle(state.stageIdx), by: state.session.code, at: nowStamp(), status: "NU_PENDING" });
       $("workMatNameInput").value = ""; $("workMatQtyInput").value = "";
-      saveState(); renderDrafts();
+      const fb = $("workReqFeedback");
+      fb.textContent = dict().reqSentToast(id, item, qty);
+      fb.classList.remove("hidden");
+      saveState(); renderWorkSentRequests();
     };
 
     $("voiceSaveDraftBtn").onclick = () => {
-      if (!canFormatSmr()) return;
-      syncGeoInputs(true);
-      const text = $("workDesc").value.trim();
-      if (!text) return;
+      if (!canFormatSmr()) return; syncGeoInputs(true);
+      const text = $("workDesc").value.trim(); if (!text) return;
       const photos = takePhotoSnapshot("work", "photoInput", "photoThumbs");
-      state.voiceDrafts.unshift({ ownerCode: state.session.code, text, axes: $("quickAxesInput").value.trim() || "—", elevFrom: $("quickElevFrom").value.trim() || "—", elevTo: $("quickElevTo").value.trim() || "—", photos, date: nowStamp() });
+      state.voiceDrafts.unshift({ ownerCode: state.session.code, text, axes: $("quickAxesInput").value.trim() || "", elevFrom: $("quickElevFrom").value.trim() || "", elevTo: $("quickElevTo").value.trim() || "", photos, date: nowStamp() });
       saveState(); renderDrafts();
     };
     $("voiceOpenFormatBtn").onclick = () => { if (!canFormatSmr()) return; syncGeoInputs(true); renderDesignModal(); $("designModal").style.display = "flex"; };
@@ -1537,29 +1392,16 @@
 
     function renderDesignModal() {
       const activeJournals = getAllJournals().filter(j => !state.archivedJournals.includes(j.id));
-      $("modalJournalsList").innerHTML = activeJournals.map((j, idx) => {
-        const tok = registerDoc("mj-" + idx + "-" + j.id, j.title, typeof j.keyIdx === "number" ? j.keyIdx : null);
-        return `<button type="button" class="sub-card" data-doc-token="${tok}"><span>${j.title}</span><span class="pill">${j.kind === "base" ? "STD" : "DIR"}</span></button>`;
-      }).join("");
+      $("modalJournalsList").innerHTML = activeJournals.map((j, idx) => { const tok = registerDoc("mj-" + idx + "-" + j.id, j.title, typeof j.keyIdx === "number" ? j.keyIdx : null); return `<button type="button" class="sub-card" data-doc-token="${tok}"><span>${j.title}</span><span class="pill">${j.kind === "base" ? "STD" : "DIR"}</span></button>`; }).join("");
       const acts = [...getStandardActs(), ...state.customActs.map(a => ({ id: a.id, label: a.title }))];
-      $("modalActsList").innerHTML = acts.map((act, idx) => {
-        const tok = registerDoc("ma-" + idx + "-" + act.id, act.label, null);
-        return `<button type="button" class="primary" data-doc-token="${tok}">${act.label}</button>`;
-      }).join("");
+      $("modalActsList").innerHTML = acts.map((act, idx) => { const tok = registerDoc("ma-" + idx + "-" + act.id, act.label, null); return `<button type="button" class="primary" data-doc-token="${tok}">${act.label}</button>`; }).join("");
     }
 
     function renderDesignPage() {
       const all = getAllJournals();
-      $("designJournalsList").innerHTML = all.map((j, idx) => {
-        const arch = state.archivedJournals.includes(j.id);
-        const tok = registerDoc("dj-" + idx + "-" + j.id, j.title, typeof j.keyIdx === "number" ? j.keyIdx : null);
-        return `<div class="msg row" style="justify-content:space-between; opacity:${arch ? 0.55 : 1};"><span><b>${j.title}</b></span><div class="row"><button type="button" ${!canFormatSmr() ? "disabled" : ""} data-doc-token="${tok}">${dict().openFormat}</button><button type="button" ${!isDirector() || state.conserved ? "disabled" : ""} onclick="toggleArchiveJournal('${j.id}')">${arch ? dict().resetBtn : dict().consCancel}</button></div></div>`;
-      }).join("");
+      $("designJournalsList").innerHTML = all.map((j, idx) => { const arch = state.archivedJournals.includes(j.id); const tok = registerDoc("dj-" + idx + "-" + j.id, j.title, typeof j.keyIdx === "number" ? j.keyIdx : null); return `<div class="msg row" style="justify-content:space-between; opacity:${arch ? 0.55 : 1};"><span><b>${j.title}</b></span><div class="row"><button type="button" ${!canFormatSmr() ? "disabled" : ""} data-doc-token="${tok}">${dict().openFormat}</button><button type="button" ${!isDirector() || state.conserved ? "disabled" : ""} onclick="toggleArchiveJournal('${j.id}')">${arch ? dict().resetBtn : dict().consCancel}</button></div></div>`; }).join("");
       const acts = [...getStandardActs(), ...state.customActs.map(a => ({ id: a.id, label: a.title }))];
-      $("designActsList").innerHTML = acts.map((act, idx) => {
-        const tok = registerDoc("da-" + idx + "-" + act.id, act.label, null);
-        return `<button type="button" class="primary" ${!canFormatSmr() ? "disabled" : ""} data-doc-token="${tok}">${act.label}</button>`;
-      }).join("");
+      $("designActsList").innerHTML = acts.map((act, idx) => { const tok = registerDoc("da-" + idx + "-" + act.id, act.label, null); return `<button type="button" class="primary" ${!canFormatSmr() ? "disabled" : ""} data-doc-token="${tok}">${act.label}</button>`; }).join("");
     }
 
     window.toggleArchiveJournal = (id) => { if (!isDirector() || state.conserved) return; const idx = state.archivedJournals.indexOf(id); if (idx >= 0) state.archivedJournals.splice(idx, 1); else state.archivedJournals.push(id); saveState(); renderDesignPage(); };
@@ -1573,81 +1415,37 @@
       if (!mine.length) { box.innerHTML = ""; return; }
       box.innerHTML = mine.slice(0, 5).map((d) => { const realIdx = state.voiceDrafts.indexOf(d); return `<div class="msg row" style="justify-content:space-between;"><div><b>${d.date}:</b> ${d.text}${renderSavedThumbs(d.photos)}</div><button type="button" onclick="loadDraftToCard(${realIdx})">${dict().openBtn}</button></div>`; }).join("");
     }
-    window.loadDraftToCard = (idx) => { const d = state.voiceDrafts[idx]; if (!d) return; if (d.axes && d.axes !== "—") { $("axesInput").value = d.axes; $("quickAxesInput").value = d.axes; } if (d.elevFrom && d.elevFrom !== "—") { $("elevFrom").value = d.elevFrom; $("quickElevFrom").value = d.elevFrom; } if (d.elevTo && d.elevTo !== "—") { $("elevTo").value = d.elevTo; $("quickElevTo").value = d.elevTo; } $("workDesc").value = d.text; };
+    window.loadDraftToCard = (idx) => { const d = state.voiceDrafts[idx]; if (!d) return; if (d.axes) { $("axesInput").value = d.axes; $("quickAxesInput").value = d.axes; } if (d.elevFrom) { $("elevFrom").value = d.elevFrom; $("quickElevFrom").value = d.elevFrom; } if (d.elevTo) { $("elevTo").value = d.elevTo; $("quickElevTo").value = d.elevTo; } $("workDesc").value = d.text; };
 
     function renderCharts() {
       const count = state.cycles.length;
       const pts = state.cycles.map((_, i) => { const st = getStageMeta(i); const x = 35 + i * Math.max(40, Math.floor(720 / Math.max(1, count))); const yFact = 115 - Math.round((st.factVol / 100) * 88); const yFore = 115 - Math.round((Math.min(100, st.factVol + 15) / 100) * 88); return { x, yFact, yFore, label: String(i + 1).padStart(2, "0"), delay: Math.max(0, st.factDays - st.planDays) }; });
-      const polyFact = pts.map(p => `${p.x},${p.yFact}`).join(" "); const polyFore = pts.map(p => `${p.x},${p.yFore}`).join(" ");
+      const polyFact = pts.map(p => `${p.x},${p.yFact}`).join(" "), polyFore = pts.map(p => `${p.x},${p.yFore}`).join(" ");
       $("chartStages").innerHTML = `<svg viewBox="0 0 800 145" width="100%" height="145"><line x1="20" y1="115" x2="780" y2="115" stroke="#334155" stroke-width="1" /><polyline fill="none" stroke="#60a5fa" stroke-dasharray="6 4" stroke-width="2" points="${polyFore}" /><polyline fill="none" stroke="#22c55e" stroke-width="3" points="${polyFact}" />${pts.map(p => `<circle cx="${p.x}" cy="${p.yFact}" r="5" fill="#22c55e" /><text x="${p.x}" y="135" fill="#cbd5e1" font-size="11" text-anchor="middle">${p.label}${p.delay ? " +" + p.delay : ""}</text>`).join("")}</svg>`;
     }
 
     function renderDirectorCycleEditor() {
-      const d = dict();
-      const show = isDirector() && !state.conserved;
-      $("directorCyclesCard").classList.toggle("hidden", !show);
-      $("directorTasksCard").classList.toggle("hidden", !isDirector());
+      const d = dict(), show = isDirector() && !state.conserved;
+      $("directorCyclesCard").classList.toggle("hidden", !show); $("directorTasksCard").classList.toggle("hidden", !isDirector());
       if (!show) return;
-      const roleOpts = [
-        { idx: 0, label: d.roleProrab },
-        { idx: 4, label: d.roleNu },
-        { idx: 2, label: d.roleTn },
-        { idx: 5, label: d.roleTb },
-        { idx: 1, label: d.roleMto }
-      ];
+      const roleOpts = [{ idx: 0, label: d.roleProrab }, { idx: 4, label: d.roleNu }, { idx: 2, label: d.roleTn }, { idx: 5, label: d.roleTb }, { idx: 1, label: d.roleMto }];
       $("newCycleRolesBox").innerHTML = roleOpts.map(r => `<label><input type="checkbox" class="new-cycle-role" value="${r.idx}" checked />${r.label}</label>`).join("");
       $("cycleEditorList").innerHTML = state.cycles.map((c, i) => {
         const roles = Array.isArray(c.roles) ? c.roles : [0, 4, 2, 5];
         const checks = roleOpts.map(r => `<label><input type="checkbox" class="cycle-role-cb" data-cycle="${i}" value="${r.idx}" ${roles.includes(r.idx) ? "checked" : ""} />${r.label}</label>`).join("");
         return `<div class="msg"><div class="row" style="margin-bottom:6px;"><span class="pill">${String(i + 1).padStart(2, "0")}</span><input class="cycle-title-input" data-idx="${i}" value="${(getCycleTitle(i) || "").replace(/"/g, "&quot;")}" style="flex:1; min-width:190px;" /><button class="bad" type="button" onclick="removeCycle(${i})">×</button></div><div class="role-checks">${checks}</div></div>`;
       }).join("");
-      $("directorTasksList").innerHTML = state.directorTasks.length
-        ? state.directorTasks.map(t => `<div class="msg"><b>${t.targetRole}</b> • ${t.pin || "DWG"}: ${t.text} <span style="font-size:12px; color:var(--muted);">(${t.at})</span></div>`).join("")
-        : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
+      $("directorTasksList").innerHTML = state.directorTasks.length ? state.directorTasks.map(t => `<div class="msg"><b>${t.targetRole}</b> • ${t.pin || "DWG"}: ${t.text} <span style="font-size:12px; color:var(--muted);">(${t.at})</span></div>`).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
     }
 
-    window.removeCycle = (idx) => {
-      if (!isDirector() || state.conserved || state.cycles.length <= 1) return;
-      state.cycles.splice(idx, 1);
-      saveState(); renderClientForecast();
-    };
-
+    window.removeCycle = (idx) => { if (!isDirector() || state.conserved || state.cycles.length <= 1) return; state.cycles.splice(idx, 1); saveState(); renderClientForecast(); };
     $("toggleCycleEditorBtn").onclick = () => { if (isDirector() && !state.conserved) $("cycleEditorBody").classList.toggle("hidden"); };
-    $("addCycleBtn").onclick = () => {
-      if (!isDirector() || state.conserved) return;
-      const title = $("newCycleTitleInput").value.trim();
-      if (!title) return;
-      const roles = Array.from(document.querySelectorAll(".new-cycle-role:checked")).map(cb => Number(cb.value));
-      state.cycles.push({ title, uzTitle: title, enTitle: title, elevFrom: "0.000", elevTo: "3.000", factVol: 0, planDays: 15, factDays: 15, roles: roles.length ? roles : [0, 4, 2] });
-      $("newCycleTitleInput").value = "";
-      saveState(); renderClientForecast();
-    };
-    $("saveCyclesBtn").onclick = () => {
-      if (!isDirector() || state.conserved) return;
-      document.querySelectorAll(".cycle-title-input").forEach(inp => {
-        const i = Number(inp.dataset.idx); const v = inp.value.trim();
-        if (v && state.cycles[i]) {
-          if (state.lang === "uz") state.cycles[i].uzTitle = v;
-          else if (state.lang === "en") state.cycles[i].enTitle = v;
-          else state.cycles[i].title = v;
-        }
-      });
-      state.cycles.forEach((c, i) => {
-        const checked = Array.from(document.querySelectorAll(`.cycle-role-cb[data-cycle="${i}"]:checked`)).map(cb => Number(cb.value));
-        c.roles = checked;
-      });
-      saveState(); renderClientForecast();
-    };
-    $("resetCyclesBtn").onclick = () => {
-      if (!isDirector() || state.conserved) return;
-      state.cycles = BASE_STAGES.map(s => ({ title: s.title, uzTitle: s.uzTitle, enTitle: s.enTitle, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays, roles: [0, 4, 2, 5] }));
-      saveState(); renderClientForecast();
-    };
+    $("addCycleBtn").onclick = () => { if (!isDirector() || state.conserved) return; const title = $("newCycleTitleInput").value.trim(); if (!title) return; const roles = Array.from(document.querySelectorAll(".new-cycle-role:checked")).map(cb => Number(cb.value)); state.cycles.push({ title, uzTitle: title, enTitle: title, elevFrom: "0.000", elevTo: "3.000", factVol: 0, planDays: 15, factDays: 15, roles: roles.length ? roles : [0, 4, 2] }); $("newCycleTitleInput").value = ""; saveState(); renderClientForecast(); };
+    $("saveCyclesBtn").onclick = () => { if (!isDirector() || state.conserved) return; document.querySelectorAll(".cycle-title-input").forEach(inp => { const i = Number(inp.dataset.idx), v = inp.value.trim(); if (v && state.cycles[i]) { if (state.lang === "uz") state.cycles[i].uzTitle = v; else if (state.lang === "en") state.cycles[i].enTitle = v; else state.cycles[i].title = v; } }); state.cycles.forEach((c, i) => { c.roles = Array.from(document.querySelectorAll(`.cycle-role-cb[data-cycle="${i}"]:checked`)).map(cb => Number(cb.value)); }); saveState(); renderClientForecast(); };
+    $("resetCyclesBtn").onclick = () => { if (!isDirector() || state.conserved) return; state.cycles = BASE_STAGES.map(s => ({ title: s.title, uzTitle: s.uzTitle, enTitle: s.enTitle, elevFrom: s.elevFrom, elevTo: s.elevTo, factVol: s.factVol, planDays: s.planDays, factDays: s.factDays, roles: [0, 4, 2, 5] })); saveState(); renderClientForecast(); };
 
     function renderClientForecast() {
-      const d = dict();
-      const metas = state.cycles.map((_, i) => getStageMeta(i));
-      const avgFact = metas.length ? Math.round(metas.reduce((a, s) => a + s.factVol, 0) / metas.length) : 0;
+      const d = dict(), metas = state.cycles.map((_, i) => getStageMeta(i)), avgFact = metas.length ? Math.round(metas.reduce((a, s) => a + s.factVol, 0) / metas.length) : 0;
       $("clientKpis").innerHTML = `<div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">${d.whHeading}</div><div class="kpi">${state.warehouse.length}</div></div><div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">${d.statusInUse}</div><div class="kpi">${state.inUseLog.length}</div></div><div class="card" style="margin:0; padding:12px; background:var(--panel-2);"><div style="font-size:12px; color:var(--muted);">${d.statusUsed}</div><div class="kpi">${state.usedLog.length}</div></div>`;
       const matRows = [
         ...state.warehouse.map(w => `<div class="msg row" style="justify-content:space-between;"><div><b>${w.item}</b> (${w.qty}) • ${w.by} ${w.at}${renderSavedThumbs(w.photos)}</div><span class="pill">${d.whHeading}</span></div>`),
@@ -1657,11 +1455,8 @@
       $("monitoringMaterialsList").innerHTML = matRows.length ? matRows.join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
       renderCharts();
       $("clientStageRatings").innerHTML = metas.map((st, i) => `<div style="margin-bottom:10px; padding:10px; border-radius:10px; background:var(--panel-2);"><div class="row" style="justify-content:space-between;"><b>${String(i + 1).padStart(2, "0")}. ${st.title}</b><span class="pill">${avgFact}%</span></div><div class="bar-wrap"><div class="bar-fill" style="width:${st.factVol}%;"></div></div></div>`).join("");
-      const dir = isDirector();
-      const pending = pendingApprovalsCount();
-      $("clientJournalBtn").classList.toggle("hidden", !dir);
-      $("clientApprovalBtn").classList.toggle("hidden", !dir);
-      $("clientItrBtn").classList.toggle("hidden", !dir);
+      const dir = isDirector(), pending = pendingApprovalsCount();
+      $("clientJournalBtn").classList.toggle("hidden", !dir); $("clientApprovalBtn").classList.toggle("hidden", !dir); $("clientItrBtn").classList.toggle("hidden", !dir);
       setText("clientApprovalBtn", pending ? `${d.stageApproval} (${pending})` : d.stageApproval);
       renderDirectorCycleEditor();
     }
@@ -1671,8 +1466,7 @@
       if (isViewer() && !["dwg", "itr", "docs"].includes(page)) return;
       if (isHseRole() && page !== "hse" && page !== "itr") return;
       if (page === "billing" && !canManageBilling()) return;
-      state.subpage = page;
-      showView("subpage");
+      state.subpage = page; showView("subpage");
     };
     window.setSubMenu = (menu) => {
       state.subMenu = menu;
@@ -1682,85 +1476,114 @@
     };
 
     function buildDocsArchive() {
-      const d = dict();
-      const list = [];
+      const d = dict(), list = [];
+      state.requests.forEach((r, idx) => {
+        list.push({
+          key: "req-" + r.id, kind: "request", reqIdx: idx,
+          title: `${r.id}: ${r.item} (${r.qty})`, stageIdx: r.stageIdx ?? 0,
+          axes: r.target || "", elevFrom: "", elevTo: "",
+          matName: r.item, matQty: r.qty,
+          text: `Заявка от ${r.by} → ${r.target}`, photos: [], stamps: r.nuBy ? [{ role: d.roleNu, code: r.nuBy, at: r.nuAt || r.at }] : [],
+          status: reqStatusLabel(r.status), rawStatus: r.status, at: r.at || nowStamp()
+        });
+      });
       state.journal.forEach((j, i) => {
         const title = resolveJournalTitle(j) || d.journals[0];
         const isAct = /акт|dalolatnoma|act/i.test(title);
         list.push({
-          kind: isAct ? "act" : "journal",
-          title: `#${i + 1} ${title}`,
-          stageIdx: j.stageIdx ?? 0,
-          axes: j.axes || "—",
-          elevFrom: j.elevFrom || "—",
-          elevTo: j.elevTo || "—",
-          matName: j.matName || "",
-          matQty: j.matQty || 0,
-          text: j.text || "",
-          supervisorNote: j.supervisorNote || "",
-          photos: j.photos || [],
-          stamps: j.stamps || [],
+          key: "j-" + i, kind: isAct ? "act" : "journal", journalIdx: i,
+          title: `#${i + 1} ${title}`, stageIdx: j.stageIdx ?? 0,
+          axes: j.axes || "", elevFrom: j.elevFrom || "", elevTo: j.elevTo || "",
+          matName: j.matName || "", matQty: j.matQty || 0,
+          text: j.text || "", supervisorNote: j.supervisorNote || "", photos: j.photos || [], stamps: j.stamps || [],
           status: (j.stamps && j.stamps.some(s => s.roleIdx === 2)) ? d.statusUsed : ((j.stamps && j.stamps.length) ? d.confirmed : d.unsigned),
-          at: nowStamp(),
-          journalIdx: i
+          at: nowStamp()
         });
       });
       state.approvals.forEach((a, i) => {
         list.push({
-          kind: "act",
-          title: `${a.title} (согласование #${i + 1})`,
-          stageIdx: state.stageIdx,
-          axes: "—", elevFrom: "—", elevTo: "—",
+          key: "a-" + i, kind: "act", approvalIdx: i,
+          title: `${a.title} (#${i + 1})`, stageIdx: state.stageIdx,
+          axes: a.axes || "", elevFrom: a.elevFrom || "", elevTo: a.elevTo || "",
           matName: a.matName || "", matQty: a.matQty || 0,
           text: a.text || "", photos: a.photos || [], stamps: a.stamps || [],
-          status: a.status || d.statusPending, at: nowStamp()
-        });
-      });
-      state.requests.forEach((r) => {
-        list.push({
-          kind: "request",
-          title: `${r.id}: ${r.item} (${r.qty})`,
-          stageIdx: r.stageIdx ?? 0,
-          axes: r.target || "—", elevFrom: "—", elevTo: "—",
-          matName: r.item, matQty: r.qty,
-          text: `Заявка от ${r.by} → ${r.target}`, photos: [], stamps: [],
-          status: r.status || d.statusReqNu, at: r.at || nowStamp()
+          status: a.status || d.statusPending, at: a.at || nowStamp()
         });
       });
       return list;
     }
 
+    window.approveRequestFromDocs = (reqIdx) => {
+      if (!(isNuRole() || isDirector()) || state.conserved) return;
+      const r = state.requests[reqIdx]; if (!r) return;
+      r.status = "MTO_READY"; r.nuBy = state.session.code; r.nuAt = nowStamp();
+      saveState(); renderDocsArchive();
+    };
+    window.rejectRequestFromDocs = (reqIdx) => {
+      if (!(isNuRole() || isDirector()) || state.conserved) return;
+      const r = state.requests[reqIdx]; if (!r) return;
+      r.status = "REJECTED"; r.nuBy = state.session.code; r.nuAt = nowStamp();
+      saveState(); renderDocsArchive();
+    };
+
     function renderDocsArchive() {
-      const d = dict();
-      const q = ($("docsSearchInput").value || "").trim().toLowerCase();
-      const docs = buildDocsArchive().filter(doc => {
+      const d = dict(), q = ($("docsSearchInput").value || "").trim().toLowerCase();
+      const allDocs = buildDocsArchive();
+      const pendingReqs = state.requests.filter(r => r.status === "NU_PENDING").length;
+      const readyMto = state.requests.filter(r => r.status === "MTO_READY").length;
+      $("docsSidebarStats").innerHTML = `Всего: <b>${allDocs.length}</b><br/>На рассмотрении НУ: <b>${pendingReqs}</b><br/>Передано в МТО: <b>${readyMto}</b>`;
+
+      const docs = allDocs.filter(doc => {
         if (state.docsFilter !== "all" && doc.kind !== state.docsFilter) return false;
         if (!q) return true;
         return `${doc.title} ${doc.axes} ${doc.matName} ${doc.text} ${doc.status}`.toLowerCase().includes(q);
       });
-      $("docsArchiveList").innerHTML = docs.length ? docs.map((doc, idx) => `
-        <div class="msg row" style="justify-content:space-between; gap:10px;">
-          <div>
-            <b>${doc.title}</b> <span class="pill">${doc.status}</span>
-            <div style="font-size:13px; color:var(--muted); margin-top:4px;">${doc.axes} • ${doc.text}</div>
-          </div>
-          <div class="row">
-            ${typeof doc.journalIdx === "number" ? `<button type="button" onclick="state.sheetIdx=${doc.journalIdx};openSubPage('journal');">${d.openBtn}</button>` : ""}
-            <button type="button" class="gasn" data-doc-idx="${idx}">A4 / PDF</button>
-          </div>
+
+      const selected = docs.find(x => x.key === state.selectedDocKey) || docs[0];
+      if (selected) state.selectedDocKey = selected.key;
+
+      const canDecideReq = (isNuRole() || isDirector()) && !state.conserved;
+      $("docsSelectedBox").innerHTML = selected ? `
+        <div style="font-weight:700; margin-bottom:4px;">${selected.title}</div>
+        <div class="pill warn-pill" style="margin-bottom:6px;">${selected.status}</div>
+        <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">${selected.text}</div>
+        <div class="row">
+          ${typeof selected.reqIdx === "number" && selected.rawStatus === "NU_PENDING" ? `
+            <button class="ok" type="button" ${!canDecideReq ? "disabled" : ""} onclick="approveRequestFromDocs(${selected.reqIdx})">${d.approveReqBtn}</button>
+            <button class="bad" type="button" ${!canDecideReq ? "disabled" : ""} onclick="rejectRequestFromDocs(${selected.reqIdx})">${d.rejectBtn}</button>
+          ` : ""}
+          <button class="gasn" type="button" id="sidebarPrintA4Btn">A4 / PDF</button>
         </div>
-      `).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
+      ` : d.mtoEmpty;
+      if (selected && $("sidebarPrintA4Btn")) $("sidebarPrintA4Btn").onclick = () => openPrintA4(selected);
+
+      $("docsArchiveList").innerHTML = docs.length ? docs.map((doc, idx) => {
+        const reqActions = (typeof doc.reqIdx === "number" && doc.rawStatus === "NU_PENDING") ? `
+          <button class="ok" type="button" ${!canDecideReq ? "disabled" : ""} onclick="event.stopPropagation();approveRequestFromDocs(${doc.reqIdx})">${d.approveReqBtn}</button>
+          <button class="bad" type="button" ${!canDecideReq ? "disabled" : ""} onclick="event.stopPropagation();rejectRequestFromDocs(${doc.reqIdx})">${d.rejectBtn}</button>
+        ` : "";
+        return `
+          <div class="msg row" style="justify-content:space-between; gap:10px; border-color:${doc.key === state.selectedDocKey ? "#60a5fa" : ""};" onclick="state.selectedDocKey='${doc.key}';renderDocsArchive();">
+            <div>
+              <b>${doc.title}</b> <span class="pill ${doc.rawStatus === "MTO_READY" ? "ok-pill" : "warn-pill"}">${doc.status}</span>
+              <div style="font-size:13px; color:var(--muted); margin-top:4px;">${doc.axes} • ${doc.text}</div>
+            </div>
+            <div class="row">
+              ${reqActions}
+              ${typeof doc.journalIdx === "number" ? `<button type="button" onclick="event.stopPropagation();state.sheetIdx=${doc.journalIdx};openSubPage('journal');">${d.openBtn}</button>` : ""}
+              <button type="button" class="gasn" data-doc-idx="${idx}">A4 / PDF</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
+
       $("docsArchiveList").querySelectorAll("button[data-doc-idx]").forEach(btn => {
-        btn.onclick = () => {
-          const doc = docs[Number(btn.dataset.docIdx)];
-          if (doc) openPrintA4(doc);
-        };
+        btn.onclick = (e) => { e.stopPropagation(); const doc = docs[Number(btn.dataset.docIdx)]; if (doc) openPrintA4(doc); };
       });
     }
 
     $("docsFilterButtons").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-doc-filter]");
-      if (!btn) return;
+      const btn = e.target.closest("button[data-doc-filter]"); if (!btn) return;
       state.docsFilter = btn.dataset.docFilter;
       $("docsFilterButtons").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
       renderDocsArchive();
@@ -1804,17 +1627,14 @@
       setText("subpageBadge", isMonitoringScreen() ? d.btnToMonitoring : (p === "billing" ? (state.conserved ? d.topSubCons : d.topSub) : (isHseRole() ? d.roleTb : String(state.stageIdx + 1).padStart(2, "0"))));
       if (p === "docs") renderDocsArchive();
       if (p === "hse") renderHse();
-      if (p === "work") { const meta = getStageMeta(state.stageIdx); const c = meta.contours.find(x => x.id === state.contour) || meta.contours[0]; setText("contourHeading", `${meta.title} — ${getContourLabel(c)}`); syncGeoInputs(false); renderDrafts(); }
+      if (p === "work") { const meta = getStageMeta(state.stageIdx); const c = meta.contours.find(x => x.id === state.contour) || meta.contours[0]; setText("contourHeading", `${meta.title} — ${getContourLabel(c)}`); syncGeoInputs(false); renderDrafts(); renderWorkSentRequests(); }
       if (p === "design") renderDesignPage();
       if (p === "networks") renderNetworks();
       if (p === "dwg") renderDwg();
       if (p === "journal") renderJournal();
       if (p === "approval") renderApprovals();
       if (p === "mto") renderMto();
-      if (p === "itr") {
-        $("itrMessages").innerHTML = state.itrChat.map(m => `<div class="chat-line"><b>${d.roles[m.roleIdx] || ""} (${m.code || ""}):</b> ${m.text}</div>`).join("");
-        $("itrMessages").scrollTop = $("itrMessages").scrollHeight;
-      }
+      if (p === "itr") { $("itrMessages").innerHTML = state.itrChat.map(m => `<div class="chat-line"><b>${d.roles[m.roleIdx] || ""} (${m.code || ""}):</b> ${m.text}</div>`).join(""); $("itrMessages").scrollTop = $("itrMessages").scrollHeight; }
       if (p === "billing") { renderBilling(); setSubMenu(state.subMenu || "overview"); }
       syncLocks();
     }
@@ -1822,42 +1642,29 @@
     function renderNetworks() {
       const net = NETWORKS.find(n => n.id === state.selectedNet) || NETWORKS[0], fl = FLOORS.find(f => f.id === state.selectedFloor) || FLOORS[0];
       $("netTiles").innerHTML = NETWORKS.map(n => `<button type="button" class="net-tile ${n.id === net.id ? "active" : ""}" onclick="state.selectedNet='${n.id}';renderNetworks();saveState();"><b>${n.title}</b></button>`).join("");
-      setText("netTitle", net.title); setText("netSubtitle", net.code);
-      setText("toggleEntryBtn", state.entryMode === "external" ? net.entry : "IN");
+      setText("netTitle", net.title); setText("netSubtitle", net.code); setText("toggleEntryBtn", state.entryMode === "external" ? net.entry : "IN");
       $("floorButtons").innerHTML = FLOORS.map(f => `<button type="button" class="floor-btn ${f.id === fl.id ? "active" : ""}" onclick="state.selectedFloor='${f.id}';renderNetworks();saveState();">${f.label}</button>`).join("");
       setText("floorSummaryTitle", `${net.title} — ${fl.label}`); setText("floorExitInfo", fl.next);
     }
 
     function renderDwg() {
-      const d = dict();
-      const canvas = $("dwgCanvas"); canvas.querySelectorAll(".pin").forEach(x => x.remove());
+      const d = dict(), canvas = $("dwgCanvas"); canvas.querySelectorAll(".pin").forEach(x => x.remove());
       const q = $("dwgSearch").value.trim().toLowerCase();
       const list = SLEEVES.filter(s => (!q || (s.title + s.axis + s.net).toLowerCase().includes(q)) && (!state.filterByNetContext || (s.net === state.selectedNet && s.floor === state.selectedFloor)));
-      setText("dwgContextLabel", state.filterByNetContext ? `${state.selectedNet} • ${state.selectedFloor}` : "ALL");
-      setText("dwgInfo", list.length ? "DWG" : "—");
+      setText("dwgContextLabel", state.filterByNetContext ? `${state.selectedNet} • ${state.selectedFloor}` : "ALL"); setText("dwgInfo", list.length ? "DWG" : "");
       list.forEach(s => { const [x, y] = state.dwgLayer === "plan" ? s.plan : s.fact; const pin = document.createElement("div"); pin.className = "pin " + state.dwgLayer; pin.style.left = x + "%"; pin.style.top = y + "%"; pin.textContent = s.title; pin.onclick = () => { setText("dwgInfo", `${s.title} • ${s.axis} • ${s.dia} • ${s.elev} • Δ ${s.delta}`); $("dwgTaskInput").dataset.pin = s.title; }; canvas.appendChild(pin); });
       $("directorDwgTaskBox").classList.toggle("hidden", !isDirector());
       $("dwgTaskRoleSelect").innerHTML = `<option value="${d.roleProrab}">${d.roleProrab}</option><option value="${d.roleNu}">${d.roleNu}</option><option value="${d.roleTn}">${d.roleTn}</option><option value="${d.roleMto}">${d.roleMto}</option><option value="${d.roleTb}">${d.roleTb}</option>`;
     }
 
     $("dwgTaskSaveBtn").onclick = () => {
-      if (!isDirector() || state.conserved) return;
-      const text = $("dwgTaskInput").value.trim();
-      if (!text) return;
-      const targetRole = $("dwgTaskRoleSelect").value;
-      const pin = $("dwgTaskInput").dataset.pin || "DWG";
-      const at = nowStamp();
-      state.directorTasks.unshift({ text, targetRole, pin, at });
-      state.itrChat.push({ roleIdx: 3, code: state.session.code, text: `[${pin} → ${targetRole}] ${text}` });
-      $("dwgTaskInput").value = "";
-      saveState();
-      renderDwg();
+      if (!isDirector() || state.conserved) return; const text = $("dwgTaskInput").value.trim(); if (!text) return;
+      const targetRole = $("dwgTaskRoleSelect").value, pin = $("dwgTaskInput").dataset.pin || "DWG", at = nowStamp();
+      state.directorTasks.unshift({ text, targetRole, pin, at }); state.itrChat.push({ roleIdx: 3, code: state.session.code, text: `[${pin} → ${targetRole}] ${text}` });
+      $("dwgTaskInput").value = ""; saveState(); renderDwg();
     };
 
-    function renderStampsHtml(stamps) {
-      if (!stamps || !stamps.length) return "";
-      return stamps.map(st => `<div class="stamp-rect">${dict().confirmed}<div class="stamp-meta">${st.role} (${st.code}) • ${st.at}</div></div>`).join(" ");
-    }
+    function renderStampsHtml(stamps) { if (!stamps || !stamps.length) return ""; return stamps.map(st => `<div class="stamp-rect">${dict().confirmed}<div class="stamp-meta">${st.role} (${st.code}) • ${st.at}</div></div>`).join(" "); }
 
     function renderJournal() {
       const d = dict(), total = Math.max(1, state.journal.length);
@@ -1868,7 +1675,7 @@
       const noteLine = item && item.supervisorNote ? `<div><b>${d.roleTn}:</b> ${item.supervisorNote}</div>` : "";
       const workPhotosHtml = item ? renderSavedThumbs(item.photos) : "";
       const supPhotosHtml = item && item.supPhotos && item.supPhotos.length ? `<div style="margin-top:8px;"><b>${d.roleTn}:</b>${renderSavedThumbs(item.supPhotos)}</div>` : "";
-      $("journalSheetView").innerHTML = item ? `<h3>#${state.sheetIdx + 1}</h3><div><b>${resolveJournalTitle(item)}</b> • ${getCycleTitle(item.stageIdx ?? 0)}</div><div>${item.axes} | ${item.elevFrom}..${item.elevTo}</div><p>${item.text}</p>${matLine}${workPhotosHtml}${noteLine}${supPhotosHtml}${renderStampsHtml(item.stamps)}` : "—";
+      $("journalSheetView").innerHTML = item ? `<h3>#${state.sheetIdx + 1}</h3><div><b>${resolveJournalTitle(item)}</b> • ${getCycleTitle(item.stageIdx ?? 0)}</div><div>${item.axes} | ${item.elevFrom}..${item.elevTo}</div><p>${item.text}</p>${matLine}${workPhotosHtml}${noteLine}${supPhotosHtml}${renderStampsHtml(item.stamps)}` : "";
       const hasSupStamp = Boolean(item && item.stamps && item.stamps.some(s => s.roleIdx === 2));
       setText("sheetSignStatus", hasSupStamp ? d.statusUsed : (item && item.stamps && item.stamps.length ? d.confirmed : d.unsigned));
       $("sheetSignStatus").className = hasSupStamp ? "pill ok-pill" : "pill";
@@ -1877,14 +1684,7 @@
       syncLocks();
     }
 
-    $("fixSheetBtn").onclick = () => {
-      if (!canFormatSmr()) return;
-      const item = state.journal[state.sheetIdx]; if (!item) return;
-      $("workDesc").value = item.text || "";
-      if (item.matName) $("workMatNameInput").value = item.matName;
-      if (item.matQty) $("workMatQtyInput").value = item.matQty;
-      openSubPage("work");
-    };
+    $("fixSheetBtn").onclick = () => { if (!canFormatSmr()) return; const item = state.journal[state.sheetIdx]; if (!item) return; $("workDesc").value = item.text || ""; if (item.matName) $("workMatNameInput").value = item.matName; if (item.matQty) $("workMatQtyInput").value = item.matQty; openSubPage("work"); };
 
     function consumeInUseToUsed(matName, matQty, target, code, at) {
       if (!matName || matQty <= 0) return;
@@ -1895,74 +1695,51 @@
     }
 
     $("confirmSheetBtn").onclick = () => {
-      if (!canStampDocs() || !state.session) return;
-      const item = state.journal[state.sheetIdx]; if (!item) return;
-      const at = nowStamp();
-      const note = $("supervisorNoteInput").value.trim();
+      if (!canStampDocs() || !state.session) return; const item = state.journal[state.sheetIdx]; if (!item) return;
+      const at = nowStamp(), note = $("supervisorNoteInput").value.trim();
       if (note) item.supervisorNote = note;
-      if (rolePhotoUrls.sup.length) {
-        item.supPhotos = (item.supPhotos || []).concat(takePhotoSnapshot("sup", "supPhotoInput", "supPhotoThumbs"));
-      }
-      item.stamps = item.stamps || [];
-      item.stamps.push({ roleIdx: state.session.roleIdx, role: dict().roles[state.session.roleIdx], code: state.session.code, at });
+      if (rolePhotoUrls.sup.length) item.supPhotos = (item.supPhotos || []).concat(takePhotoSnapshot("sup", "supPhotoInput", "supPhotoThumbs"));
+      item.stamps = item.stamps || []; item.stamps.push({ roleIdx: state.session.roleIdx, role: dict().roles[state.session.roleIdx], code: state.session.code, at });
       if (isSupervisorRole()) consumeInUseToUsed(item.matName, item.matQty, getCycleTitle(item.stageIdx ?? 0), state.session.code, at);
       saveState(); renderJournal();
     };
 
     $("saveAndSendSupervisorBtn").onclick = () => {
-      if (!canFormatSmr()) return;
-      const item = state.journal[state.sheetIdx]; if (!item) return;
+      if (!canFormatSmr()) return; const item = state.journal[state.sheetIdx]; if (!item) return;
       item.sentToSupervisor = true;
-      state.approvals.unshift({
-        title: resolveJournalTitle(item),
-        text: `${item.axes} | ${item.elevFrom}..${item.elevTo} — ${item.text}`,
-        axes: item.axes, elevFrom: item.elevFrom, elevTo: item.elevTo,
-        matName: item.matName || "", matQty: item.matQty || 0,
-        photos: item.photos || [], stamps: item.stamps || [],
-        stage: "nu_pending",
-        status: dict().statusPendingNu,
-        at: nowStamp()
-      });
+      state.approvals.unshift({ title: resolveJournalTitle(item), text: `${item.axes} | ${item.elevFrom}..${item.elevTo} — ${item.text}`, axes: item.axes, elevFrom: item.elevFrom, elevTo: item.elevTo, matName: item.matName || "", matQty: item.matQty || 0, photos: item.photos || [], stamps: item.stamps || [], stage: "nu_pending", status: dict().statusPendingNu, at: nowStamp() });
       saveState(); openSubPage("approval");
     };
 
     function renderApprovals() {
       const d = dict();
-      $("approvalList").innerHTML = state.approvals.length ? state.approvals.map((doc, i) => {
+      const reqCards = state.requests.filter(r => r.status === "NU_PENDING").map((r) => {
+        const realIdx = state.requests.indexOf(r);
+        const canAct = (isNuRole() || isDirector()) && !state.conserved;
+        return `<div class="card"><b>${r.id}: ${r.item} (${r.qty})</b> <span class="pill warn-pill">${reqStatusLabel(r.status)}</span><p>Заявка от ${r.by} → ${r.target} (${r.at})</p><div class="row" style="margin-top:8px;"><button class="ok" type="button" ${!canAct ? "disabled" : ""} onclick="approveRequestFromDocs(${realIdx});renderApprovals();">${d.approveReqBtn}</button><button class="bad" type="button" ${!canAct ? "disabled" : ""} onclick="rejectRequestFromDocs(${realIdx});renderApprovals();">${d.rejectBtn}</button></div></div>`;
+      });
+      const docCards = state.approvals.map((doc, i) => {
         const stage = doc.stage || "nu_pending";
-        const canAct = !state.conserved && (
-          (stage === "nu_pending" && (isNuRole() || isDirector())) ||
-          (stage === "tn_pending" && isSupervisorRole())
-        );
-        const hint = stage === "nu_pending"
-          ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">${d.needNuFirst}</div>`
-          : (stage === "tn_pending" ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">${d.onlyTnFinal}</div>` : "");
+        const canAct = !state.conserved && ((stage === "nu_pending" && (isNuRole() || isDirector())) || (stage === "tn_pending" && isSupervisorRole()));
+        const hint = stage === "nu_pending" ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">${d.needNuFirst}</div>` : (stage === "tn_pending" ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">${d.onlyTnFinal}</div>` : "");
         return `<div class="card"><b>${doc.title}</b> <span class="pill warn-pill">${doc.status}</span><p>${doc.text}</p>${renderSavedThumbs(doc.photos)}${renderStampsHtml(doc.stamps)}${hint}<div class="row" style="margin-top:8px;"><button class="ok" type="button" ${!canAct ? "disabled" : ""} onclick="decideDoc(${i},'confirmed')">${d.confirmBtn}</button><button class="bad" type="button" ${!canAct ? "disabled" : ""} onclick="decideDoc(${i},'rejected')">${d.rejectBtn}</button><button class="gasn" type="button" onclick="openPrintA4(state.approvals[${i}])">A4 / PDF</button></div></div>`;
-      }).join("") : `<p style="color:var(--muted);">${d.noApprovals}</p>`;
+      });
+      const all = [...reqCards, ...docCards];
+      $("approvalList").innerHTML = all.length ? all.join("") : `<p style="color:var(--muted);">${d.noApprovals}</p>`;
     }
+
     window.decideDoc = (i, s) => {
-      if (!state.session || state.conserved) return;
-      const doc = state.approvals[i]; if (!doc) return;
-      const d = dict();
-      const at = nowStamp();
-      const stage = doc.stage || "nu_pending";
-      if (s === "rejected") {
-        doc.stage = "rejected";
-        doc.status = d.rejectBtn;
-        renderApprovals(); saveState(); return;
-      }
+      if (!state.session || state.conserved) return; const doc = state.approvals[i]; if (!doc) return;
+      const d = dict(), at = nowStamp(), stage = doc.stage || "nu_pending";
+      if (s === "rejected") { doc.stage = "rejected"; doc.status = d.rejectBtn; renderApprovals(); saveState(); return; }
       if (stage === "nu_pending") {
         if (!(isNuRole() || isDirector())) return alert(d.needNuFirst);
-        doc.stamps = doc.stamps || [];
-        doc.stamps.push({ roleIdx: state.session.roleIdx, role: d.roles[state.session.roleIdx], code: state.session.code, at });
-        doc.stage = "tn_pending";
-        doc.status = d.statusPendingTn;
+        doc.stamps = doc.stamps || []; doc.stamps.push({ roleIdx: state.session.roleIdx, role: d.roles[state.session.roleIdx], code: state.session.code, at });
+        doc.stage = "tn_pending"; doc.status = d.statusPendingTn;
       } else if (stage === "tn_pending") {
         if (!isSupervisorRole()) return alert(d.onlyTnFinal);
-        doc.stamps = doc.stamps || [];
-        doc.stamps.push({ roleIdx: state.session.roleIdx, role: d.roles[state.session.roleIdx], code: state.session.code, at });
-        doc.stage = "confirmed";
-        doc.status = d.statusUsed;
+        doc.stamps = doc.stamps || []; doc.stamps.push({ roleIdx: state.session.roleIdx, role: d.roles[state.session.roleIdx], code: state.session.code, at });
+        doc.stage = "confirmed"; doc.status = d.statusUsed;
         consumeInUseToUsed(doc.matName, doc.matQty, getCycleTitle(state.stageIdx), state.session.code, at);
       }
       renderApprovals(); saveState();
@@ -1973,29 +1750,19 @@
       sel.innerHTML = state.warehouse.length ? state.warehouse.map((w, i) => `<option value="${i}">${w.item} (${w.qty})</option>`).join("") : `<option value="">—</option>`;
       if (typeof preselectItem === "string") { const idx = state.warehouse.findIndex(w => w.item.toLowerCase() === preselectItem.toLowerCase()); if (idx >= 0) sel.value = String(idx); }
       const cur = state.warehouse[Number(sel.value)];
-      if (preselectQty) $("issueQtyInput").value = String(preselectQty);
-      else if (cur && !$("issueQtyInput").value) $("issueQtyInput").value = "1";
+      if (preselectQty) $("issueQtyInput").value = String(preselectQty); else if (cur && !$("issueQtyInput").value) $("issueQtyInput").value = "1";
       $("issueTargetInput").value = preselectTarget || $("whTargetInput").value.trim() || (cur && cur.target) || getCycleTitle(state.stageIdx);
       setText("issueFormDocPill", $("mtoFormSelect").value || "M-11");
     }
-
-    function openIssueForm(preselectItem, preselectQty, preselectTarget) {
-      if (!isMtoRole() || state.conserved) return;
-      $("mtoIssueFormCard").classList.remove("hidden");
-      syncIssueFormOptions(preselectItem, preselectQty, preselectTarget);
-    }
+    function openIssueForm(preselectItem, preselectQty, preselectTarget) { if (!isMtoRole() || state.conserved) return; $("mtoIssueFormCard").classList.remove("hidden"); syncIssueFormOptions(preselectItem, preselectQty, preselectTarget); }
 
     function renderMto() {
-      const d = dict();
-      setText("mtoSubRolePill", d.roleMto);
-      setText("issueFormDocPill", $("mtoFormSelect").value || "M-11");
-      const canApproveNu = isNuRole() || isDirector();
-      const canTransferMto = isMtoRole();
+      const d = dict(); setText("mtoSubRolePill", d.roleMto); setText("issueFormDocPill", $("mtoFormSelect").value || "M-11");
+      const canApproveNu = isNuRole() || isDirector(), canTransferMto = isMtoRole();
       $("mtoRequestsList").innerHTML = state.requests.length ? state.requests.map((r, i) => {
-        const stLabel = r.status === "NU_PENDING" ? d.statusReqNu : (r.status === "MTO_READY" ? d.statusReqMto : d.statusInUse);
         const btnNu = (r.status === "NU_PENDING" && canApproveNu) ? `<button class="ok" type="button" onclick="approveReqByNu(${i})">${d.approveReqBtn}</button>` : "";
         const btnMto = (r.status === "MTO_READY" && canTransferMto) ? `<button class="primary" type="button" onclick="transferReqToProd(${i})">${d.transferBtn}</button>` : "";
-        return `<div class="msg row" style="justify-content:space-between;"><span><b>${r.item}</b> (${r.qty}) → ${r.target} <span class="pill">${stLabel}</span></span><div class="row">${btnNu}${btnMto}</div></div>`;
+        return `<div class="msg row" style="justify-content:space-between;"><span><b>${r.item}</b> (${r.qty}) → ${r.target} <span class="pill">${reqStatusLabel(r.status)}</span></span><div class="row">${btnNu}${btnMto}</div></div>`;
       }).join("") : `<div style="color:var(--muted);">${d.mtoEmpty}</div>`;
       $("whList").innerHTML = state.warehouse.length ? state.warehouse.map((w, i) => {
         const trBtn = canTransferMto && w.qty > 0 ? `<button class="primary" type="button" onclick="transferStockToProd(${i})">${d.transferBtn}</button>` : "";
@@ -2006,51 +1773,27 @@
 
     $("whAddBtn").onclick = () => {
       if (!isMtoRole() || state.conserved) return;
-      const item = $("whItemInput").value.trim(); const qty = Math.max(1, Number($("whQtyInput").value || 1));
-      const target = ($("whTargetInput").value || "").trim() || getCycleTitle(state.stageIdx); const at = nowStamp();
-      if (!item) {
-        $("issueQtyInput").value = String(qty);
-        $("issueTargetInput").value = target;
-        setText("issueFormDocPill", $("mtoFormSelect").value || "M-11");
-        $("mtoIssueFormCard").classList.remove("hidden");
-        return;
-      }
-      const photos = takePhotoSnapshot("mto", "mtoPhotoInput", "mtoPhotoThumbs");
-      const existing = state.warehouse.find(w => w.item.toLowerCase() === item.toLowerCase());
+      const item = $("whItemInput").value.trim(), qty = Math.max(1, Number($("whQtyInput").value || 1)), target = ($("whTargetInput").value || "").trim() || getCycleTitle(state.stageIdx), at = nowStamp();
+      if (!item) { $("issueQtyInput").value = String(qty); $("issueTargetInput").value = target; setText("issueFormDocPill", $("mtoFormSelect").value || "M-11"); $("mtoIssueFormCard").classList.remove("hidden"); return; }
+      const photos = takePhotoSnapshot("mto", "mtoPhotoInput", "mtoPhotoThumbs"), existing = state.warehouse.find(w => w.item.toLowerCase() === item.toLowerCase());
       if (existing) { existing.qty += qty; existing.at = at; existing.by = state.session.code; existing.target = target; if (photos.length) existing.photos = (existing.photos || []).concat(photos); }
       else state.warehouse.unshift({ item, qty, target, photos, by: state.session.code, at });
       $("whItemInput").value = ""; $("whQtyInput").value = ""; saveState(); renderMto();
     };
-    $("toggleIssueFormBtn").onclick = () => {
-      if (!$("mtoIssueFormCard").classList.contains("hidden")) { $("mtoIssueFormCard").classList.add("hidden"); return; }
-      const item = $("whItemInput").value.trim();
-      const qty = Math.max(1, Number($("whQtyInput").value || 1));
-      const target = ($("whTargetInput").value || "").trim() || getCycleTitle(state.stageIdx);
-      openIssueForm(item || null, qty, target);
-    };
+    $("toggleIssueFormBtn").onclick = () => { if (!$("mtoIssueFormCard").classList.contains("hidden")) { $("mtoIssueFormCard").classList.add("hidden"); return; } openIssueForm($("whItemInput").value.trim() || null, Math.max(1, Number($("whQtyInput").value || 1)), ($("whTargetInput").value || "").trim() || getCycleTitle(state.stageIdx)); };
     $("issueCancelBtn").onclick = () => $("mtoIssueFormCard").classList.add("hidden");
     $("mtoFormSelect").onchange = () => setText("issueFormDocPill", $("mtoFormSelect").value || "M-11");
     $("issueConfirmBtn").onclick = () => {
       if (!isMtoRole() || state.conserved) return;
-      const stock = state.warehouse[Number($("issueStockSelect").value)];
-      const qty = Math.max(1, Number($("issueQtyInput").value || 1));
-      const target = ($("issueTargetInput").value || "").trim() || (stock && stock.target) || getCycleTitle(state.stageIdx);
-      const form = $("mtoFormSelect").value || "M-11";
-      const photos = takePhotoSnapshot("mto", "mtoPhotoInput", "mtoPhotoThumbs");
-      if (stock) {
-        if (issueMaterialToProduction(stock.item, qty, target, form, photos)) { $("issueQtyInput").value = ""; $("mtoIssueFormCard").classList.add("hidden"); renderMto(); }
-      } else {
-        const item = $("whItemInput").value.trim() || form;
-        state.inUseLog.unshift({ form, item, qty, target, photos, by: state.session.code, at: nowStamp() });
-        saveState(); $("mtoIssueFormCard").classList.add("hidden"); renderMto();
-      }
+      const stock = state.warehouse[Number($("issueStockSelect").value)], qty = Math.max(1, Number($("issueQtyInput").value || 1)), target = ($("issueTargetInput").value || "").trim() || (stock && stock.target) || getCycleTitle(state.stageIdx), form = $("mtoFormSelect").value || "M-11", photos = takePhotoSnapshot("mto", "mtoPhotoInput", "mtoPhotoThumbs");
+      if (stock) { if (issueMaterialToProduction(stock.item, qty, target, form, photos)) { $("issueQtyInput").value = ""; $("mtoIssueFormCard").classList.add("hidden"); renderMto(); } }
+      else { state.inUseLog.unshift({ form, item: $("whItemInput").value.trim() || form, qty, target, photos, by: state.session.code, at: nowStamp() }); saveState(); $("mtoIssueFormCard").classList.add("hidden"); renderMto(); }
     };
-    window.approveReqByNu = (idx) => { if (!(isNuRole() || isDirector()) || state.conserved) return; const r = state.requests[idx]; if (!r) return; r.status = "MTO_READY"; r.nuBy = state.session.code; saveState(); renderMto(); };
+    window.approveReqByNu = (idx) => { if (!(isNuRole() || isDirector()) || state.conserved) return; const r = state.requests[idx]; if (!r) return; r.status = "MTO_READY"; r.nuBy = state.session.code; r.nuAt = nowStamp(); saveState(); renderMto(); };
     function issueMaterialToProduction(itemName, qty, target, form, photos) {
       const stock = state.warehouse.find(w => w.item.toLowerCase() === itemName.toLowerCase());
       if (!stock || stock.qty < qty) return false;
-      stock.qty -= qty;
-      if (stock.qty <= 0) state.warehouse = state.warehouse.filter(w => w !== stock);
+      stock.qty -= qty; if (stock.qty <= 0) state.warehouse = state.warehouse.filter(w => w !== stock);
       state.inUseLog.unshift({ form: form || ($("mtoFormSelect").value || "M-11"), item: stock.item, qty, target, photos: photos || [], by: state.session.code, at: nowStamp() });
       saveState(); return true;
     }
@@ -2058,13 +1801,9 @@
     window.transferReqToProd = (idx) => { if (!isMtoRole() || state.conserved) return; const r = state.requests[idx]; if (r) openIssueForm(r.item, r.qty, r.target); };
 
     function renderBilling() {
-      if (!canManageBilling()) return;
-      const calc = calcPackageCost(state.draftSeats);
-      setText("paidMonthsVal", `${state.paidMonths}`); setText("consMonthsVal", `${state.frozenMonths}`);
-      setText("seatsKpiVal", `${activeWorkSeatsUsed()}/${state.paidWorkSeats}`);
-      setText("discountPill", `${Math.round(calc.rate * 100)}%`);
-      setText("pricingCalc", `${state.draftSeats} = ${calc.total}`);
-      setText("consStatusText", state.conserved ? state.frozenMonths : state.paidMonths);
+      if (!canManageBilling()) return; const calc = calcPackageCost(state.draftSeats);
+      setText("paidMonthsVal", `${state.paidMonths}`); setText("consMonthsVal", `${state.frozenMonths}`); setText("seatsKpiVal", `${activeWorkSeatsUsed()}/${state.paidWorkSeats}`);
+      setText("discountPill", `${Math.round(calc.rate * 100)}%`); setText("pricingCalc", `${state.draftSeats} = ${calc.total}`); setText("consStatusText", state.conserved ? state.frozenMonths : state.paidMonths);
       $("openConservationBtn").classList.toggle("hidden", state.conserved); $("openActivateBtn").classList.toggle("hidden", !state.conserved);
       $("invitesList").innerHTML = state.invites.length ? state.invites.map((inv, idx) => `<div class="row" style="justify-content:space-between; margin-bottom:6px;"><span><b>${inv.code}</b> — ${inv.role}</span>${inv.active ? `<button class="bad" type="button" onclick="revokeInvite(${idx})">×</button>` : ""}</div>`).join("") : "";
     }
@@ -2075,192 +1814,98 @@
 
     function syncLocks() {
       const d = dict(), authed = Boolean(state.session), viewer = isViewer(), locked = state.conserved, gasnOk = hasGasnAccess();
-      setText("roleBadge", authed ? `${d[state.session.labelKey]} (${state.session.code})` : "—");
-      $("logoutBtn").classList.toggle("hidden", !authed);
-      $("directorWindowBtn").classList.toggle("hidden", !isDirector());
+      setText("roleBadge", authed ? `${d[state.session.labelKey]} (${state.session.code})` : "");
+      $("logoutBtn").classList.toggle("hidden", !authed); $("directorWindowBtn").classList.toggle("hidden", !isDirector());
       setText("directorWindowBtn", state.directorAsSmr ? d.btnToMonitoring : d.btnToSmr);
-      setText("viewerBanner", d.viewerBanner);
-      $("viewerBanner").style.display = authed && viewer ? "block" : "none";
+      setText("viewerBanner", d.viewerBanner); $("viewerBanner").style.display = authed && viewer ? "block" : "none";
       $("dockItrBtn").classList.toggle("hidden", !authed || viewer);
-      $("topSubBtn").classList.toggle("hidden", !canManageBilling());
-      setText("topSubBtn", locked ? d.topSubCons : d.topSub); $("topSubBtn").classList.toggle("conserved", locked);
+      $("topSubBtn").classList.toggle("hidden", !canManageBilling()); setText("topSubBtn", locked ? d.topSubCons : d.topSub); $("topSubBtn").classList.toggle("conserved", locked);
       $("conservationBanner").style.display = authed && locked ? "block" : "none";
       ["workGasnBtn", "designGasnBtn", "journalGasnBtn"].forEach(id => $(id).classList.toggle("hidden", !gasnOk));
-      setText("roleWorkLockNote", isMtoRole() ? d.roleMto : "");
-      $("roleWorkLockNote").classList.toggle("hidden", !isMtoRole());
+      setText("roleWorkLockNote", isMtoRole() ? d.roleMto : ""); $("roleWorkLockNote").classList.toggle("hidden", !isMtoRole());
       ["workDesc", "workMatNameInput", "workMatQtyInput", "quickAxesInput", "quickElevFrom", "quickElevTo", "newJournalNameInput", "newActNameInput", "photoInput", "axesInput", "elevFrom", "elevTo"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
       ["hsePersonInput", "hseAreaInput", "hsePenaltyInput", "hseNotesInput", "hsePhotoInput", "hseSaveBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !isHseRole() || locked; });
-      ["orgNameInput", "orgInnInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = !canManageBilling(); });
+      ["orgNameInput", "orgInnInput", "orgAddrInput", "siteNameInput", "siteAddrInput", "clientNameInput", "actorFioInput", "ownerTokenInput", "gasnUrlInput"].forEach(id => { const el = $(id); if (el) el.disabled = !canManageBilling(); });
       ["voiceSaveDraftBtn", "voiceOpenFormatBtn", "requestMatBtn", "axesMicBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !canFormatSmr(); });
-      $("axesStopBtn").disabled = !activeRec;
-      $("confirmSheetBtn").disabled = !canStampDocs();
-      $("supervisorNoteInput").disabled = !isSupervisorRole() || locked;
-      $("supPhotoInput").disabled = !isSupervisorRole() || locked;
-      $("whAddBtn").disabled = !isMtoRole() || locked;
-      $("mtoPhotoInput").disabled = !isMtoRole() || locked;
-      $("toggleIssueFormBtn").disabled = !isMtoRole() || locked;
+      $("axesStopBtn").disabled = !activeRec; $("confirmSheetBtn").disabled = !canStampDocs();
+      $("supervisorNoteInput").disabled = !isSupervisorRole() || locked; $("supPhotoInput").disabled = !isSupervisorRole() || locked;
+      $("whAddBtn").disabled = !isMtoRole() || locked; $("mtoPhotoInput").disabled = !isMtoRole() || locked; $("toggleIssueFormBtn").disabled = !isMtoRole() || locked;
       ["addJournalBtn", "addCustomActBtn", "fixSheetBtn", "saveAndSendSupervisorBtn", "itrSendBtn", "toggleEntryBtn", "saveProfileBtn", "saveTokenBtn", "saveGasnUrlBtn", "saveCyclesBtn", "resetCyclesBtn", "addCycleBtn", "dwgTaskSaveBtn"].forEach(id => { const el = $(id); if (el) el.disabled = !authed || viewer || locked; });
     }
 
-    function translateDomTree() {
-      const d = dict();
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const k = el.dataset.i18n;
-        if (typeof d[k] === "string") el.textContent = d[k];
-      });
-      document.querySelectorAll("[data-i18n-ph]").forEach(el => {
-        const k = el.dataset.i18nPh;
-        if (typeof d[k] === "string") el.placeholder = d[k];
-      });
-    }
+    function translateDomTree() { const d = dict(); document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (typeof d[k] === "string") el.textContent = d[k]; }); document.querySelectorAll("[data-i18n-ph]").forEach(el => { const k = el.dataset.i18nPh; if (typeof d[k] === "string") el.placeholder = d[k]; }); }
 
     function applyI18n() {
-      const d = dict();
-      document.documentElement.lang = state.lang;
-      $("langSelect").value = state.lang;
-      translateDomTree();
-      setText("toggleParticipantsBtn", d.participantsBtn); setPh("codeInput", d.codePh);
-      setText("codeLoginBtn", d.loginBtn); setText("logoutBtn", d.logoutBtn);
-      setText("headerMeta", state.profile.org ? `• ${state.profile.org}` : "");
-      setText("conservationBanner", d.conservationBanner);
-      setText("clientBadge", d.btnToMonitoring); setText("clientTitle", d.btnToMonitoring);
-      setText("clientMatTitle", d.monitoringMatTitle); setText("clientChartTitle", d.monitoringChartTitle);
+      const d = dict(); document.documentElement.lang = state.lang; $("langSelect").value = state.lang; translateDomTree();
+      setText("toggleParticipantsBtn", d.participantsBtn); setPh("codeInput", d.codePh); setText("codeLoginBtn", d.loginBtn); setText("logoutBtn", d.logoutBtn);
+      setText("headerMeta", state.profile.org ? `• ${state.profile.org}` : ""); setText("conservationBanner", d.conservationBanner);
+      setText("clientBadge", d.btnToMonitoring); setText("clientTitle", d.btnToMonitoring); setText("clientMatTitle", d.monitoringMatTitle); setText("clientChartTitle", d.monitoringChartTitle);
       setText("dockItrBtn", d.dockItr); setText("dockAiVoiceBtn", activeRec ? d.dockVoiceStop : d.dockVoice);
-      setText("inputModeTitle", d.inputModeTitle); setText("closeInputModeBtn", d.closeBtn);
-      setText("chooseVoiceModeBtn", d.dockVoice); setText("chooseKeyboardModeBtn", d.chooseKeyboard);
+      setText("inputModeTitle", d.inputModeTitle); setText("closeInputModeBtn", d.closeBtn); setText("chooseVoiceModeBtn", d.dockVoice); setText("chooseKeyboardModeBtn", d.chooseKeyboard);
       setText("voiceSaveDraftBtn", d.saveDraft); setText("voiceOpenFormatBtn", d.openFormat);
       setPh("workMatNameInput", d.matNamePh); setPh("workMatQtyInput", d.matQtyPh); setText("requestMatBtn", d.requestMatBtn);
       setText("photoNote", d.photoNote); setPh("supervisorNoteInput", d.supervisorNotePh);
       ["workGasnBtn", "designGasnBtn", "journalGasnBtn"].forEach(id => setText(id, d.gasnBtn));
       setText("backHomeBtn", d.backBtn); setText("backToStageBtn", d.backBtn);
-      setText("stageJournalBtn", d.stageJournal); setText("stageApprovalBtn", d.stageApproval);
-      setText("stageDocsBtn", d.docsTitle);
-      setText("stageNetworksBtn", d.stageNetworks); setText("stageDwgBtn", d.stageDwg);
-      setText("clientDwgBtn", d.stageDwg); setText("clientDocsBtn", d.docsTitle);
-      setText("clientJournalBtn", d.stageJournal);
-      setText("clientApprovalBtn", d.stageApproval); setText("clientItrBtn", d.itrTitle);
-      setText("cycleEditorTitle", d.cycleEditorTitle); setText("toggleCycleEditorBtn", d.editCycles);
-      setPh("newCycleTitleInput", d.newCyclePh); setText("addCycleBtn", d.addCycleBtn);
-      setText("saveCyclesBtn", d.applyBtn); setText("resetCyclesBtn", d.resetBtn);
+      setText("stageJournalBtn", d.stageJournal); setText("stageApprovalBtn", d.stageApproval); setText("stageDocsBtn", d.docsTitle); setText("stageNetworksBtn", d.stageNetworks); setText("stageDwgBtn", d.stageDwg);
+      setText("clientDwgBtn", d.stageDwg); setText("clientDocsBtn", d.docsTitle); setText("clientJournalBtn", d.stageJournal); setText("clientApprovalBtn", d.stageApproval); setText("clientItrBtn", d.itrTitle);
+      setText("cycleEditorTitle", d.cycleEditorTitle); setText("toggleCycleEditorBtn", d.editCycles); setPh("newCycleTitleInput", d.newCyclePh); setText("addCycleBtn", d.addCycleBtn); setText("saveCyclesBtn", d.applyBtn); setText("resetCyclesBtn", d.resetBtn);
       setText("dirTasksTitle", d.dirTasksTitle); setPh("dwgTaskInput", d.dwgTaskPh); setText("dwgTaskSaveBtn", d.dwgTaskSaveBtn);
-      setText("designBadge", d.designTitle); setText("designModalTitle", d.designTitle);
-      setText("designActsHeading", d.actsTitle); setText("modalActsHeading", d.actsTitle);
-      setText("addJournalBtn", d.addJournal); setText("addCustomActBtn", d.addAct);
-      setPh("newJournalNameInput", d.newJournalPh); setPh("newActNameInput", d.newActPh);
+      setText("designBadge", d.designTitle); setText("designModalTitle", d.designTitle); setText("designActsHeading", d.actsTitle); setText("modalActsHeading", d.actsTitle);
+      setText("addJournalBtn", d.addJournal); setText("addCustomActBtn", d.addAct); setPh("newJournalNameInput", d.newJournalPh); setPh("newActNameInput", d.newActPh);
       setText("closeDesignModalBtn", d.closeBtn); setText("closeAiModalBtn", d.closeBtn);
-      setText("axesAssistBtn", d.axesAssistBtn); setText("axesPanelBadge", d.axesPanelBadge);
-      setText("modeVoiceBtn", d.modeVoice); setText("modeManualBtn", d.modeManual);
-      setText("axesMicBtn", d.axesMicBtn); setText("helperMicBtn", d.axesMicBtn);
-      setText("helperPauseBtn", helperPaused ? d.resumeBtn : d.pauseBtn);
-      setText("helperStopBtn", d.stopBtn); setText("helperClearBtn", d.clearBtn);
-      setText("helperApplyBtn", d.applyTextBtn); setPh("helperDraftInput", d.itrInputPh);
-      setText("demoGklBtn", d.demoGklBtn);
-      setText("aiTranscriptLog", state.lastParsedRaw || d.axesHintDefault);
+      setText("axesAssistBtn", d.axesAssistBtn); setText("axesPanelBadge", d.axesPanelBadge); setText("modeVoiceBtn", d.modeVoice); setText("modeManualBtn", d.modeManual);
+      setText("axesMicBtn", d.axesMicBtn); setText("helperMicBtn", d.axesMicBtn); setText("helperPauseBtn", helperPaused ? d.resumeBtn : d.pauseBtn); setText("helperStopBtn", d.stopBtn); setText("helperClearBtn", d.clearBtn); setText("helperApplyBtn", d.applyTextBtn); setPh("helperDraftInput", d.itrInputPh);
+      setText("demoGklBtn", d.demoGklBtn); setText("aiTranscriptLog", state.lastParsedRaw || d.axesHintDefault);
       setText("lblAxes", d.lblAxes); setText("lblElevFrom", d.lblElevFrom); setText("lblElevTo", d.lblElevTo);
-      setPh("quickAxesInput", d.quickAxesPh); setPh("quickElevFrom", d.quickElevFromPh); setPh("quickElevTo", d.quickElevToPh);
-      setPh("workDesc", d.workDescPh);
-      setText("prevSheetBtn", d.prevSheet); setText("nextSheetBtn", d.nextSheet);
-      setText("fixSheetBtn", d.fixBtn); setText("confirmSheetBtn", d.confirmBtn); setText("saveAndSendSupervisorBtn", d.sendSupervisor);
+      setPh("quickAxesInput", d.quickAxesPh); setPh("quickElevFrom", d.quickElevFromPh); setPh("quickElevTo", d.quickElevToPh); setPh("workDesc", d.workDescPh);
+      setText("prevSheetBtn", d.prevSheet); setText("nextSheetBtn", d.nextSheet); setText("fixSheetBtn", d.fixBtn); setText("confirmSheetBtn", d.confirmBtn); setText("saveAndSendSupervisorBtn", d.sendSupervisor);
       setPh("whItemInput", d.whItemPh); setPh("whQtyInput", d.whQtyPh); setPh("whTargetInput", d.whTargetPh); setText("whAddBtn", d.whAddBtn);
-      setText("toggleIssueFormBtn", d.issueBtn); setText("issueFormTitle", d.issueFormTitle);
-      setPh("issueQtyInput", d.issueQtyPh); setPh("issueTargetInput", d.issueTargetPh);
-      setText("issueConfirmBtn", d.issueConfirmBtn); setText("issueCancelBtn", d.cancelBtn);
+      setText("toggleIssueFormBtn", d.issueBtn); setText("issueFormTitle", d.issueFormTitle); setPh("issueQtyInput", d.issueQtyPh); setPh("issueTargetInput", d.issueTargetPh); setText("issueConfirmBtn", d.issueConfirmBtn); setText("issueCancelBtn", d.cancelBtn);
       setText("reqHeading", d.reqHeading); setText("whHeading", d.whHeading); setText("mtoIssueHeading", d.mtoIssueHeading);
       setPh("itrInput", d.itrInputPh); setText("itrSendBtn", d.itrSendBtn);
       ["subTabOverview", "subTabConservation", "subTabMembers", "subTabProfile"].forEach((id, i) => setText(id, d.billingTabs[i]));
-      setText("paidLbl", d.paidLbl); setText("consLbl", d.consLbl); setText("seatsLbl", d.seatsLbl);
-      setText("resetSeatsBtn", d.resetBtn); setText("applySeatsBtn", d.applyBtn);
-      setText("openAddMemberBtn", d.addMemberBtn); setText("addMemberTitle", d.addMemberBtn);
-      setText("closeMemberModalBtn", d.cancelBtn); setText("confirmAddMemberBtn", d.createCodeBtn);
+      setText("paidLbl", d.paidLbl); setText("consLbl", d.consLbl); setText("seatsLbl", d.seatsLbl); setText("resetSeatsBtn", d.resetBtn); setText("applySeatsBtn", d.applyBtn);
+      setText("openAddMemberBtn", d.addMemberBtn); setText("addMemberTitle", d.addMemberBtn); setText("closeMemberModalBtn", d.cancelBtn); setText("confirmAddMemberBtn", d.createCodeBtn);
       setText("saveProfileBtn", d.saveBtn); setText("saveTokenBtn", d.saveBtn); setText("saveGasnUrlBtn", d.saveBtn);
-      setPh("orgNameInput", d.orgPh); setPh("orgInnInput", d.innPh); setPh("siteNameInput", d.sitePh);
-      setPh("siteAddrInput", d.addrPh); setPh("clientNameInput", d.clientPh); setPh("actorFioInput", d.actorPh);
-      setPh("ownerTokenInput", d.tokenPh); setPh("gasnUrlInput", d.gasnUrlPh);
+      setPh("orgNameInput", d.orgPh); setPh("orgInnInput", d.innPh); setPh("orgAddrInput", d.orgAddrPh); setPh("siteNameInput", d.sitePh); setPh("siteAddrInput", d.addrPh); setPh("clientNameInput", d.clientPh); setPh("actorFioInput", d.actorPh); setPh("ownerTokenInput", d.tokenPh); setPh("gasnUrlInput", d.gasnUrlPh);
       $("newMemberRole").innerHTML = `<option value="PRORAB">${d.roleProrab}</option><option value="NU">${d.roleNu}</option><option value="MTO">${d.roleMto}</option><option value="SUPERVISOR">${d.roleTn}</option><option value="TB">${d.roleTb}</option><option value="VIEWER">${d.roleZak}</option>`;
-      setText("consModalTitle", d.consTitle(state.consStep)); setText("consStep1Desc", d.consStep1Desc);
-      $("consMonths").innerHTML = d.consMonths.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
-      setText("consStep2Desc", d.consStep2Desc); setText("consStep3Desc", d.consStep3Desc);
-      setText("consCancelBtn", d.consCancel); setText("consNextBtn", state.consStep === 3 ? d.consConfirm : d.consNext);
-      setText("actModalTitle", d.actModalTitle); setText("actModalDesc", d.actModalDesc); setText("actModalCheckLabel", d.actModalCheckLabel);
-      setText("actCancelBtn", d.actCancelBtn); setText("actConfirmBtn", d.actConfirmBtn);
-      setText("layerPlanBtn", "PLAN"); setText("layerFactBtn", "FACT"); setPh("dwgSearch", "V1, K1, E1, G1"); setText("openSleevesProjBtn", d.stageDwg);
-      setText("helperStopBtn", d.stopBtn);
+      setText("consModalTitle", d.consTitle(state.consStep)); setText("consStep1Desc", d.consStep1Desc); $("consMonths").innerHTML = d.consMonths.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+      setText("consStep2Desc", d.consStep2Desc); setText("consStep3Desc", d.consStep3Desc); setText("consCancelBtn", d.consCancel); setText("consNextBtn", state.consStep === 3 ? d.consConfirm : d.consNext);
+      setText("actModalTitle", d.actModalTitle); setText("actModalDesc", d.actModalDesc); setText("actModalCheckLabel", d.actModalCheckLabel); setText("actCancelBtn", d.actCancelBtn); setText("actConfirmBtn", d.actConfirmBtn);
+      setText("layerPlanBtn", "PLAN"); setText("layerFactBtn", "FACT"); setPh("dwgSearch", "V1, K1, E1, G1"); setText("openSleevesProjBtn", d.stageDwg); setText("helperStopBtn", d.stopBtn);
       renderDemoCodes();
     }
 
-    function setLanguage(lang) {
-      state.lang = lang; saveState(); applyI18n();
-      if (state.session) showView(state.view);
-      else syncLocks();
-    }
+    function setLanguage(lang) { state.lang = lang; saveState(); applyI18n(); if (state.session) showView(state.view); else syncLocks(); }
 
-    function openAiHelper(targetEl) {
-      aiTargetEl = targetEl || null;
-      helperPaused = false;
-      setText("helperPauseBtn", dict().pauseBtn);
-      $("helperDraftInput").value = "";
-      $("aiHelperModal").style.display = "flex";
-      const d = dict();
-      setText("helperReply", !state.session ? `${d.participantsBtn} → ${d.loginBtn}` : `${d[state.session.labelKey]} (${state.session.code})`);
-    }
+    function openAiHelper(targetEl) { aiTargetEl = targetEl || null; helperPaused = false; setText("helperPauseBtn", dict().pauseBtn); $("helperDraftInput").value = ""; $("aiHelperModal").style.display = "flex"; const d = dict(); setText("helperReply", !state.session ? `${d.participantsBtn} → ${d.loginBtn}` : `${d[state.session.labelKey]} (${state.session.code})`); }
     $("dockAiVoiceBtn").onclick = () => openAiHelper(null);
     $("helperMicBtn").onclick = () => {
-      helperPaused = false;
-      setText("helperPauseBtn", dict().pauseBtn);
+      helperPaused = false; setText("helperPauseBtn", dict().pauseBtn);
       if (!SR) { $("helperDraftInput").value += ($("helperDraftInput").value ? " " : "") + dict().demoPhrase; return; }
       try { helperRec?.stop(); } catch {}
       helperRec = new SR(); helperRec.lang = dict().speechLang; helperRec.interimResults = true;
-      helperRec.onresult = (ev) => {
-        if (helperPaused) return;
-        const txt = Array.from(ev.results).map(r => r[0].transcript).join("").trim();
-        if (txt) $("helperDraftInput").value = txt;
-      };
-      helperRec.onerror = () => {};
-      try { helperRec.start(); } catch {}
+      helperRec.onresult = (ev) => { if (helperPaused) return; const txt = Array.from(ev.results).map(r => r[0].transcript).join("").trim(); if (txt) $("helperDraftInput").value = txt; };
+      helperRec.onerror = () => {}; try { helperRec.start(); } catch {}
     };
-    $("helperPauseBtn").onclick = () => {
-      helperPaused = !helperPaused;
-      setText("helperPauseBtn", helperPaused ? dict().resumeBtn : dict().pauseBtn);
-    };
+    $("helperPauseBtn").onclick = () => { helperPaused = !helperPaused; setText("helperPauseBtn", helperPaused ? dict().resumeBtn : dict().pauseBtn); };
     $("helperStopBtn").onclick = () => { helperPaused = false; setText("helperPauseBtn", dict().pauseBtn); try { helperRec?.stop(); } catch {} };
     $("helperClearBtn").onclick = () => { $("helperDraftInput").value = ""; setText("helperReply", ""); };
     $("helperApplyBtn").onclick = () => {
-      const txt = $("helperDraftInput").value.trim();
-      if (!txt || !state.session || isViewer() || state.conserved) return;
+      const txt = $("helperDraftInput").value.trim(); if (!txt || !state.session || isViewer() || state.conserved) return;
       let focusEl = null;
-      if (aiTargetEl) {
-        aiTargetEl.value = txt;
-        aiTargetEl.dispatchEvent(new Event("input", { bubbles: true }));
-        if (aiTargetEl.id === "workDesc") parseVoice(txt);
-        focusEl = aiTargetEl;
-      } else if (state.view === "subpage" && state.subpage === "itr") {
-        state.itrChat.push({ roleIdx: state.session.roleIdx, code: state.session.code, text: txt });
-        saveState(); renderSubpage();
-        focusEl = $("itrInput");
-      } else if (state.view === "subpage" && state.subpage === "work") {
-        $("workDesc").value = txt;
-        parseVoice(txt);
-        focusEl = $("workDesc");
-      } else if (state.view === "subpage" && state.subpage === "mto") {
-        $("whItemInput").value = txt;
-        focusEl = $("whItemInput");
-      } else {
-        state.itrChat.push({ roleIdx: state.session.roleIdx, code: state.session.code, text: txt });
-        saveState();
-      }
-      try { helperRec?.stop(); } catch {}
-      helperPaused = false;
-      $("aiHelperModal").style.display = "none";
-      aiTargetEl = null;
-      if (focusEl) {
-        focusEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+      if (aiTargetEl) { aiTargetEl.value = txt; aiTargetEl.dispatchEvent(new Event("input", { bubbles: true })); if (aiTargetEl.id === "workDesc") parseVoice(txt); focusEl = aiTargetEl; }
+      else if (state.view === "subpage" && state.subpage === "itr") { state.itrChat.push({ roleIdx: state.session.roleIdx, code: state.session.code, text: txt }); saveState(); renderSubpage(); focusEl = $("itrInput"); }
+      else if (state.view === "subpage" && state.subpage === "work") { $("workDesc").value = txt; parseVoice(txt); focusEl = $("workDesc"); }
+      else if (state.view === "subpage" && state.subpage === "mto") { $("whItemInput").value = txt; focusEl = $("whItemInput"); }
+      else { state.itrChat.push({ roleIdx: state.session.roleIdx, code: state.session.code, text: txt }); saveState(); }
+      try { helperRec?.stop(); } catch {} helperPaused = false; $("aiHelperModal").style.display = "none"; aiTargetEl = null;
+      if (focusEl) focusEl.scrollIntoView({ behavior: "smooth", block: "center" });
     };
 
     function parseVoice(phrase) {
-      if (!canFormatSmr()) return;
-      const raw = (phrase || "").trim(); if (!raw) return;
-      state.lastParsedRaw = raw;
+      if (!canFormatSmr()) return; const raw = (phrase || "").trim(); if (!raw) return; state.lastParsedRaw = raw;
       const ax = raw.match(/(?:оси?|axes?|oʻqlar)\s*([a-zа-яё\d]+\s*[–—-]\s*[a-zа-яё\d]+)/i);
       if (ax) { $("axesInput").value = ax[1].trim(); $("quickAxesInput").value = ax[1].trim(); }
       const marks = raw.match(/[+-]?\d+[.,]\d{2,3}/g);
@@ -2270,15 +1915,12 @@
     function stopVoiceRecognition() { if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; } setText("dockAiVoiceBtn", dict().dockVoice); syncLocks(); }
     function toggleVoiceRecognition(targetInputId) {
       if (!canFormatSmr()) return;
-      if (!SR) { const p = dict().demoPhrase; const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + p; parseVoice(p); renderSubpage(); return; }
+      if (!SR) { const p = dict().demoPhrase, el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + p; parseVoice(p); renderSubpage(); return; }
       stopVoiceRecognition();
       try {
-        const rec = new SR(); activeRec = rec; rec.lang = dict().speechLang;
-        setText("dockAiVoiceBtn", dict().dockVoiceStop); syncLocks();
-        rec.onresult = (ev) => { const txt = ev.results[ev.results.length - 1][0].transcript.trim(); const el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + txt; setText("aiTranscriptLog", txt); parseVoice(txt); renderSubpage(); };
-        rec.onerror = () => { if (activeRec === rec) stopVoiceRecognition(); };
-        rec.onend = () => { if (activeRec === rec) stopVoiceRecognition(); };
-        rec.start();
+        const rec = new SR(); activeRec = rec; rec.lang = dict().speechLang; setText("dockAiVoiceBtn", dict().dockVoiceStop); syncLocks();
+        rec.onresult = (ev) => { const txt = ev.results[ev.results.length - 1][0].transcript.trim(), el = $(targetInputId || "workDesc"); if (el) el.value += (el.value ? " " : "") + txt; setText("aiTranscriptLog", txt); parseVoice(txt); renderSubpage(); };
+        rec.onerror = () => { if (activeRec === rec) stopVoiceRecognition(); }; rec.onend = () => { if (activeRec === rec) stopVoiceRecognition(); }; rec.start();
       } catch { stopVoiceRecognition(); }
     }
 
@@ -2288,12 +1930,10 @@
     $("backToStageBtn").onclick = () => showView(isMonitoringScreen() ? "client-forecast" : ((isMtoRole() || isHseRole()) ? "subpage" : "stage"));
     $("topSubBtn").onclick = () => { if (canManageBilling()) openSubPage("billing"); };
     $("dockItrBtn").onclick = () => openSubPage("itr");
-    $("axesMicBtn").onclick = () => toggleVoiceRecognition("workDesc");
-    $("axesStopBtn").onclick = stopVoiceRecognition;
+    $("axesMicBtn").onclick = () => toggleVoiceRecognition("workDesc"); $("axesStopBtn").onclick = stopVoiceRecognition;
     $("langSelect").onchange = (e) => setLanguage(e.target.value);
     $("axesAssistBtn").onclick = () => { state.axesOpen = !state.axesOpen; renderStage(); saveState(); };
-    $("modeVoiceBtn").onclick = () => { state.axesMode = "voice"; renderStage(); };
-    $("modeManualBtn").onclick = () => { state.axesMode = "manual"; renderStage(); };
+    $("modeVoiceBtn").onclick = () => { state.axesMode = "voice"; renderStage(); }; $("modeManualBtn").onclick = () => { state.axesMode = "manual"; renderStage(); };
     $("quickAxesInput").oninput = () => syncGeoInputs(true); $("quickElevFrom").oninput = () => syncGeoInputs(true); $("quickElevTo").oninput = () => syncGeoInputs(true);
     $("axesInput").oninput = () => syncGeoInputs(false); $("elevFrom").oninput = () => syncGeoInputs(false); $("elevTo").oninput = () => syncGeoInputs(false);
     $("demoGklPhraseBtn").onclick = () => { if (canFormatSmr()) { $("workDesc").value = dict().demoPhrase; parseVoice(dict().demoPhrase); openSubPage("work"); } };
@@ -2306,11 +1946,11 @@
     $("nextSheetBtn").onclick = () => { state.sheetIdx = Math.min(state.journal.length - 1, state.sheetIdx + 1); renderJournal(); saveState(); };
     $("itrSendBtn").onclick = () => { if (isViewer() || state.conserved || !state.session) return; const v = $("itrInput").value.trim(); if (!v) return; state.itrChat.push({ roleIdx: state.session.roleIdx, code: state.session.code, text: v }); $("itrInput").value = ""; renderSubpage(); saveState(); };
 
-    $("orgNameInput").value = state.profile.org; $("orgInnInput").value = state.profile.inn; $("siteNameInput").value = state.profile.site;
-    $("siteAddrInput").value = state.profile.addr; $("clientNameInput").value = state.profile.client; $("actorFioInput").value = state.profile.actor;
+    $("orgNameInput").value = state.profile.org; $("orgInnInput").value = state.profile.inn; $("orgAddrInput").value = state.profile.orgAddr;
+    $("siteNameInput").value = state.profile.site; $("siteAddrInput").value = state.profile.addr; $("clientNameInput").value = state.profile.client; $("actorFioInput").value = state.profile.actor;
     $("ownerTokenInput").value = state.masterToken; $("gasnUrlInput").value = state.gasnUrl;
 
-    $("saveProfileBtn").onclick = () => { if (canManageBilling()) { state.profile = { org: $("orgNameInput").value.trim(), inn: $("orgInnInput").value.trim(), site: $("siteNameInput").value.trim(), addr: $("siteAddrInput").value.trim(), client: $("clientNameInput").value.trim(), actor: $("actorFioInput").value.trim() }; setText("headerMeta", state.profile.org ? `• ${state.profile.org}` : ""); setText("profileSavedNote", "OK"); saveState(); } };
+    $("saveProfileBtn").onclick = () => { if (canManageBilling()) { state.profile = { org: $("orgNameInput").value.trim(), inn: $("orgInnInput").value.trim(), orgAddr: $("orgAddrInput").value.trim(), site: $("siteNameInput").value.trim(), addr: $("siteAddrInput").value.trim(), client: $("clientNameInput").value.trim(), actor: $("actorFioInput").value.trim() }; setText("headerMeta", state.profile.org ? `• ${state.profile.org}` : ""); setText("profileSavedNote", "OK"); saveState(); } };
     $("saveTokenBtn").onclick = () => { if (canManageBilling()) { state.masterToken = $("ownerTokenInput").value.trim(); saveState(); } };
     $("saveGasnUrlBtn").onclick = () => { if (canManageBilling()) { state.gasnUrl = $("gasnUrlInput").value.trim(); saveState(); } };
     $("extendSubBtn").onclick = () => { if (canManageBilling()) { state.paidMonths += 1; state.conserved = false; saveState(); renderBilling(); syncLocks(); } };
@@ -2318,8 +1958,7 @@
     $("openAddMemberBtn").onclick = () => { if (!canManageBilling() || state.conserved) return; $("membersFeedback").classList.add("hidden"); setText("memberModalHint", `${activeWorkSeatsUsed()}/${state.paidWorkSeats}`); $("addMemberModal").style.display = "flex"; };
     $("closeMemberModalBtn").onclick = () => { $("addMemberModal").style.display = "none"; };
     $("confirmAddMemberBtn").onclick = () => {
-      if (!canManageBilling()) return;
-      const role = $("newMemberRole").value;
+      if (!canManageBilling()) return; const role = $("newMemberRole").value;
       if (role === "VIEWER") { if (activeViewersUsed() >= viewerLimit()) { setText("membersFeedback", "LIMIT"); $("membersFeedback").classList.remove("hidden"); return; } }
       else if (activeWorkSeatsUsed() >= state.paidWorkSeats) { setText("membersFeedback", "LIMIT"); $("membersFeedback").classList.remove("hidden"); return; }
       state.invites.unshift({ code: "KEEN-" + Math.random().toString(36).slice(2, 7).toUpperCase(), role, active: true });
@@ -2338,9 +1977,7 @@
       if (state.session) showView(isMonitoringScreen() ? "client-forecast" : (state.view === "auth" ? "home" : state.view));
       else showView("auth");
     } catch (err) {
-      $("view-auth").classList.remove("hidden");
-      setText("codeAuthMsg", String(err && err.message ? err.message : err));
-      $("codeAuthMsg").classList.remove("hidden");
+      $("view-auth").classList.remove("hidden"); setText("codeAuthMsg", String(err && err.message ? err.message : err)); $("codeAuthMsg").classList.remove("hidden");
     }
   </script>
 </body>
